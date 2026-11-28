@@ -27,6 +27,19 @@ describe('detectTextLanguage', () => {
     expect(detectTextLanguage(['Підготувати звіт', 'съесть'])).toBe('Ukrainian')
   })
 
+  it.each([
+    { texts: ['ІНСТРУКЦІЯ ПІДГОТОВКИ', 'ЭКРАН'], language: 'Ukrainian' },
+    { texts: ['ЇЖАК', 'ЭКРАН'], language: 'Ukrainian' },
+    { texts: ['ЄДНАННЯ', 'ЭКРАН'], language: 'Ukrainian' },
+    { texts: ['ҐАНОК', 'ЭКРАН'], language: 'Ukrainian' },
+    { texts: ['РАЗОБРАТЬСЯ С МЕДЛЕННЫМИ ЗАПРОСАМИ'], language: 'Russian' },
+    { texts: ['ЭКРАН НАСТРОЕК'], language: 'Russian' },
+    { texts: ['ОБЪЯВЛЕНИЕ'], language: 'Russian' },
+    { texts: ['ЁЛКА'], language: 'Russian' },
+  ])('detects $language in capitals: $texts', ({ texts, language }) => {
+    expect(detectTextLanguage(texts)).toBe(language)
+  })
+
   it('keeps English for mostly English titles with a few Ukrainian ones', () => {
     const titles = [
       'Set up CI pipeline for the monorepo',
