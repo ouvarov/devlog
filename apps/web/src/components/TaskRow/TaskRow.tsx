@@ -56,19 +56,21 @@ const TaskRow: FC<TaskRowProps> = ({
         <Link href={`/tasks/${id}`} className={styles.title}>
           {title}
         </Link>
-        <span className={styles.key}>#{id}</span>
-        {hasSubtasks && (
-          <span className={styles.counter} title="Subtasks done">
-            {subtaskDoneCount}/{subtaskCount}
-          </span>
-        )}
-        <Badge tone={PRIORITY_TONES[priority]}>{PRIORITY_LABELS[priority]}</Badge>
-        <TaskStatusControl
-          taskId={id}
-          title={title}
-          status={status}
-          openSubtaskCount={subtaskCount - subtaskDoneCount}
-        />
+        <div className={styles.meta}>
+          <span className={styles.key}>#{id}</span>
+          {hasSubtasks && (
+            <span className={styles.counter} title="Subtasks done">
+              {subtaskDoneCount}/{subtaskCount}
+            </span>
+          )}
+          <Badge tone={PRIORITY_TONES[priority]}>{PRIORITY_LABELS[priority]}</Badge>
+          <TaskStatusControl
+            taskId={id}
+            title={title}
+            status={status}
+            openSubtaskCount={subtaskCount - subtaskDoneCount}
+          />
+        </div>
       </div>
       {isExpanded && (
         <div id={subtasksId} className={styles.subtasks}>

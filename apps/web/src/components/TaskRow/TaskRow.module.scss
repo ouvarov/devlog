@@ -15,6 +15,23 @@ $toggle-size: $indent-6;
   gap: $indent-3;
   align-items: center;
   padding: $indent-3 $indent-4;
+
+  @include below('compact') {
+    display: grid;
+    grid-template-columns: $toggle-size minmax(0, 1fr);
+    gap: $indent-2 $indent-3;
+  }
+}
+
+.meta {
+  display: flex;
+  gap: $indent-3;
+  align-items: center;
+
+  @include below('compact') {
+    grid-column: 2;
+    flex-wrap: wrap;
+  }
 }
 
 .toggle {
@@ -61,6 +78,10 @@ $toggle-size: $indent-6;
   &:hover {
     text-decoration: underline;
   }
+
+  @include below('compact') {
+    @include clamp-lines($row-title-lines);
+  }
 }
 
 .key,
@@ -77,4 +98,8 @@ $toggle-size: $indent-6;
 .subtasks {
   padding-left: $indent-16;
   background: color('surface-muted');
+
+  @include below('compact') {
+    padding-left: $indent-8;
+  }
 }

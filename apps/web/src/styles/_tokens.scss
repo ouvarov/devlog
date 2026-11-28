@@ -48,6 +48,12 @@ $radius-pill: 999px;
 $page-max-width: 1280px;
 $agents-width: 320px;
 $dialog-width: 520px;
+$row-title-lines: 2;
+
+$breakpoints: (
+  'compact': 640px,
+  'wide': 1024px,
+);
 
 @function color($name) {
   @if not map.has-key($colors, $name) {
@@ -63,6 +69,25 @@ $dialog-width: 520px;
   }
 
   font-size: map.get($font-sizes, $name);
+}
+
+@mixin below($breakpoint) {
+  @if not map.has-key($breakpoints, $breakpoint) {
+    @error "Unknown breakpoint `#{$breakpoint}`. Add it to $breakpoints in _tokens.scss.";
+  }
+
+  @media (width < #{map.get($breakpoints, $breakpoint)}) {
+    @content;
+  }
+}
+
+@mixin clamp-lines($count) {
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $count;
 }
 
 @mixin tone-classes {
