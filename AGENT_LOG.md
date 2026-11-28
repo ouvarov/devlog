@@ -12,7 +12,7 @@ The work ran through Oleksandr's own harness (`claude_agents/harness`, the `harn
 - **Developers**: `backend-developer`, `frontend-developer` or `developer` sub-agents, all on Opus. They commit locally and do not push. Rule from PR3 on, taken from the adversarial review of the plan: the first commit is the agent's raw output before any check, and every fix after it is its own commit.
 - **Reviewers**: `nest-pr-reviewer`, `frontend-pr-reviewer`, `generic-pr-reviewer`. They start from a clean context and get only the repo, the PR number and the criteria, not the developer's or the tech lead's reasoning.
 - **Real Gemini runs** (`gemini-3.5-flash-lite`, free tier): only the tech lead ran them (PR4, PR5, PR6, PR8, PR10). The developers worked on the mock and were told never to print or change `.env`.
-- **Oleksandr** set the task, made the product decisions and merged every PR.
+- **Oleksandr** set the task, made the product decisions and merged the PRs.
 
 The agents ran one at a time because the laptop has little free RAM ([PR0](docs/agent-log/PR0-research.md), [PR1](docs/agent-log/PR1.md)).
 
@@ -31,7 +31,7 @@ The agents ran one at a time because the laptop has little free RAM ([PR0](docs/
 | [PR10](docs/agent-log/PR10.md) | Board usable on narrow screens | `frontend-developer`; `frontend-pr-reviewer` |
 | [PR11](docs/agent-log/PR11.md) | Task detail header on narrow screens | `frontend-developer`; `frontend-pr-reviewer` |
 
-The design planned 7 PRs. PR8 to PR11 came later, from what the real Gemini runs, Oleksandr's docs decision and the final browser test found.
+The design planned 7 PRs. PR8 to PR11 came later: PR8 from the real Gemini runs, PR9 from Oleksandr's docs decision, PR10 from the final browser test, PR11 from a PR10 review note.
 
 ## Key prompts
 
@@ -112,18 +112,18 @@ Result: the developer did not write case (b) below, because it had no source in 
 | PR3 developer | After a delete from the task page, the list showed the deleted parent from the cache: `invalidateQueries` refetches only active queries | Reviewer, MAJOR. The tech lead confirmed it in the hooks code | `089d4a4`: `refetchType: 'all'` and a test with a real `QueryClient` | [PR3](docs/agent-log/PR3.md) |
 | Gemini, PR4 and PR5 | The prompt said to use "the language most task titles use". On the seed (12 of 14 titles English) the first run answered in Ukrainian. After a prompt fix (`fc113b7`) the PR4 run was English, and the PR5 run with the same prompt was Ukrainian again | The tech lead's real runs | PR8: the code counts the letters and the prompt names the language. 3 of 3 prioritize runs in English | [PR4](docs/agent-log/PR4.md), [PR5](docs/agent-log/PR5.md), [PR8](docs/agent-log/PR8.md) |
 | Gemini, PR4 run 2 | Task 14 was the right pick, but its reason described the parent 7: «In-progress task with an open subtask (task 14). Prefer concrete subtasks over parents.» Reasons are free text, only the length is checked | A reviewer note in PR4. It did not get into the PR4 log, and the PR7 developer would not write it without a source | No code change. The README documents it; the UI shows each reason next to a link with the task's real status and priority | [PR7](docs/agent-log/PR7.md) |
-| PR7 developer | The README draft said another provider is "one file", the mock badge is yellow, all mock answers start with «Mock», and both agents mark the task text as data in the prompt | The developer's own pass of every claim against the code | `f29f345`, `ffe4ff3`, `e308d07`, `1159fc0` | [PR7](docs/agent-log/PR7.md) |
+| PR7 developer | The README draft said another provider is "one file", the mock badge is yellow, all mock answers start with «Mock», and both agents mark the task text as data both in the instructions and in the prompt (prioritization does it only in the instructions) | The developer's own pass of every claim against the code | `f29f345`, `ffe4ff3`, `e308d07`, `1159fc0` | [PR7](docs/agent-log/PR7.md) |
 | PR8 developer | The tests could not catch the bug they were for. The English-majority test put the Ukrainian title last, so "count only the first title" (the PR4/PR5 failure shape) stayed green. Counting the questions or dropping the description stayed green too | Reviewer, by naming mutations | `455de10`, `a7e7806`, `1eb86b0`. Each mutation was run and turned a test red | [PR8](docs/agent-log/PR8.md) |
 | PR11 developer | `white-space: nowrap` on the header button rows. The edit, delete and decompose `<dialog>` elements render inside those rows and inherited it. At 390 px the delete text overflowed by 160 px and the decompose text by 386 px | The tech lead. The layout screenshots looked right, but the diff showed the dialogs inside the rows. Confirmed in the browser with each dialog open | `fb701ef`: nowrap only on `> button` | [PR11](docs/agent-log/PR11.md) |
 
-The PR8 tests were not the only ones. Reviewers found tests that would stay green if the code broke in PR2 (TST-1), PR3, PR4 (TST-1), PR5 (F2), PR6 (W5) and PR8. After PR3 the tech lead asked for a mutation check of every new test.
+The PR8 tests were not the only ones. Reviewers found lines that could break with every test staying green in PR2 (TST-1), PR3, PR4 (TST-1), PR5 (F2), PR6 (W5) and PR8. From PR5 on, the tech lead's fix prompts asked the developer to prove new tests by mutation.
 
 ### The tech lead itself
 
 | What happened | How it was caught | Fix | Log |
 |---|---|---|---|
 | PR0: it pulled the previous HOLYWATER test task from memory | Oleksandr: «єто новое тестовое по холивотеру» (this is the new HOLYWATER test task) | A separate memory note | [PR0](docs/agent-log/PR0-research.md) |
-| PR0 and PR1 logs: the architect's fallback formula was listed as Oleksandr's decision, a prompt marked "verbatim" was cut with ellipses, "4 commits" instead of 6 | Oleksandr asked it to check the logs against the chat | `81375c7`, history not rewritten | [PR2](docs/agent-log/PR2.md) |
+| PR0 and PR1 logs: the architect's fallback formula was listed under "not delegated" although Oleksandr only approved it, a prompt marked "verbatim" was cut with ellipses, "4 commits" instead of 6 | Oleksandr asked it to check the logs against the chat | `81375c7`, history not rewritten | [PR2](docs/agent-log/PR2.md) |
 | PR1: its own task asked for ESLint 9, which is no longer supported | The developer reported it | Moved to ESLint 10 | [PR1](docs/agent-log/PR1.md) |
 | PR4: it told the developer that a test of a submit with a string `taskId` would turn red without `outcome.isError \|\|`. It stayed green | The developer, by mutation | The developer added a test with an `execute` that throws, which does turn red (`16fd200`) | [PR4](docs/agent-log/PR4.md) |
 | PR8: it "fixed" Oleksandr's quote while writing the log (added «в») | The PR9 reviewer: the quote differed between PR8.md and PR9.md | Verbatim in both (`cb8fbb4`) | [PR9](docs/agent-log/PR9.md) |
@@ -143,12 +143,12 @@ The PR8 tests were not the only ones. Reviewers found tests that would stay gree
 | Keep the decompose line "Call exactly one of ask_clarification or submit_subtasks, alone in its step." | Oleksandr («да», yes) | [PR8](docs/agent-log/PR8.md) |
 | All docs in the repo in English | Oleksandr | [PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md) |
 | A final test of the whole app in a browser | Oleksandr asked for it | [PR10](docs/agent-log/PR10.md) |
-| Merging every PR into main | Oleksandr | [PR1](docs/agent-log/PR1.md) and the start of each later log |
+| Merging the PRs into main | Oleksandr | [PR1](docs/agent-log/PR1.md); «змержив» (merged) at the start of the PR2 to PR6 logs |
 | The README section "Decisions and trade-offs (Рішення і компроміси)" | Oleksandr writes it without AI, as the task requires | [PR7](docs/agent-log/PR7.md), [PR9](docs/agent-log/PR9.md) |
 
 Delegated in the end, although the first plan said otherwise:
 
-- **The agents' system prompts.** PR0 planned that a coding agent writes the draft and Oleksandr edits the final version. In PR4 the tech lead said it would leave the prompt to him, and he answered «а сам поправить файл що не можеш» (can't you fix the file yourself). After that the agents made every prompt change (PR4, PR6, PR8).
+- **The agents' system prompts.** PR0 planned that a coding agent writes the draft and Oleksandr edits the final version. In PR4 the tech lead said it would leave the prompt to him, and he answered «а сам поправить файл що не можеш» (can't you fix the file yourself). After that the prompt changes were made by agents: the tech lead in PR4, the developers in PR6 and PR8.
 - **This file.** PR7 says Oleksandr would write `AGENT_LOG.md` without AI. He later decided to let Claude draft it, which is why the first line says so.
 
 ## What did not work well
@@ -160,5 +160,5 @@ Delegated in the end, although the first plan said otherwise:
 - **The tech lead decided the README language alone.** In PR7 it chose Ukrainian. Oleksandr decided in PR8 that docs are English, so PR9 translated everything.
 - **The narrow-screen bug was found only at the end.** There was no media query anywhere in the web app until PR10. The final browser test after PR9 found it.
 - **UI tests are static markup only.** The web app has no jsdom or testing-library, so UI tests are pure helpers plus `renderToStaticMarkup` (PR5). Focus was checked with the keyboard and `activeElement`; no screen reader was ever run (PR3, PR5, PR6).
-- **Low RAM shaped the process.** One agent at a time, the PR6 developers one after the other, and in PR1 the tech lead stopped at 0.85 GB free until Oleksandr closed apps.
-- **Some things were never checked.** A real 429 from Gemini (mock only), whether `nest start --watch` sees a `packages/shared` rebuild, a real run on Node 20 and 22.12 (the developer had no permission to download them), `next build`, browsers other than Chrome. Each log has its own "Not checked" list.
+- **Low RAM shaped the process.** One agent at a time, the PR6 developers one after the other, and in PR1 the tech lead stopped at 0.85 GB free until Oleksandr freed memory.
+- **Some things were never checked.** A real 429 from Gemini (mock only), whether `nest start --watch` sees a `packages/shared` rebuild, a real run on Node 20 and 22.12 (the developer was not allowed to download Node 20, so the version check is covered by unit tests only), `next build`, browsers other than Chrome. Each log has its own "Not checked" list.
