@@ -9,7 +9,7 @@ This is the short version. Each PR log has the full prompts, every first-try err
 The work ran through Oleksandr's own harness (`claude_agents/harness`, the `harness-build` process). One PR at a time:
 
 - **Tech lead**: the main Claude Code session (Opus). It writes `task.md` with acceptance criteria for each PR, launches the developer, checks the result itself (lint, typecheck and tests locally, reads the diff), sends the review findings back and writes the PR log.
-- **Developers**: `backend-developer`, `frontend-developer` or `developer` sub-agents, all on Opus. They commit locally and do not push. Rule from PR3 on, taken from the adversarial review of the plan: the first commit is the agent's raw output before any check, and every fix after it is its own commit.
+- **Developers**: `backend-developer`, `frontend-developer` or `developer` sub-agents, all on Opus. They commit locally and do not push. In PR3 to PR7, a rule taken from the adversarial review of the plan: the first commit is the agent's raw output before any check, and every fix after it is its own commit. The PR8, PR10 and PR11 prompts asked for the first working version as its own commit instead. The PR9 prompt had no such rule.
 - **Reviewers**: `nest-pr-reviewer`, `frontend-pr-reviewer`, `generic-pr-reviewer`. They start from a clean context and get only the repo, the PR number and the criteria, not the developer's or the tech lead's reasoning.
 - **Real Gemini runs** (`gemini-3.5-flash-lite`, free tier): only the tech lead ran them (PR4, PR5, PR6, PR8, PR10). The developers worked on the mock and were told never to print or change `.env`.
 - **Oleksandr** set the task, made the product decisions and merged the PRs.
