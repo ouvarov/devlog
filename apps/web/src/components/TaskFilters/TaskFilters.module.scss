@@ -2,7 +2,8 @@
 
 .filters {
   display: flex;
-  gap: $indent-4;
+  flex-wrap: wrap;
+  gap: $indent-2 $indent-4;
 }
 
 .filter {

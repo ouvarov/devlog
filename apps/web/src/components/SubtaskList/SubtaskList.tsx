@@ -29,14 +29,18 @@ const SubtaskList: FC<SubtaskListProps> = ({ parentId }) => {
           <Link href={`/tasks/${subtask.id}`} className={styles.title}>
             {subtask.title}
           </Link>
-          <span className={styles.key}>#{subtask.id}</span>
-          <Badge tone={PRIORITY_TONES[subtask.priority]}>{PRIORITY_LABELS[subtask.priority]}</Badge>
-          <TaskStatusControl
-            taskId={subtask.id}
-            title={subtask.title}
-            status={subtask.status}
-            openSubtaskCount={0}
-          />
+          <div className={styles.meta}>
+            <span className={styles.key}>#{subtask.id}</span>
+            <Badge tone={PRIORITY_TONES[subtask.priority]}>
+              {PRIORITY_LABELS[subtask.priority]}
+            </Badge>
+            <TaskStatusControl
+              taskId={subtask.id}
+              title={subtask.title}
+              status={subtask.status}
+              openSubtaskCount={0}
+            />
+          </div>
         </li>
       ))}
     </ul>
