@@ -191,7 +191,7 @@ How the product handles a wrong result:
 ## AI process
 
 - [`AGENT_LOG.md`](AGENT_LOG.md): summary of the work with coding agents, written by the owner.
-- [`docs/agent-log/`](docs/agent-log/): raw logs per PR: [PR0-research](docs/agent-log/PR0-research.md), [PR1](docs/agent-log/PR1.md), [PR2](docs/agent-log/PR2.md), [PR3](docs/agent-log/PR3.md), [PR4](docs/agent-log/PR4.md), [PR5](docs/agent-log/PR5.md), [PR6](docs/agent-log/PR6.md), [PR7](docs/agent-log/PR7.md). Each has the prompts verbatim, what came back, what was wrong and how it was fixed.
+- [`docs/agent-log/`](docs/agent-log/): raw logs per PR: [PR0-research](docs/agent-log/PR0-research.md), [PR1](docs/agent-log/PR1.md), [PR2](docs/agent-log/PR2.md), [PR3](docs/agent-log/PR3.md), [PR4](docs/agent-log/PR4.md), [PR5](docs/agent-log/PR5.md), [PR6](docs/agent-log/PR6.md), [PR7](docs/agent-log/PR7.md), [PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md). Each has the prompts verbatim, what came back, what was wrong and how it was fixed.
 
 ## Decisions and trade-offs (Рішення і компроміси)
 

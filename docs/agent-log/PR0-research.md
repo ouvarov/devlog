@@ -45,7 +45,7 @@ The tech lead turned the task statement into a brief (`BRIEF.md`) and a separate
 | What happened | Who noticed | What changed |
 |---|---|---|
 | The tech lead pulled the previous HOLYWATER test task (video-agent) from memory | Oleksandr: «єто новое тестовое по холивотеру» (this is the new HOLYWATER test task) | A separate memory note about the new task |
-| The tech lead described a PR review at a stage when there was no code yet | Oleksandr: «так тут ревьвить нечего))» (there is nothing to review here)) | Only the design review was kept at the plan stage |
+| The tech lead described a PR review at a stage when there was no code yet | Oleksandr: «так тут ревьвить нечего))» ("there is nothing to review here") | Only the design review was kept at the plan stage |
 | The first plan said "Gemini 2.5 is shut down on 1 December 2026" | Researcher: that is the earliest date, and only for `2.5-pro` and `2.5-flash` | Default model `gemini-3.5-flash-lite`, and for a reason, not because of the date: 2.5 cannot combine tools and structured output |
 | The research named package versions | The tech lead did not take it on trust and checked `npm view ai`, `drizzle-orm`, `@nestjs/core` | The versions matched |
 | The architect's plan did not fit the budget: AGENT_LOG and README were not in the estimate, really 11–12 hours | Adversarial reviewer | Scope A + B + docs, C cut with an explanation, D only if time is left |
