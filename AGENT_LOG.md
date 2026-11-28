@@ -149,7 +149,7 @@ The PR8 tests were not the only ones. Reviewers found lines that could break wit
 Delegated in the end, although the first plan said otherwise:
 
 - **The agents' system prompts.** PR0 planned that a coding agent writes the draft and Oleksandr edits the final version. In PR4 the tech lead said it would leave the prompt to him, and he answered «а сам поправить файл що не можеш» (can't you fix the file yourself). After that the prompt changes were made by agents: the tech lead in PR4, the developers in PR6 and PR8.
-- **This file.** PR7 says Oleksandr would write `AGENT_LOG.md` without AI. He later decided to let Claude draft it, which is why the first line says so.
+- **This file.** PR7 says Oleksandr would write `AGENT_LOG.md` without AI. After PR11 he decided to let Claude draft it: «так по идее ти це можеш сам зробити» (well, you could actually do this yourself). That is why the first line says so. The tech lead declined to draft the "Decisions and trade-offs" section, because the task requires it without AI.
 
 ## What did not work well
 
