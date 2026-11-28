@@ -131,20 +131,22 @@ The PR8 tests were not the only ones. Reviewers found lines that could break wit
 
 ## What was not delegated
 
-| What | Who | Where |
-|---|---|---|
-| Stack: Next.js, NestJS, Postgres, Drizzle, free Gemini | Oleksandr | [PR0](docs/agent-log/PR0-research.md) |
-| Using sub-agents and BMAD, and the adversarial review of the plan | Oleksandr | [PR0](docs/agent-log/PR0-research.md) |
-| PGlite only; Gemini only; UI in English; delete and close a parent as in Jira; new tasks `todo` by default, the agent always asks at the confirmation step | Oleksandr, from the options the agents offered | [PR0](docs/agent-log/PR0-research.md) |
-| Public repo `ouvarov/devlog`; launching the developer only after he freed memory | Oleksandr | [PR1](docs/agent-log/PR1.md) |
-| The Gemini key: he created it in AI Studio and put it in `.env`. The tech lead checked it with one request without printing it; developers were told never to print or change `.env` | Oleksandr | [PR4](docs/agent-log/PR4.md), [PR5](docs/agent-log/PR5.md) |
-| The PR6 plan: one PR, two developers one after the other | Oleksandr approved («все ок», all ok) | [PR6](docs/agent-log/PR6.md) |
-| Agents reply only in the user's language, decided from the user's text, Russian included | Oleksandr | [PR8](docs/agent-log/PR8.md) |
-| Keep the decompose line "Call exactly one of ask_clarification or submit_subtasks, alone in its step." | Oleksandr («да», yes) | [PR8](docs/agent-log/PR8.md) |
-| All docs in the repo in English | Oleksandr | [PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md) |
-| A final test of the whole app in a browser | Oleksandr asked for it | [PR10](docs/agent-log/PR10.md) |
-| Merging the PRs into main | Oleksandr | [PR1](docs/agent-log/PR1.md); «змержив» (merged) at the start of the PR2 to PR6 logs |
-| The README section "Decisions and trade-offs (Рішення і компроміси)" | Oleksandr writes it without AI, as the task requires | [PR7](docs/agent-log/PR7.md), [PR9](docs/agent-log/PR9.md) |
+The Why column uses only reasons written in the logs.
+
+| What | Who | Why | Where |
+|---|---|---|---|
+| Stack: Next.js, NestJS, Postgres, Drizzle, free Gemini | Oleksandr | NestJS: "the better tool for Node". Drizzle: it "reads better". Gemini: the agents run on free APIs. Next.js and Postgres: no reason recorded | [PR0](docs/agent-log/PR0-research.md) |
+| Using sub-agents and BMAD, and the adversarial review of the plan | Oleksandr | BMAD: "there is a lot of useful stuff there". Otherwise no reason recorded | [PR0](docs/agent-log/PR0-research.md) |
+| PGlite only; Gemini only; UI in English; delete and close a parent as in Jira; new tasks `todo` by default, the agent always asks at the confirmation step | Oleksandr, from the options the agents offered | Gemini only: several providers are not required by the task, others if there is time. PGlite was the research's proposal. The rest: no reason recorded | [PR0](docs/agent-log/PR0-research.md) |
+| Public repo `ouvarov/devlog`; launching the developer only after he freed memory | Oleksandr | The launch: only 0.85 GB of RAM was free. The repo: no reason recorded | [PR1](docs/agent-log/PR1.md) |
+| The Gemini key: he created it in AI Studio and put it in `.env`. The tech lead checked it with one request without printing it; developers were told never to print or change `.env` | Oleksandr | No reason recorded. The prompts only say that `.env` holds a real key | [PR4](docs/agent-log/PR4.md), [PR5](docs/agent-log/PR5.md) |
+| The PR6 plan: one PR, two developers one after the other | Oleksandr approved («все ок», all ok) | The developers one after the other: low memory. The approval itself: no reason recorded | [PR6](docs/agent-log/PR6.md) |
+| Agents reply only in the user's language, decided from the user's text, Russian included | Oleksandr | Context: the model's own language choice was unreliable in PR4 and PR5. Why the user's text over the browser language or "always English": no reason recorded | [PR8](docs/agent-log/PR8.md) |
+| Keep the decompose line "Call exactly one of ask_clarification or submit_subtasks, alone in its step." | Oleksandr («да», yes) | No reason recorded | [PR8](docs/agent-log/PR8.md) |
+| All docs in the repo in English | Oleksandr | No reason recorded | [PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md) |
+| A final test of the whole app in a browser | Oleksandr asked for it | No reason recorded | [PR10](docs/agent-log/PR10.md) |
+| Merging the PRs into main | Oleksandr | No reason recorded | [PR1](docs/agent-log/PR1.md); «змержив» (merged) at the start of the PR2 to PR6 logs |
+| The README section "Decisions and trade-offs (Рішення і компроміси)" | Oleksandr | The task requires it to be written without AI | [PR7](docs/agent-log/PR7.md), [PR9](docs/agent-log/PR9.md) |
 
 Delegated in the end, although the first plan said otherwise:
 
