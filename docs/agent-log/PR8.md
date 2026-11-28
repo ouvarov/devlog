@@ -74,7 +74,7 @@ The rule, from task.md: count Latin vs Cyrillic letters; Cyrillic wins only with
 | prioritize ×3 | seed, 12 of 14 titles English, a Ukrainian title among the first | English all three times (PR4 run 1 and PR5 gave Ukrainian on the same data) |
 | decompose task 12 | «Розібратися з повільними запитами в дашборді», no questions | 5 subtasks and assumptions in Ukrainian |
 | decompose task 4 | "Make onboarding better", may ask | 2 clarifying questions in English |
-| same, answered | answers in Ukrainian, longer than the task text | 3 subtasks and assumptions in Ukrainian: the answers outweighed the task |
+| same, answered | answers in Ukrainian (170 Cyrillic letters against 42 Latin in the task title and description) | 3 subtasks and assumptions in Ukrainian: the answers outweighed the task |
 | decompose task 5 | "Add rate limiting to the public API", no questions | 4 subtasks in English |
 
 Not run on the real model: Russian input (unit tests only).
@@ -103,4 +103,6 @@ Every mutation the reviewer named was run by the developer after the fix and tur
 
 The developer also noticed that removing the capitals from both patterns at once reddens only the Russian rows (no marker defaults to Ukrainian), so each Ukrainian row also carries a Russian marker: the Ukrainian capital must decide.
 
-After the fixes: tech lead ran typecheck and the api tests (178) — green.
+After the fixes: tech lead ran lint, typecheck, format:check and the api tests (178) — green.
+
+Re-review (`nest-pr-reviewer`, head b561387): APPROVE. It recounted the letters on the new test data with the detector's own regexes and confirmed each mutation flips the result; it checked this log against the saved Gemini responses. Notes: the answers of the task 4 run were not saved with the responses (now saved next to them; the counts above are from that request), lint and format:check had to be rerun on the new head (done), the PR body was stale (updated).
