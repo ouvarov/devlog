@@ -55,6 +55,12 @@
 .subtaskActions {
   @include below('compact') {
     flex-wrap: wrap;
+  }
+}
+
+.actions > button,
+.subtaskActions > button {
+  @include below('compact') {
     white-space: nowrap;
   }
 }
