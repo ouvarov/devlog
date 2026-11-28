@@ -1,30 +1,30 @@
 # PR6 — add decomposition agent with clarify and confirm
 
-Сирий матеріал для `AGENT_LOG.md`.
+Raw material for `AGENT_LOG.md`.
 
-## Хто що робив
+## Who did what
 
 PR: https://github.com/ouvarov/devlog/pull/6
 
-| Роль | Агент | Що зробив |
+| Role | Agent | What |
 |---|---|---|
-| Тех-лід | основна сесія у ролі тех-ліда за процесом `harness-build` | Задача і 11 критеріїв у `task.md`, план на двох розробників, перевірка, прогони на справжньому Gemini через API і через UI, цей лог |
-| Розробник API | `backend-developer` (Opus) | Агент декомпозиції, зміна рантайму, пошук, мок, тести, 9 комітів |
-| Розробник web | `frontend-developer` (Opus) | Діалог декомпозиції, тести, 15 комітів |
-| Рев'ювер API | `nest-pr-reviewer` | Рев'ю apps/api і packages/shared |
-| Рев'ювер web | `frontend-pr-reviewer` | Рев'ю apps/web |
+| Tech lead | main session as tech lead (`harness-build` process) | Task and 11 criteria in `task.md`, a plan for two developers, check, runs on real Gemini through the API and through the UI, this log |
+| API developer | `backend-developer` (Opus) | Decomposition agent, runtime change, search, mock, tests, 9 commits |
+| Web developer | `frontend-developer` (Opus) | Decomposition dialog, tests, 15 commits |
+| API reviewer | `nest-pr-reviewer` | Review of apps/api and packages/shared |
+| Web reviewer | `frontend-pr-reviewer` | Review of apps/web |
 
-Олександр: «змержив, давай PR6». Тех-лід показав план (один PR, два розробники по черзі через малу пам'ять), Олександр: «все ок».
+Oleksandr: «змержив, давай PR6» (merged, let's do PR6). The tech lead showed the plan (one PR, two developers one after the other because of low memory), Oleksandr: «все ок» (all ok).
 
-## Перший вивід агентів збережено
+## The agents' first output is kept
 
 - API: `aa95d1e add decomposition agent with clarify and confirm, first draft before checks`.
 - Web: `cc6006f add decompose dialog with clarify and confirm, first draft before checks`.
-- Після них кожен фікс окремим комітом: 4 + 7 фіксів розробників, 4 + 7 фіксів після рев'ю.
+- After them each fix in its own commit: 4 + 7 fixes by the developers, 4 + 7 fixes after the review.
 
-## Промпти тех-ліда розробникам (дослівно, локальні шляхи скорочено)
+## Tech lead's prompts to the developers (verbatim, local paths shortened)
 
-Розробник API:
+API developer:
 
 ```
 Task: PR6 of DevLog, part 1 of 2 (API): "add decomposition agent with clarify and confirm".
@@ -50,7 +50,7 @@ Notes:
 In your report: commits, checks and their result, how each of your criteria is covered, the design choices (terminal tools in the runtime, how the mock picks a script, the search escaping), anything part 2 must know about the API shape, and every place where your first attempt was wrong and what fixed it. These go into the project's AGENT_LOG, so be specific and honest.
 ```
 
-Розробник web:
+Web developer:
 
 ```
 Task: PR6 of DevLog, part 2 of 2 (web): "add decomposition agent with clarify and confirm".
@@ -84,7 +84,7 @@ Notes:
 In your report: commits, checks and their result, how you checked each criterion (by hand or by test), and every place where your first attempt was wrong and what fixed it. These go into the project's AGENT_LOG, so be specific and honest. Finish the report even if a check fails.
 ```
 
-Фікси після рев'ю API:
+Fixes after the API review:
 
 ```
 PR6 API review came back APPROVE with 3 MINORs and a test gap; please fix all four, one commit each, on top of the current head of `decompose-agent` (1dec5f8, pushed; the web part is committed on top of yours — do not touch apps/web). Do not push.
@@ -97,7 +97,7 @@ PR6 API review came back APPROVE with 3 MINORs and a test gap; please fix all fo
 Run lint, typecheck, test and format:check. No servers left running. No attribution. Report: commits, checks, mutation results, anything that went wrong on the first try. Finish the report even if a check fails.
 ```
 
-Фікси після рев'ю web:
+Fixes after the web review:
 
 ```
 PR6 web review came back APPROVE after W1; please fix the items below, one commit each, on top of the current head of `decompose-agent` (API review fixes are committed after your work, up to 1740c31 — do not touch apps/api or packages/shared). Do not push.
@@ -113,92 +113,92 @@ W7 (SCSS duplication) is accepted as is; do not change it.
 Run lint, typecheck, test and format:check, and the browser check on LLM_PROVIDER=mock for the focus changes (stop servers, db:reset after). No attribution. Report: commits, checks, mutation results, what went wrong on the first try. Finish the report even if a check fails.
 ```
 
-## Рішення розробників
+## Developers' decisions
 
-- **Кілька завершальних tool.** Рантайм приймає список `terminalToolNames` замість одного submit. Зупинка — на прийнятому виклику з цього списку; якщо в одному кроці прийнято кілька, вирішує порядок списку, і `submit_subtasks` стоїть перед `ask_clarification` (після рев'ю, `f4b9191`). На останньому кроці модель бачить усі завершальні tool. Пріоритизація передає свій один submit і поводиться як раніше.
-- **`ask_clarification` поза набором.** Коли користувач уже відповів або попросив без питань, цього tool немає в наборі взагалі, а не «є, але відхиляється».
-- **Мок для двох агентів.** Сценарій обирається за назвами tool, які бачить модель, тож `LLM_PROVIDER=mock` обслуговує обидва агенти.
-- **Пошук.** `%`, `_` і `\` екрануються, значення йде параметром через drizzle `ilike`. Порожній список слів дає `[]`, бо `or()` без умов матчить усе.
-- **Без fallback.** Будь-що, крім прийнятого завершального виклику, дає 422 `AGENT_FAILED` з trace; клієнт бачить лише категорію причини, сира помилка провайдера йде в лог сервера.
-- **Діалог.** Чистий reducer зі станами, `AbortController` на кожну сесію: закриття скасовує запит до агента. Запит на створення не скасовується, бо він уже може записати дані.
+- **Several final tools.** The runtime takes a list `terminalToolNames` instead of one submit. It stops on an accepted call from this list; if several are accepted in one step, the list order decides, and `submit_subtasks` comes before `ask_clarification` (after the review, `f4b9191`). On the last step the model sees all final tools. Prioritization passes its one submit and behaves as before.
+- **`ask_clarification` out of the set.** When the user has already answered or asked for no questions, this tool is not in the set at all, rather than "there, but rejected".
+- **Mock for two agents.** The scenario is picked by the tool names the model sees, so `LLM_PROVIDER=mock` serves both agents.
+- **Search.** `%`, `_` and `\` are escaped, the value goes as a parameter through drizzle `ilike`. An empty word list gives `[]`, because `or()` without conditions matches everything.
+- **No fallback.** Anything other than an accepted final call gives 422 `AGENT_FAILED` with the trace; the client sees only the reason category, the raw provider error goes to the server log.
+- **Dialog.** A pure reducer with states, an `AbortController` per session: closing cancels the request to the agent. The create request is not cancelled, because it may already have written data.
 
-## Рішення тех-ліда
+## Tech lead's decisions
 
-- `skipClarification: false` разом з `clarification` → 400. Надійніше, web просто не надсилає цей ключ.
-- Пошук повертає і виконані задачі, і саму задачу: модель бачить усе, щоб не створити дубль.
-- Коли перший виклик моделі падає, API віддає `trace: []`, а UI пише «агент упав, не записавши жодного кроку». API не міняли.
+- `skipClarification: false` together with `clarification` → 400. More reliable, web simply does not send this key.
+- Search returns done tasks and the task itself too: the model sees everything, so it does not create a duplicate.
+- When the first model call fails, the API returns `trace: []`, and the UI says «The agent failed before it recorded any step.» The API was not changed.
 
-## Де агенти помилилися з першої спроби
+## Where the agents were wrong on the first try
 
 API:
 
-| Що сталося | Як помітили | Що виправили |
+| What happened | How it was noticed | What was fixed |
 |---|---|---|
-| Два очікування в тестах валідатора були хибні: помилка називає назву вже після trim, а zod спершу дає помилку елемента, потім розміру масиву | Vitest | `6fe1c8c` |
-| 7 файлів не відформатовані | Prettier | `27f3cef` |
-| `toResponse` вийшов довгим, з двома гілками `submitted` | Агент сам, на самоперевірці | `e18dbc5` |
-| Не було тестів на збирання промпту і на те, що справжній мок обирає сценарій за набором tool | Агент сам | `caabad0` |
+| Two expectations in the validator tests were wrong: the error names the title already after trim, and zod gives the item error first, then the array size error | Vitest | `6fe1c8c` |
+| 7 files not formatted | Prettier | `27f3cef` |
+| `toResponse` came out long, with two `submitted` branches | The agent itself, on self-review | `e18dbc5` |
+| There were no tests for building the prompt and for the real mock picking the scenario by the tool set | The agent itself | `caabad0` |
 
-Typecheck і lint пройшли з першого чернетку: агент звірив імена AI SDK v7 і drizzle з `.d.ts` до написання коду.
+Typecheck and lint passed on the first draft: the agent checked the AI SDK v7 and drizzle names against `.d.ts` before writing code.
 
 Web:
 
-| Що сталося | Як помітили | Що виправили |
+| What happened | How it was noticed | What was fixed |
 |---|---|---|
-| 3 файли не відформатовані | Prettier | `5a75297` |
-| Мапа заголовків помилок індексувалась через `as` | Агент сам, за правилом стилю | `4bef939` |
-| Під питаннями декомпозиції було «Stopped by: Plan submitted»: підпис із PR5 писали лише під пріоритизацію | Скриншот | `ce0bfd2` |
-| Помилка сервера на пункті 3 не мала підказки біля кнопки Create; пункти високі, список прокручується | Скриншоти | `fcc3dc9` |
-| Після кожної зміни кроку фокус падав на сторінку | Скриншоти, перевірка клавіатурою | `1ca5d6a`: `autoFocus` (пізніше замінено, див. рев'ю) |
-| Тест чекав `checked` перед `autofocus`, а React пише навпаки | Тест упав | у `65d0d06` |
-| З неправильним ключем діалог показував помилку без trace і з хибним заголовком: API віддає `trace: []`, а `AgentTrace` нічого не малює для порожнього списку | Браузер | `1dec5f8` |
-| Після переходу на один механізм фокусу на відкритті фокус падав на контейнер, а не на перший елемент: `showModal` фокусує перший фокусований елемент, і `tabIndex=-1` теж рахується | Браузер, перевірка клавіатурою | `81a4c81` |
+| 3 files not formatted | Prettier | `5a75297` |
+| The map of error titles was indexed through `as` | The agent itself, by a style rule | `4bef939` |
+| Under the decomposition questions there was «Stopped by: Plan submitted»: the label from PR5 was written for prioritization only | Screenshot | `ce0bfd2` |
+| A server error on item 3 had no hint next to the Create button; the items are tall, the list scrolls | Screenshots | `fcc3dc9` |
+| After every step change focus fell to the page | Screenshots, keyboard check | `1ca5d6a`: `autoFocus` (replaced later, see the review) |
+| A test expected `checked` before `autofocus`, and React writes them the other way round | The test failed | in `65d0d06` |
+| With a wrong key the dialog showed an error without a trace and with a wrong title: the API returns `trace: []`, and `AgentTrace` draws nothing for an empty list | Browser | `1dec5f8` |
+| After moving to one focus mechanism, on open focus fell to the container, not the first element: `showModal` focuses the first focusable element, and `tabIndex=-1` counts too | Browser, keyboard check | `81a4c81` |
 
-## Що знайшло рев'ю
+## What the review found
 
-| Рев'ю | Head | Вердикт | Знахідка | Що зробили |
+| Review | Head | Verdict | Finding | What was done |
 |---|---|---|---|---|
-| `nest-pr-reviewer` (API) | 1dec5f8 | APPROVE, 3 MINOR + прогалина в тестах | COR-1: два прийняті завершальні виклики в одному кроці, порядок вирішує питання чи план | `f4b9191`: перемагає план; рядок у промпті «виклич лише один» |
-| | | | ARC-1: назви завершальних tool можуть розійтися з набором без помилки типів | `1a2ea5d` |
-| | | | TST-1: ніщо не фіксує 503 раніше за 404 | `7983276` |
-| | | | TST-2: немає тесту на таймаут | `1740c31` |
-| `frontend-pr-reviewer` (web) | 1dec5f8 | APPROVE після W1 | W1 MAJOR: порожня відповідь — скринрідер нічого не чує | `888b5a4` |
-| | | | W2: `autoFocus` працює лише тому, що на першому кроці його немає (у PR3 зламався саме так) | `3d78ac4`: один ефект фокусу на кожну зміну кроку |
-| | | | W3: після помилки створення фокус губиться | `3d78ac4` |
-| | | | W4: Esc під час створення — результат не видно, можна створити другий набір | `cf9255c` |
-| | | | W5: скасування запиту й оновлення списку без тестів | `acb9221` |
-| | | | W6: прозорість знижує контраст нижче 4.5:1 | `d5d5de0` |
-| | | | W7: дублювання SCSS | Прийнято як є: питання смаку |
-| | | | W8: `getMaxSteps` не в тому файлі | `96263f4` |
+| `nest-pr-reviewer` (API) | 1dec5f8 | APPROVE, 3 MINOR + a test gap | COR-1: two accepted final calls in one step, the order decides questions or plan | `f4b9191`: the plan wins; a line in the prompt "call only one" |
+| | | | ARC-1: the final tool names can drift from the set without a type error | `1a2ea5d` |
+| | | | TST-1: nothing pins 503 before 404 | `7983276` |
+| | | | TST-2: no timeout test | `1740c31` |
+| `frontend-pr-reviewer` (web) | 1dec5f8 | APPROVE after W1 | W1 MAJOR: empty answer, the screen reader hears nothing | `888b5a4` |
+| | | | W2: `autoFocus` works only because the first step has none (PR3 broke exactly this way) | `3d78ac4`: one focus effect per step change |
+| | | | W3: after a create error focus is lost | `3d78ac4` |
+| | | | W4: Esc during create, the result is not visible, a second set can be created | `cf9255c` |
+| | | | W5: request cancellation and list refresh without tests | `acb9221` |
+| | | | W6: opacity drops contrast below 4.5:1 | `d5d5de0` |
+| | | | W7: SCSS duplication | Accepted as is: a matter of taste |
+| | | | W8: `getMaxSteps` in the wrong file | `96263f4` |
 
-Чому план перемагає питання (COR-1, розробник API): план уже пройшов перевірку, а користувач однаково підтверджує кожен пункт. Вибір питань викинув би цю роботу і коштував би ще один раунд моделі на ліміті free tier.
+Why the plan beats the questions (COR-1, API developer): the plan has already passed the check, and the user confirms every item anyway. Choosing the questions would throw this work away and cost another model round on the free tier limit.
 
-## Прогони на справжньому Gemini
+## Runs on real Gemini
 
-Модель `gemini-3.5-flash-lite`, free tier, сид-дані.
+Model `gemini-3.5-flash-lite`, free tier, seed data.
 
-Через API (curl):
+Through the API (curl):
 
-| Задача | Що повернув Gemini | Час |
+| Task | What Gemini returned | Time |
 |---|---|---|
-| #4 «Make onboarding better» | 2 питання, `search_tasks` → `ask_clarification` | 1.7 с |
-| #4 з відповідями | 4 підзадачі, 2 припущення | 2.0 с |
-| #3 без питань | 4 підзадачі, 2 припущення | 2.5 с |
-| #11 (українська) | 3 підзадачі і припущення українською | 2.8 с |
+| #4 «Make onboarding better» | 2 questions, `search_tasks` → `ask_clarification` | 1.7 s |
+| #4 with answers | 4 subtasks, 2 assumptions | 2.0 s |
+| #3 without questions | 4 subtasks, 2 assumptions | 2.5 s |
+| #11 (Ukrainian) | 3 subtasks and assumptions in Ukrainian | 2.8 s |
 
-Через UI (headless Chromium): #4 → 2 питання → відповіді → 5 підзадач створено, на сторінці без перезавантаження; #3 «Don't ask questions» → план із припущеннями.
+Through the UI (headless Chromium): #4 → 2 questions → answers → 5 subtasks created, on the page without a reload; #3 «Don't ask questions» → a plan with assumptions.
 
-Усі прогони — 2 кроки, відповідь прийнято з першої спроби. Мова відповіді збігається з мовою задачі; з однією задачею правило працює надійно, на відміну від пріоритизації, де мови в списку змішані. Підзадачі беруть пріоритет задачі (#4 low → усі low). Рядок промпту з COR-1 додано вже після цих прогонів, на Gemini не перевірено.
+All runs took 2 steps, the answer was accepted on the first try. The reply language matches the task's language; with one task the rule works reliably, unlike prioritization, where the languages in the list are mixed. Subtasks take the task's priority (#4 low → all low). The prompt line from COR-1 was added after these runs, not checked on Gemini.
 
-## Перевірка тех-лідом
+## Tech lead's check
 
-- Після кожного етапу локально `lint`, `typecheck`, `test`, `format:check`: 3 + 151 + 75 після API, 3 + 151 + 118 після web, 3 + 155 + 134 після фіксів рев'ю. Усе зелене.
-- Прочитав `decompose.agent.ts` і промпт; переглянув скриншоти розробника.
-- Мутація після фіксів: зламав `isClosable` → тест червоний, файл відновлено.
-- Розробники разом перевірили мутаціями 4 + 13 рядків до рев'ю і 5 + 10 після; кожна мутація давала червоний тест або typecheck.
+- After each stage, locally `lint`, `typecheck`, `test`, `format:check`: 3 + 151 + 75 after the API, 3 + 151 + 118 after web, 3 + 155 + 134 after the review fixes. All green.
+- Read `decompose.agent.ts` and the prompt; looked at the developer's screenshots.
+- Mutation after the fixes: broke `isClosable` → test red, file restored.
+- Together the developers checked 4 + 13 lines by mutation before the review and 5 + 10 after; each mutation gave a red test or typecheck.
 
-## Не перевірено
+## Not checked
 
-- Скринрідер (фокус перевірено лише через `activeElement`).
-- Закриття діалогу, поки запит на створення в дорозі (лише код і тести reducer; Esc у цей момент тепер ігнорується).
-- Як Gemini реагує на новий рядок промпту з COR-1.
+- Screen reader (focus checked only through `activeElement`).
+- Closing the dialog while the create request is in flight (only the code and the reducer tests; Esc at that moment is now ignored).
+- How Gemini reacts to the new prompt line from COR-1.

@@ -1,25 +1,25 @@
 # PR7 — add readme skeleton and run notes
 
-Сирий матеріал для `AGENT_LOG.md`.
+Raw material for `AGENT_LOG.md`.
 
-## Хто що робив
+## Who did what
 
-| Роль | Агент | Що зробив |
+| Role | Agent | What |
 |---|---|---|
-| Тех-лід | основна сесія у ролі тех-ліда за процесом `harness-build` | Задача з 12 розділами README і 6 критеріями, перевірка фактів, випадок (b), цей лог |
-| Розробник | `developer` (Opus) | README і коментарі в `.env.example`, 8 комітів |
-| Рев'ювер | `generic-pr-reviewer` | Рев'ю з чистого контексту |
+| Tech lead | main session as tech lead (`harness-build` process) | Task with 12 README sections and 6 criteria, fact check, case (b), this log |
+| Developer | `developer` (Opus) | README and comments in `.env.example`, 8 commits |
+| Reviewer | `generic-pr-reviewer` | Review from a clean context |
 
-Олександр: «дон» (PR6 змержено). Розділ «Рішення і компроміси» і `AGENT_LOG.md` пише Олександр без AI: у README лише заголовок і коментар.
+Oleksandr: «дон» (done; PR6 merged). The section «Рішення і компроміси» (Decisions and trade-offs) and `AGENT_LOG.md` are written by Oleksandr without AI: the README has only the heading and a comment.
 
-Мова README — українська (рішення тех-ліда: завдання, обов'язковий розділ і логи українською). Команди, шляхи й імена змінних — як у коді.
+The README language is Ukrainian (the tech lead's decision: the task, the required section and the logs are in Ukrainian). Commands, paths and variable names are as in the code.
 
-## Перший вивід агента збережено
+## The agent's first output is kept
 
-- Перший вивід: `7028ed7 add readme skeleton and run notes, first draft before checks`.
-- Після нього 7 комітів розробника: 5 виправлень, коментарі в `.env.example` і випадок (b).
+- First output: `7028ed7 add readme skeleton and run notes, first draft before checks`.
+- After it 7 commits by the developer: 5 fixes, comments in `.env.example` and case (b).
 
-## Промпт тех-ліда розробнику (дослівно, локальні шляхи скорочено)
+## Tech lead's prompt to the developer (verbatim, local paths shortened)
 
 ```
 Task: PR7 of DevLog, "add readme skeleton and run notes". Docs only.
@@ -47,62 +47,62 @@ Notes:
 In your report: commits, what you checked and how, every place where the design and the code disagree, every fact you left out because you could not confirm it, and every place where your first draft was wrong and what fixed it. These go into the project's AGENT_LOG, so be specific and honest.
 ```
 
-Друге повідомлення тех-ліда (про випадок b):
+The tech lead's second message (about case b):
 
 ```
 Case (b) is real; it was a reviewer note, not written into the PR logs. Source: the tech lead's saved response of Gemini run 2 in PR4 (after the prompt fix), `POST /agents/prioritize` on the seed data. Focus item for task 14 ("Switch the upload endpoint to signed URLs", a todo subtask of task 7 "Migrate user avatars to object storage", which is in-progress with one open subtask) had the reason, verbatim: "In-progress task with an open subtask (task 14). Prefer concrete subtasks over parents." The choice of 14 was right (the prompt's rule), but the reason describes the parent 7, not 14: 14 is not in progress and has no subtasks. It passed validation because reasons are free text (only length is checked). Add it to section 8 as case (b), naming PR4 run 2 as the source, with what the product does about it (reasons are advice shown next to a link to the real task with its real status and priority badges, so the user sees the mismatch; nothing is written). One commit, do not push. Then reply with the sha.
 ```
 
-## Де агент помилився з першої спроби
+## Where the agent was wrong on the first try
 
-Розробник прочитав код і логи до чернетки, тож перший коміт уже спирався на них. Окремий прохід звірив кожне твердження з кодом і знайшов:
+The developer read the code and the logs before the draft, so the first commit was already based on them. A separate pass checked every statement against the code and found:
 
-| Що сталося | Як помітили | Що виправили |
+| What happened | How it was noticed | What was fixed |
 |---|---|---|
-| Написав, що всі мок-відповіді починаються з «Mock» і що бейдж мока жовтий. Питання декомпозиції в моку без «Mock», а колір у коді не задано, лише `tone="warning"` | Звірка з `decompose-mock-script.ts` і компонентом | `f29f345` |
-| «Інший провайдер — один файл». Насправді пакет, гілка в `llm-connection.ts`, значення в `LLM_PROVIDERS` і змінна ключа | Звірка з кодом | `ffe4ff3` |
-| Додав крок в інструкції AI Studio, який не міг перевірити | Сам | `ffe4ff3`: лишив лише Get API key |
-| «Кнопки агентів неактивні» (насправді лише Run і Break down), «SDK повторює 1 раз» (насправді не більше одного разу); бракувало кнопок «Skip questions» і «Create N subtasks» | Звірка з компонентами | `e308d07` |
-| Написав, що обидва агенти позначають текст задач як дані і в інструкціях, і в промпті. Пріоритизація — лише в інструкціях | Звірка з кодом | `1159fc0` |
-| Шляхи до логів простим текстом | Сам | `a151fe3`: посилання |
+| It wrote that all mock answers start with «Mock» and that the mock badge is yellow. The decomposition questions in the mock have no «Mock», and the code sets no colour, only `tone="warning"` | Check against `decompose-mock-script.ts` and the component | `f29f345` |
+| «Інший провайдер — один файл» (another provider is one file). In fact a package, a branch in `llm-connection.ts`, a value in `LLM_PROVIDERS` and a key variable | Check against the code | `ffe4ff3` |
+| It added a step to the AI Studio instructions that it could not check | Itself | `ffe4ff3`: kept only Get API key |
+| «Кнопки агентів неактивні» (the agent buttons are disabled; in fact only Run and Break down), «SDK повторює 1 раз» (the SDK retries once; in fact at most once); the «Skip questions» and «Create N subtasks» buttons were missing | Check against the components | `e308d07` |
+| It wrote that both agents mark the task text as data both in the instructions and in the prompt. Prioritization does it only in the instructions | Check against the code | `1159fc0` |
+| Paths to the logs as plain text | Itself | `a151fe3`: links |
 
-Ще один коміт — коментарі до `WEB_ORIGIN` і `NEXT_PUBLIC_API_URL` у `.env.example` (`843860f`).
+One more commit: comments for `WEB_ORIGIN` and `NEXT_PUBLIC_API_URL` in `.env.example` (`843860f`).
 
-## Що не вигадав
+## What was not made up
 
-Випадку (b) — «причина для підзадачі 14 описує батька» — у логах PR не було: це була примітка рев'ювера PR4, яка в лог не потрапила. Розробник не став його вигадувати, лишив поза README і запитав. Тех-лід перевірив за збереженою відповіддю Gemini з прогону 2 у PR4 і надіслав дослівну причину. Додано в `7990ada`.
+Case (b), "the reason for subtask 14 describes the parent", was not in the PR logs: it was a PR4 reviewer note that did not get into the log. The developer did not make it up, left it out of the README and asked. The tech lead checked it against the saved Gemini response from run 2 in PR4 and sent the verbatim reason. Added in `7990ada`.
 
-Також розробник прямо позначив як неперевірене: чи `nest start --watch` перезапускає API після перезбирання `packages/shared`; справжній 429 від Gemini; точний інтерфейс AI Studio.
+The developer also marked as unchecked, explicitly: whether `nest start --watch` restarts the API after `packages/shared` is rebuilt; a real 429 from Gemini; the exact AI Studio interface.
 
-## Де дизайн розійшовся з кодом (README описує код)
+## Where the design and the code differ (README describes the code)
 
-- Після циклу повторно перевіряється лише zod-схема; перевірки по базі — тільки всередині `execute` завершального tool. У дизайні — «safeParse і перевірки по базі ще раз».
-- Інший провайдер — не «один файл», а щонайменше три файли й пакет.
-- Health — `http://localhost:4000/health`, не `/api/health`: проксі через Next прибрали.
-- У B немає `get_task`: задача йде в промпт (рішення після адверсаріального рев'ю).
-- `list_tasks` в A повертає і відкриті підзадачі; fallback кладе решту в `later` і при рівності балів сортує за віком, потім за id; пошук обмежено 8 словами.
+- After the loop only the zod schema is checked again; the database checks are only inside the `execute` of the final tool. The design says «safeParse і перевірки по базі ще раз» (safeParse and the database checks once more).
+- Another provider is not "one file", but at least three files and a package.
+- Health is `http://localhost:4000/health`, not `/api/health`: the Next proxy was removed.
+- B has no `get_task`: the task goes into the prompt (a decision after the adversarial review).
+- `list_tasks` in A also returns open subtasks; the fallback puts the rest in `later` and on equal scores sorts by age, then by id; search is limited to 8 words.
 
-## Що знайшло рев'ю
+## What the review found
 
-| Рев'ю | Head | Вердикт | Знахідка | Що зробили |
+| Review | Head | Verdict | Finding | What was done |
 |---|---|---|---|---|
-| `generic-pr-reviewer` | 6920349 | APPROVE, 5 MINOR | Серед причин зупинки бракує «модель відповіла текстом без tool» | Додано (тех-лід) |
-| | | | Випадок (b) не простежити до джерела з репозиторію | Посилання на цей лог із README (тех-лід) |
-| | | | Тут було «7 комітів-виправлень», насправді 5 виправлень і 2 доповнення | Виправлено (тех-лід) |
-| | | | Заголовок «Справжнє розгалуження» звучить як реклама | «Розгалуження: питати чи пропонувати» (тех-лід) |
-| | | | `format:check` не дивиться на `.md`: `*.md` у `.prettierignore` | Прийнято як є: `.md` виключені з Prettier налаштуваннями репозиторію з PR1, і жоден лог теж не форматований. Тех-лід прогнав Prettier без ignore-файлу: він переформатував би всі `.md`, не лише README, тому README окремо не чіпали |
+| `generic-pr-reviewer` | 6920349 | APPROVE, 5 MINOR | The stop reasons miss "the model answered with text without a tool" | Added (tech lead) |
+| | | | Case (b) cannot be traced to a source in the repository | A link to this log from the README (tech lead) |
+| | | | Here it said «7 комітів-виправлень» (7 fix commits), in fact 5 fixes and 2 additions | Fixed (tech lead) |
+| | | | The heading «Справжнє розгалуження» (Real branching) sounds like marketing | «Розгалуження: питати чи пропонувати» (Branching: ask or propose) (tech lead) |
+| | | | `format:check` does not look at `.md`: `*.md` is in `.prettierignore` | Accepted as is: `.md` files are excluded from Prettier by the repository settings since PR1, and no log is formatted either. The tech lead ran Prettier without the ignore file: it would reformat all `.md` files, not only the README, so the README was not touched separately |
 
-Усі факти README рев'ювер звірив з кодом і не знайшов жодного хибного; цитата у випадку (b) збігається зі збереженою відповіддю дослівно. П'ять дрібних правок зробив тех-лід сам, без розробника: це правки тексту на рядок.
+The reviewer checked every README fact against the code and found none false; the quote in case (b) matches the saved response verbatim. The tech lead made the five small fixes itself, without the developer: they are one-line text fixes.
 
-## Перевірка тех-лідом
+## Tech lead's check
 
-- Прочитав увесь README.
-- Перевірив, що файли, на які він посилається, існують (`docs/agent-log/PR0-research.md` … `PR6.md`, `.nvmrc`).
-- `npm run lint` зелений; змінено лише `README.md` і `.env.example`.
-- Посилання на `AGENT_LOG.md` поки веде в нікуди: файл пише Олександр.
+- Read the whole README.
+- Checked that the files it links to exist (`docs/agent-log/PR0-research.md` … `PR6.md`, `.nvmrc`).
+- `npm run lint` green; only `README.md` and `.env.example` changed.
+- The link to `AGENT_LOG.md` leads nowhere for now: Oleksandr writes the file.
 
-## Не перевірено
+## Not checked
 
-- Чи `nest start --watch` бачить перезбирання `packages/shared`.
-- Справжній 429 від Gemini.
-- `npm run dev` розробник не запускав: порти й перший старт узято з коду. Тех-лід запускав `npm run dev` у PR5 і PR6, порти 3000 і 4000 і 14 сид-задач після `db:reset` збігаються.
+- Whether `nest start --watch` sees the `packages/shared` rebuild.
+- A real 429 from Gemini.
+- The developer did not run `npm run dev`: the ports and the first start are taken from the code. The tech lead ran `npm run dev` in PR5 and PR6, the ports 3000 and 4000 and the 14 seed tasks after `db:reset` match.
