@@ -32,9 +32,9 @@ describe('buildPrioritizePrompt', () => {
   it('asks for English when most titles are English', () => {
     const prompt = buildPrioritizePrompt(
       [
+        taskWith(12, 'Розібратися з повільними запитами в дашборді'),
         taskWith(1, 'Set up CI pipeline for the monorepo'),
         taskWith(2, 'Fix flaky login e2e test'),
-        taskWith(3, 'Оновити README'),
       ],
       NOW,
     )
