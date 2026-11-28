@@ -1,21 +1,21 @@
-# PR0 — ресерч і дизайн (2026-11-25 – 2026-11-26)
+# PR0 — research and design (2026-11-25 – 2026-11-26)
 
-Сирий матеріал для `AGENT_LOG.md`. Промпти Олександра наведено дослівно, як є.
+Raw material for `AGENT_LOG.md`. Oleksandr's prompts are quoted verbatim, as they are.
 
-## Інструменти
+## Tools
 
-| Роль | Що це | Модель |
+| Role | What it is | Model |
 |---|---|---|
-| Тех-лід | основна сесія Claude Code у ролі тех-ліда за процесом `harness-build` з власного harness (`claude_agents/harness`) | Opus |
-| Ресерчер | сабагент `general-purpose` з вебпошуком | Opus |
-| Архітектор | сабагент `architect` з harness, лише читання; підключені скіли `code-style-backend`, `code-style-frontend`, `nest-architecture-review`, `nest-domain-model-review` | Opus |
-| Рев'ювер плану | сабагент за воркфлоу BMAD `bmad-review-adversarial-general` | Opus |
+| Tech lead | main Claude Code session as tech lead, following the `harness-build` process from Oleksandr's own harness (`claude_agents/harness`) | Opus |
+| Researcher | `general-purpose` sub-agent with web search | Opus |
+| Architect | `architect` sub-agent from the harness, read only; skills attached: `code-style-backend`, `code-style-frontend`, `nest-architecture-review`, `nest-domain-model-review` | Opus |
+| Plan reviewer | sub-agent following the BMAD workflow `bmad-review-adversarial-general` | Opus |
 
-Агенти працювали по одному: на ноутбуці мало RAM (1.9 ГБ вільно).
+The agents ran one at a time: the laptop has little RAM (1.9 GB free).
 
-## Промпти
+## Prompts
 
-Постановка задачі тех-ліду:
+Task statement to the tech lead:
 
 > ну давай будемо це фільтрувати но як ти кажеш
 > Так тепер задпча зроби повний ресерчь по задачи
@@ -24,44 +24,48 @@
 >
 > і так як робимо ресерч запускаемо саб агентів, архитектора точно, тім ліда, доречі в моїх харнесах вони е, харнеси в клауд агентс репе , і подумай що ще буде корисно також в клауд агентс е бмад там е багато корисного
 
-Запуск рев'ю плану:
+(In English: "ok, let's filter it, but the way you say. So now the task: do full research on the task. Stack: Next and Nest (we take Nest because it is the better tool for Node), database Postgres and ORM Drizzle because it reads better. For the AI agents we use free APIs, i.e. Gemini, and research the library in the artifact, very interesting. And since we are doing research, we launch sub-agents, the architect for sure, the team lead, by the way they are in my harnesses, the harnesses are in the claude agents repo, and think what else would be useful, claude agents also has BMAD, there is a lot of useful stuff there.")
+
+Starting the plan review:
 
 > bmad-review-adversarial-general прогони через це ще
 
-Тех-лід перетворив постановку на бриф (`BRIEF.md`) і окремі задачі для кожного сабагента. Агенти отримували файли, а не переказ розмови. Рев'юеру не давали думку тех-ліда, щоб він читав план з чистого контексту.
+(In English: "run it through this too".)
 
-## Що вийшло
+The tech lead turned the task statement into a brief (`BRIEF.md`) and a separate task for each sub-agent. The agents got files, not a retelling of the conversation. The reviewer was not given the tech lead's opinion, so it read the plan from a clean context.
 
-1. **Ресерч** (`research/tech-research.md`): AI SDK 7 (ESM, Node ≥22, перейменовані API `isStepCount`, `instructions`, `onStepEnd`), агентний цикл через `generateText` + tools + `stopWhen`, безкоштовний Gemini `gemini-3.5-flash-lite`, Nest 12 лише ESM, Drizzle 0.45 стабільний, а 1.0 ще RC, PGlite замість окремого Postgres.
-2. **Дизайн** (`DESIGN.md`): агенти тільки читають і повертають пропозицію, запис іде після підтвердження користувачем; submit-tool валідує відповідь, і модель сама виправляється в межах ліміту кроків; 7 PR приблизно на 8 год.
-3. **Рев'ю плану**: 17 зауважень, 13 прийнято, 1 відкладено, 3 вирішив Олександр.
+## What came out
 
-## Де агент помилився і як це помітили
+1. **Research** (`research/tech-research.md`): AI SDK 7 (ESM, Node ≥22, renamed APIs `isStepCount`, `instructions`, `onStepEnd`), agent loop through `generateText` + tools + `stopWhen`, free Gemini `gemini-3.5-flash-lite`, Nest 12 ESM only, Drizzle 0.45 stable while 1.0 is still RC, PGlite instead of a separate Postgres.
+2. **Design** (`DESIGN.md`): the agents only read and return a proposal, writing happens after the user confirms; the submit tool validates the answer, and the model corrects itself within the step limit; 7 PRs in about 8 hours.
+3. **Plan review**: 17 findings, 13 accepted, 1 deferred, 3 decided by Oleksandr.
 
-| Що сталося | Хто помітив | Що змінили |
+## Where the agent was wrong and how it was noticed
+
+| What happened | Who noticed | What changed |
 |---|---|---|
-| Тех-лід підтягнув з пам'яті попереднє тестове HOLYWATER (video-agent) | Олександр: «єто новое тестовое по холивотеру» | Окрема нотатка в пам'яті про нове завдання |
-| Тех-лід описав рев'ю PR на етапі, коли коду ще не було | Олександр: «так тут ревьвить нечего))» | На етапі плану лишили тільки рев'ю дизайну |
-| У першому плані стояло «Gemini 2.5 вимикають 1 грудня 2026» | Ресерчер: це найраніша дата лише для `2.5-pro` і `2.5-flash` | Модель за замовчуванням `gemini-3.5-flash-lite`, і з причини, а не через дату: у 2.5 не можна поєднати tools і structured output |
-| Ресерч назвав версії пакетів | Тех-лід не повірив на слово і перевірив `npm view ai`, `drizzle-orm`, `@nestjs/core` | Версії збіглися |
-| План архітектора не вкладався в бюджет: AGENT_LOG і README не було в оцінці, реально 11–12 год | Adversarial-рев'ювер | Обсяг A + B + документи, C вирізано з поясненням, D тільки якщо лишиться час |
-| Чистий клон без `.env` падав повністю: API без ключа не стартує, а `concurrently -k` гасить і web | Adversarial-рев'ювер | API стартує без ключа, агенти відповідають 503, CRUD працює |
-| У контракті decompose сервер отримував відповіді на уточнення без самих питань | Adversarial-рев'ювер | Контракт `clarification: { questions, answers }` |
+| The tech lead pulled the previous HOLYWATER test task (video-agent) from memory | Oleksandr: «єто новое тестовое по холивотеру» (this is the new HOLYWATER test task) | A separate memory note about the new task |
+| The tech lead described a PR review at a stage when there was no code yet | Oleksandr: «так тут ревьвить нечего))» (there is nothing to review here)) | Only the design review was kept at the plan stage |
+| The first plan said "Gemini 2.5 is shut down on 1 December 2026" | Researcher: that is the earliest date, and only for `2.5-pro` and `2.5-flash` | Default model `gemini-3.5-flash-lite`, and for a reason, not because of the date: 2.5 cannot combine tools and structured output |
+| The research named package versions | The tech lead did not take it on trust and checked `npm view ai`, `drizzle-orm`, `@nestjs/core` | The versions matched |
+| The architect's plan did not fit the budget: AGENT_LOG and README were not in the estimate, really 11–12 hours | Adversarial reviewer | Scope A + B + docs, C cut with an explanation, D only if time is left |
+| A clean clone without `.env` failed completely: the API does not start without a key, and `concurrently -k` kills web too | Adversarial reviewer | The API starts without a key, the agents answer 503, CRUD works |
+| In the decompose contract the server got the clarification answers without the questions themselves | Adversarial reviewer | Contract `clarification: { questions, answers }` |
 
-## Що не делегував агентам
+## What was not delegated to agents
 
-Олександр поставив задачу сам:
-- стек: Next.js, NestJS (кращий інструмент для Node), Postgres, Drizzle (краще читається), безкоштовний Gemini;
-- запуск сабагентів: архітектор, тех-лід, корисне з BMAD;
-- adversarial-рев'ю плану.
+Oleksandr set the task himself:
+- stack: Next.js, NestJS (the better tool for Node), Postgres, Drizzle (reads better), free Gemini;
+- launching sub-agents: architect, tech lead, useful parts of BMAD;
+- adversarial review of the plan.
 
-Олександр ухвалив рішення, агенти лише пропонували варіанти:
-- лише PGlite, без окремого сервера Postgres (PGlite запропонував ресерч);
-- лише Gemini, а не кілька провайдерів, бо завдання цього не вимагає, інші провайдери за наявності часу;
-- мова UI англійська, агенти відповідають мовою користувача;
-- видалення і закриття батьківської задачі як у Jira;
-- новим задачам статус ставить користувач, за замовчуванням `todo` (беклог), агент завжди питає на кроці підтвердження;
-- системні промпти агентів: чернетку пише coding agent, фінал править Олександр.
+Oleksandr made the decisions, the agents only offered options:
+- PGlite only, no separate Postgres server (the research proposed PGlite);
+- Gemini only, not several providers, because the task does not require it, other providers if there is time;
+- UI language English, the agents answer in the user's language;
+- deleting and closing a parent task as in Jira;
+- the user sets the status of new tasks, `todo` (backlog) by default, the agent always asks at the confirmation step;
+- the agents' system prompts: a coding agent writes the draft, Oleksandr edits the final version.
 
-Олександр затвердив, але запропонував архітектор:
-- формулу fallback для агента A; пояснення «чому так» буде в README.
+Oleksandr approved, but the architect proposed:
+- the fallback formula for agent A; the "why" explanation will be in the README.
