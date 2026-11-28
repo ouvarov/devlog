@@ -35,14 +35,14 @@ The design planned 7 PRs. PR8 to PR11 came later: PR8 from the real Gemini runs,
 
 ## Key prompts
 
-The quoted lines are verbatim. `[…]` marks lines that were skipped.
+The quoted text is verbatim. `[…]` marks skipped lines or the skipped part of a line.
 
 ### 1. Oleksandr to the tech lead: the task statement
 
 From [PR0](docs/agent-log/PR0-research.md), section "Prompts" (English gloss there):
 
 > Стек  некст и нест ( нест беремо бо це кращий інструмент для ноди) база постгрест и орм дріщл бо він краще читаеться
-> по АІ агентам робимо на бесплатних апі тобіш джимінай
+> по АІ агентам робимо на бесплатних апі тобіш джимінай […]
 
 (Stack: Next and Nest, because Nest is the better tool for Node; Postgres and Drizzle, because it reads better. The AI agents use free APIs, that is Gemini.)
 
@@ -86,7 +86,7 @@ The second line came from the PR6 API review (two accepted terminal calls in one
 From the PR4 task ([PR4](docs/agent-log/PR4.md), "Tech lead's prompts to the developer"):
 
 ```
-Your memory is probably about v4/v5. v7 names: isStepCount (not stepCountIs, not maxSteps), instructions (not system), inputSchema (not parameters), onStepEnd, result.finalStep, MockLanguageModelV4 from ai/test, createGoogle from @ai-sdk/google. generateObject is deprecated. Default stopWhen of generateText is one step. Check every name against the installed type definitions in node_modules after you install, not against memory or the research.
+[…] Your memory is probably about v4/v5. v7 names: isStepCount (not stepCountIs, not maxSteps), instructions (not system), inputSchema (not parameters), onStepEnd, result.finalStep, MockLanguageModelV4 from ai/test, createGoogle from @ai-sdk/google. generateObject is deprecated. Default stopWhen of generateText is one step. Check every name against the installed type definitions in node_modules after you install, not against memory or the research.
 ```
 
 Result: the developer checked the SDK against the installed `.d.ts` before writing code. Typecheck passed on the first try, with no renamed or made-up functions.
@@ -96,9 +96,8 @@ Result: the developer checked the SDK against the installed `.d.ts` before writi
 From the PR7 task ([PR7](docs/agent-log/PR7.md)):
 
 ```
-Every number in README (step limits, timeouts, limits, formula, ports, defaults) comes from the code, not from the design: where they differ, the code wins, and tell me.
-[…]
-Facts only: if you cannot confirm something from the code or the logs, leave it out and list it in the report.
+[…] Every number in README (step limits, timeouts, limits, formula, ports, defaults) comes from the code, not from the design: where they differ, the code wins, and tell me.
+[…] Facts only: if you cannot confirm something from the code or the logs, leave it out and list it in the report.
 ```
 
 Result: the developer did not write case (b) below, because it had no source in the logs. It asked instead, and the tech lead found the source.
