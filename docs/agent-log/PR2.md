@@ -1,36 +1,36 @@
 # PR2 — add tasks api with batch endpoint
 
-Сирий матеріал для `AGENT_LOG.md`.
+Raw material for `AGENT_LOG.md`.
 
-## Перед PR2: тех-лід неточно записав лог PR0 і PR1
+## Before PR2: the tech lead wrote the PR0 and PR1 logs inaccurately
 
-Олександр попросив тех-ліда самому звірити `PR0-research.md` і `PR1.md` з тим, що він писав у чаті.
+Oleksandr asked the tech lead to check `PR0-research.md` and `PR1.md` itself against what he had written in the chat.
 
-| Що сталося | Що виправили |
+| What happened | What was fixed |
 |---|---|
-| Тех-лід записав у «що не делегував» формулу fallback агента A, хоча її запропонував архітектор, а Олександр лише затвердив | Розділено: «поставив сам», «вирішив сам», «затвердив пропозицію агента» |
-| У логу не було внеску Олександра в постановку: стек з причинами, запуск сабагентів, ідея з BMAD, правило «агент завжди питає, куди ставити задачу» | Додано |
-| Промпт тех-ліда, позначений «дослівно», був обрізаний трикрапками | Промпти наведено повністю, скорочено лише локальні шляхи, з позначкою |
-| Написано «використав скіл `harness-build`», а насправді тех-лід працював за його процесом без виклику скіла | Переформульовано |
-| Застарілі факти: «4 коміти» замість 6; не записано, що тех-лід зупинився при 0.85 ГБ RAM; не було раундів рев'ю | Виправлено, додано таблицю рев'ю |
+| The tech lead put the fallback formula of agent A under "what was not delegated", although the architect proposed it and Oleksandr only approved it | Split into "set himself", "decided himself", "approved the agent's proposal" |
+| The log did not have Oleksandr's contribution to the task statement: the stack with reasons, launching sub-agents, the BMAD idea, the rule "the agent always asks where to put a task" | Added |
+| The tech lead's prompt, marked "verbatim", was cut with ellipses | The prompts are given in full, only local paths shortened, with a note saying so |
+| It said "used the `harness-build` skill", while the tech lead actually followed its process without calling the skill | Reworded |
+| Stale facts: "4 commits" instead of 6; not recorded that the tech lead stopped at 0.85 GB RAM; no review rounds | Fixed, a review table added |
 
-Виправлення окремим комітом `81375c7` у PR1, історію не переписували. Промпти Олександра не змінювались, вони були дослівними з самого початку.
+The fixes went in a separate commit `81375c7` in PR1, history was not rewritten. Oleksandr's prompts did not change, they were verbatim from the start.
 
-## Хто що робив
+## Who did what
 
 PR: https://github.com/ouvarov/devlog/pull/2
 
-| Роль | Агент | Що зробив |
+| Role | Agent | What |
 |---|---|---|
-| Тех-лід | основна сесія у ролі тех-ліда за процесом `harness-build` | Задача і 9 критеріїв у `task.md`, перевірка, рішення по зауваженнях |
-| Розробник | `backend-developer` (Opus) | Схеми, 6 ендпоінтів, фільтр помилок, e2e-тести, 7 комітів |
-| Рев'ювер | `nest-pr-reviewer` | Рев'ю з чистого контексту |
+| Tech lead | main session as tech lead (`harness-build` process) | Task and 9 criteria in `task.md`, check, decisions on findings |
+| Developer | `backend-developer` (Opus) | Schemas, 6 endpoints, error filter, e2e tests, 7 commits |
+| Reviewer | `nest-pr-reviewer` | Review from a clean context |
 
-Олександр: «змержив, давай PR2».
+Oleksandr: «змержив, давай PR2» (merged, let's do PR2).
 
-## Промпти тех-ліда розробнику (дослівно, локальні шляхи скорочено)
+## Tech lead's prompts to the developer (verbatim, local paths shortened)
 
-Задача:
+Task:
 
 ```
 Task: PR2 of DevLog, "add tasks api with batch endpoint".
@@ -55,7 +55,7 @@ Notes:
 In your report list every place where your first attempt was wrong (API that did not exist, failing test, wrong assumption) and what fixed it. They go into the project's AGENT_LOG, so be specific and honest.
 ```
 
-Фікси після рев'ю:
+Fixes after the review:
 
 ```
 PR2 review came back APPROVE with MINORs. Please fix four, one commit each, no push.
@@ -68,40 +68,40 @@ PR2 review came back APPROVE with MINORs. Please fix four, one commit each, no p
 Do not touch docs/agent-log (I write it). Run lint, typecheck, test after. Same rules: no attribution, no dev servers left running. Report commits, checks and anything wrong on the first try.
 ```
 
-## Де агент помилився з першої спроби
+## Where the agent was wrong on the first try
 
-| Що сталося | Як помітили | Що виправили |
+| What happened | How it was noticed | What was fixed |
 |---|---|---|
-| Агент припустив, що zod кладе невідоме поле в `issue.path`. Насправді `{ code: 'unrecognized_keys', keys: ['extra'], path: [] }`, і помилка 400 не називала поле, тобто критерій 3 не виконувався | Агент перевірив швидким запуском | Exception factory розгортає `keys` у шлях: `['update', 0, 'changes', 'extra']` |
-| Pipe імпортував типи з `@standard-schema/spec`, якого немає в залежностях api | Агент | Тип виведено з опцій вбудованого pipe Nest |
-| Репозиторій з імпортами `@/db/...`, а в api alias не налаштований | Агент | Відносні імпорти, як у коді PR1 |
-| Typecheck упав на невикористаному імпорті | `tsc` | Прибрано |
-| `PATCH { parentId }` повертав зайву помилку «At least one field must be changed»: zod 4 запускає `.refine` навіть після помилки невідомого поля | Тест | `when: (payload) => payload.issues.length === 0` в обох refine |
-| Порівняння статусу з enum ламало правило lint `no-unsafe-enum-comparison` | ESLint | Параметр типізовано як `HttpStatus` |
-| Команда sed, яка мала зробити `tx` обов'язковим, перейменувала ще й змінну в іншому методі | Агент побачив у виводі grep до запуску | Виправлено руками |
-| Тип e2e-застосунку `NestExpressApplication<App>` з типом supertest не підходив | `tsc` | Тип за замовчуванням |
+| The agent assumed zod puts an unknown field into `issue.path`. In fact it is `{ code: 'unrecognized_keys', keys: ['extra'], path: [] }`, and the 400 error did not name the field, so criterion 3 was not met | The agent checked with a quick run | The exception factory expands `keys` into the path: `['update', 0, 'changes', 'extra']` |
+| The pipe imported types from `@standard-schema/spec`, which is not in the api dependencies | The agent | The type is derived from the options of the built-in Nest pipe |
+| The repository used `@/db/...` imports, but the api has no alias configured | The agent | Relative imports, as in the PR1 code |
+| Typecheck failed on an unused import | `tsc` | Removed |
+| `PATCH { parentId }` returned an extra error «At least one field must be changed»: zod 4 runs `.refine` even after an unknown field error | A test | `when: (payload) => payload.issues.length === 0` in both refines |
+| Comparing the status with an enum broke the lint rule `no-unsafe-enum-comparison` | ESLint | The parameter is typed as `HttpStatus` |
+| A sed command meant to make `tx` required also renamed a variable in another method | The agent saw it in the grep output before running | Fixed by hand |
+| The e2e app type `NestExpressApplication<App>` did not fit the supertest type | `tsc` | The default type |
 
-Агент також навмисно ламав код, щоб переконатися, що тести справжні: прибирав транзакцію (тест відкату падає), звертався до бази повз транзакцію (запит зависає до таймауту) і знімав фільтр верхнього рівня (падають 5 тестів). Усе повернув.
+The agent also broke the code on purpose to make sure the tests are real: removed the transaction (the rollback test fails), queried the database bypassing the transaction (the query hangs until the timeout) and removed the top-level filter (5 tests fail). It reverted everything.
 
-Виявилось, що ризик з PGlite протилежний очікуваному. Паралельні batch PGlite і так виконує по черзі, а от запит до бази повз відкриту транзакцію чекає вічно. Тому методи репозиторію всередині транзакції обов'язково отримують `tx`, інакше код не компілюється.
+The PGlite risk turned out to be the opposite of what was expected. PGlite runs parallel batches one after another anyway, but a database query that bypasses an open transaction waits forever. So repository methods inside a transaction must get `tx`, otherwise the code does not compile.
 
-## Що знайшло рев'ю
+## What the review found
 
-| Рев'ю | Head | Вердикт | Знахідка | Що зробили |
+| Review | Head | Verdict | Finding | What was done |
 |---|---|---|---|---|
-| `nest-pr-reviewer` | 93f8cd6 | APPROVE, 7 MINOR | Найбільший batch, який дозволяє схема (20 задач по 5000 символів, кирилиця 2 байти на символ), більший за ліміт Express 100 КБ: 413 ще до валідації. Агенти писатимуть мовою користувача | Ліміт 256 КБ в одному місці для main і e2e, тест з кирилицею |
-| | | | Усі 4xx, крім 404/409, мали код `VALIDATION_FAILED` | Новий код `BAD_REQUEST`; `VALIDATION_FAILED` лише від валідації |
-| | | | Якщо прибрати ліміт списку 500, жоден тест не впаде | Тест на 501 рядок |
-| | | | У лозі помилки 500 немає методу і URL | Додано |
-| | | | Лог PR2 описує тільки виправлення попередніх логів | Цей розділ |
-| | | | `TasksService` кидає HTTP-винятки, а tools агентів викликатимуть його напряму | Відкладено до PR4 |
-| | | | Batch виконує спочатку створення, потім оновлення | Відкладено до PR4: задокументувати в дизайні агентів |
+| `nest-pr-reviewer` | 93f8cd6 | APPROVE, 7 MINOR | The largest batch the schema allows (20 tasks of 5000 characters, Cyrillic is 2 bytes per character) is over the Express 100 KB limit: 413 before validation. The agents will write in the user's language | A 256 KB limit in one place for main and e2e, a test with Cyrillic |
+| | | | All 4xx except 404/409 had the code `VALIDATION_FAILED` | New code `BAD_REQUEST`; `VALIDATION_FAILED` only from validation |
+| | | | If the 500 list limit is removed, no test fails | A test with 501 rows |
+| | | | The 500 error log has no method and URL | Added |
+| | | | The PR2 log describes only the fixes to the earlier logs | This section |
+| | | | `TasksService` throws HTTP exceptions, and the agents' tools will call it directly | Deferred to PR4 |
+| | | | Batch runs the creates first, then the updates | Deferred to PR4: document it in the agents' design |
 
-Розробник додав одне рішення від себе: окремий pipe для `:id`, щоб нечислове значення (`abc`) давало `VALIDATION_FAILED` зі шляхом `id`. Тех-лід прийняв.
+The developer added one decision of its own: a separate pipe for `:id`, so a non-numeric value (`abc`) gives `VALIDATION_FAILED` with the path `id`. The tech lead accepted it.
 
-Виправлення в PR3: тут спочатку було написано, що й число поза діапазоном отримує шлях `id`. Рев'ю другого раунду (ORC-5) помітило, що це не так: таке число проходить pipe, і помилку дає Postgres (22003), тобто `VALIDATION_FAILED` без `issues`. Виправили текст, а не код, бо для UI різниці немає.
+Correction in PR3: it was first written here that a number out of range also gets the path `id`. The second-round review (ORC-5) noticed that this is not so: such a number passes the pipe, and Postgres gives the error (22003), that is `VALIDATION_FAILED` without `issues`. The text was fixed, not the code, because for the UI there is no difference.
 
-## Перевірка тех-лідом
+## Tech lead's check
 
-- Після кожного раунду локально прогнав `lint`, `typecheck` і `test` (53, потім 58 тестів), усе зелене.
-- Прочитав `tasks.service.ts` проти правил з `task.md` і фільтр помилок після фіксів.
+- After each round it ran `lint`, `typecheck` and `test` locally (53, then 58 tests), all green.
+- Read `tasks.service.ts` against the rules from `task.md` and the error filter after the fixes.
