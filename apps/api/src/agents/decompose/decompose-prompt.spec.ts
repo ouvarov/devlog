@@ -94,12 +94,21 @@ describe('buildDecomposePrompt', () => {
     expect(buildDecomposePrompt(task, { taskId: task.id })).toContain(UKRAINIAN_LINE)
   })
 
+  it('counts the description along with the title', () => {
+    const task = taskDetailWith('Fix login', 'Користувачі не можуть увійти після оновлення пароля')
+
+    expect(buildDecomposePrompt(task, { taskId: task.id })).toContain(UKRAINIAN_LINE)
+  })
+
   it('switches to Ukrainian when Ukrainian answers outweigh an English task', () => {
     const task = taskDetailWith('Improve performance', '')
     const prompt = buildDecomposePrompt(task, {
       taskId: task.id,
       clarification: {
-        questions: ['Which pages are slow?', 'What is the target?'],
+        questions: [
+          'Which pages of the dashboard feel slow to you?',
+          'What load time should we aim for on those pages?',
+        ],
         answers: ['Дашборд і сторінка звітів', 'Завантаження швидше за дві секунди'],
       },
     })
