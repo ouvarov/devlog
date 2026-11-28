@@ -22,6 +22,11 @@
   gap: $indent-4;
   align-items: flex-start;
   justify-content: space-between;
+
+  @include below('compact') {
+    flex-direction: column;
+    gap: $indent-3;
+  }
 }
 
 .title {
@@ -44,6 +49,20 @@
   display: flex;
   gap: $indent-2;
   align-items: center;
+}
+
+.actions,
+.subtaskActions {
+  @include below('compact') {
+    flex-wrap: wrap;
+  }
+}
+
+.actions > button,
+.subtaskActions > button {
+  @include below('compact') {
+    white-space: nowrap;
+  }
 }
 
 .description {
@@ -83,6 +102,12 @@
   align-items: center;
   justify-content: space-between;
   padding: $indent-3 $indent-4;
+
+  @include below('compact') {
+    flex-direction: column;
+    gap: $indent-2;
+    align-items: flex-start;
+  }
 }
 
 .subtasksTitle {
