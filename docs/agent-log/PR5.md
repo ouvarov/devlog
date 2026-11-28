@@ -1,27 +1,27 @@
 # PR5 — add prioritization panel and agent trace
 
-Сирий матеріал для `AGENT_LOG.md`.
+Raw material for `AGENT_LOG.md`.
 
-## Хто що робив
+## Who did what
 
 PR: https://github.com/ouvarov/devlog/pull/5
 
-| Роль | Агент | Що зробив |
+| Role | Agent | What |
 |---|---|---|
-| Тех-лід | основна сесія у ролі тех-ліда за процесом `harness-build` | Задача і 11 критеріїв у `task.md`, перевірка, прогін на справжньому Gemini через UI, цей лог |
-| Розробник | `frontend-developer` (Opus) | Панель пріоритизації, бейдж провайдера, trace, тести, 12 комітів |
-| Рев'ювер | `frontend-pr-reviewer` | Рев'ю з чистого контексту |
+| Tech lead | main session as tech lead (`harness-build` process) | Task and 11 criteria in `task.md`, check, a run on real Gemini through the UI, this log |
+| Developer | `frontend-developer` (Opus) | Prioritization panel, provider badge, trace, tests, 12 commits |
+| Reviewer | `frontend-pr-reviewer` | Review from a clean context |
 
-Олександр: «змержив, давай PR5».
+Oleksandr: «змержив, давай PR5» (merged, let's do PR5).
 
-## Перший вивід агента збережено
+## The agent's first output is kept
 
-- Перший вивід: `7ae3e63 add prioritization panel and agent trace, first draft before checks`.
-- Після нього 5 фіксів розробника і 6 фіксів після рев'ю, кожен окремим комітом.
+- First output: `7ae3e63 add prioritization panel and agent trace, first draft before checks`.
+- After it 5 fixes by the developer and 6 fixes after the review, each in its own commit.
 
-## Промпти тех-ліда розробнику (дослівно, локальні шляхи скорочено)
+## Tech lead's prompts to the developer (verbatim, local paths shortened)
 
-Задача:
+Task:
 
 ```
 Task: PR5 of DevLog, "add prioritization panel and agent trace".
@@ -48,7 +48,7 @@ Notes:
 In your report: commits, checks run and their result, how you checked each acceptance criterion (by hand or by test), anything the API lacks for the panel, and every place where your first attempt was wrong (API that did not exist, Next 16 or React 19 difference, failing check, wrong assumption) and what fixed it. These go into the project's AGENT_LOG, so be specific and honest.
 ```
 
-Фікси після рев'ю:
+Fixes after the review:
 
 ```
 PR5 review came back APPROVE with 6 MINORs; please fix these, one commit per item, and do not push. Branch agents-ui (already pushed by the tech lead at e124afe, so commit on top).
@@ -63,56 +63,56 @@ PR5 review came back APPROVE with 6 MINORs; please fix these, one commit per ite
 Run lint, typecheck, test and format:check. No dev servers needed unless you change behaviour you want to see; stop any you start. No attribution. In the report: commits, checks, mutation results, and anything that went wrong on the first try.
 ```
 
-## Рішення тех-ліда до старту
+## Tech lead's decisions before the start
 
-- **Сценарії збою моку.** У запущеному застосунку мок має лише успішний сценарій, сценарії збою є тільки в тестах API. Тому fallback перевіряли вручну з навмисно неправильним ключем Google: модель відповідає помилкою, план рахує формула. Відхилений submit у trace перевіряли тестом на заготовленій відповіді.
-- **Тести рендеру.** У web немає testing-library і jsdom. Рендер перевіряли через `renderToStaticMarkup` з `react-dom/server`, без нових залежностей.
+- **Mock failure scenarios.** In the running app the mock has only the success scenario, failure scenarios exist only in the API tests. So the fallback was checked by hand with a deliberately wrong Google key: the model answers with an error, the formula computes the plan. A rejected submit in the trace was checked with a test on a prepared response.
+- **Render tests.** web has no testing-library and no jsdom. Rendering was checked through `renderToStaticMarkup` from `react-dom/server`, without new dependencies.
 
-## Де агент помилився з першої спроби
+## Where the agent was wrong on the first try
 
-| Що сталося | Як помітили | Що виправили |
+| What happened | How it was noticed | What was fixed |
 |---|---|---|
-| Фікстура з `as const` дала `readonly []`, і її не можна було передати як `string[]` | typecheck | `676b053` |
-| 3 файли не відформатовані | Prettier | `dc2beaa` |
-| Сторінку відкрили, коли ключ був, потім API перезапустили без ключа. Кнопка Run лишалась активною, бейдж показував Gemini | Агент сам, у браузері | `86aed37`: після 503 `LLM_NOT_CONFIGURED` інформація про агентів перезавантажується |
-| У вузькій колонці кнопка Retry вилазила за рамку: `GOOGLE_GENERATIVE_AI_API_KEY` — одне довге слово без переносу | Агент сам, на скриншоті | `614e1b7` |
-| «3–5» було захардкоджене в тексті панелі | Агент сам | `e124afe`: константи зі shared |
-| План перевірки критерію 4: зняти `disabled` у DOM і клікнути. React блокує клік за пропсом, а не за атрибутом DOM, тож запит не пішов би | Агент сам, до перевірки | Перевірив реальний шлях: застаріла інформація про агентів (рядок вище) |
+| A fixture with `as const` gave `readonly []`, and it could not be passed as `string[]` | typecheck | `676b053` |
+| 3 files not formatted | Prettier | `dc2beaa` |
+| The page was opened while the key was there, then the API was restarted without a key. The Run button stayed enabled, the badge showed Gemini | The agent itself, in the browser | `86aed37`: after a 503 `LLM_NOT_CONFIGURED` the agents info is reloaded |
+| In a narrow column the Retry button stuck out of the frame: `GOOGLE_GENERATIVE_AI_API_KEY` is one long word without a break | The agent itself, on a screenshot | `614e1b7` |
+| «3–5» was hardcoded in the panel text | The agent itself | `e124afe`: constants from shared |
+| The check plan for criterion 4: remove `disabled` in the DOM and click. React blocks the click by the prop, not by the DOM attribute, so the request would not go out | The agent itself, before the check | Checked the real path: stale agents info (the row above) |
 
-Ще кілька помилок агента були в його скрипті перевірки, не в застосунку:
-- подію `visibilitychange` відправив на `document`, а TanStack слухає її на `window`;
-- підробна відповідь для `/agents` без CORS-заголовка не пройшла.
+A few more of the agent's errors were in its check script, not in the app:
+- it sent the `visibilitychange` event to `document`, while TanStack listens for it on `window`;
+- a fake response for `/agents` without a CORS header did not pass.
 
-## Що знайшло рев'ю
+## What the review found
 
-| Рев'ю | Head | Вердикт | Знахідка | Що зробили |
+| Review | Head | Verdict | Finding | What was done |
 |---|---|---|---|---|
-| `frontend-pr-reviewer` | e124afe | APPROVE, 6 MINOR | F1: `#id` без посилання показувався і для задачі, що ще вантажиться, а при помилці списку назавжди | `c559f47`: стан «завантаження», `#id` лише після 404 |
-| | | | F2: найризикованіші рядки без тестів, які б почервоніли | `59d2503`: тести для вибору id, лічильника секунд, оновлення після 503 і банерів |
-| | | | F3: після 503 лічильник ішов, поки не відповість `/agents`; Retry дозволяв повторити запит, що точно впаде | `e2a9e17` |
-| | | | F4: доступність. Статус запуску не оголошувався; `aria-controls` вказував на відсутній id | `0989719`. Порада зробити Run не `disabled` під час запиту не прийнята |
-| | | | F5: порожній `<ul>` для кроку без викликів tool | `38d6080` |
-| | | | F6: магічні числа в SCSS, анімація без `prefers-reduced-motion` | `3459f24` |
+| `frontend-pr-reviewer` | e124afe | APPROVE, 6 MINOR | F1: an unlinked `#id` was shown also for a task that is still loading, and forever if the list errored | `c559f47`: a "loading" state, `#id` only after a 404 |
+| | | | F2: the riskiest lines had no tests that would turn red | `59d2503`: tests for the id selection, the seconds counter, the refresh after a 503 and the banners |
+| | | | F3: after a 503 the counter kept going until `/agents` answered; Retry allowed repeating a request that will surely fail | `e2a9e17` |
+| | | | F4: accessibility. The run status was not announced; `aria-controls` pointed to a missing id | `0989719`. The advice to keep Run not `disabled` during the request was not accepted |
+| | | | F5: an empty `<ul>` for a step without tool calls | `38d6080` |
+| | | | F6: magic numbers in SCSS, animation without `prefers-reduced-motion` | `3459f24` |
 
-Рішення тех-ліда, які рев'ювер перевірив і не оскаржив:
-- `GET /tasks` повертає лише задачі верхнього рівня, тому кожну підзадачу з плану панель запитує окремо. Ендпоінт для набору id потребує зміни API, а це не входить у PR5.
-- Результат запуску живе в компоненті і зникає після переходу на іншу сторінку. Це знімок, зберігати його не треба.
+Tech lead's decisions that the reviewer checked and did not dispute:
+- `GET /tasks` returns only top-level tasks, so the panel fetches each subtask from the plan separately. An endpoint for a set of ids needs an API change, and that is not part of PR5.
+- The run result lives in the component and disappears after going to another page. It is a snapshot, it does not need to be stored.
 
-## Прогін на справжньому Gemini через UI
+## Run on real Gemini through the UI
 
-Модель `gemini-3.5-flash-lite`, free tier, сид-дані, кнопка Run у headless Chromium.
+Model `gemini-3.5-flash-lite`, free tier, seed data, the Run button in headless Chromium.
 
-200 за 3.0 с, 3 кроки `list_tasks` → `get_task(7)` → `submit_plan`, план прийнято з першої спроби, 4034 / 252 токенів. У фокусі знову підзадача 14, а не батько 7.
+200 in 3.0 s, 3 steps `list_tasks` → `get_task(7)` → `submit_plan`, plan accepted on the first try, 4034 / 252 tokens. Subtask 14 is in focus again, not the parent 7.
 
-Причини й підсумок знову **українською**, хоча після правки промпту в PR4 другий прогін був англійською, а 12 з 14 назв задач англійські. Перший рядок у `list_tasks` — українська задача 12 (в роботі, high). Тобто правило про мову на flash-lite ненадійне: один і той самий промпт дав англійську й українську. Як із цим бути, вирішує Олександр.
+Reasons and summary are in **Ukrainian** again, although after the prompt fix in PR4 the second run was in English, and 12 of the 14 task titles are English. The first row in `list_tasks` is the Ukrainian task 12 (in progress, high). So the language rule on flash-lite is unreliable: one and the same prompt gave English and Ukrainian. Oleksandr decides what to do about it.
 
-## Перевірка тех-лідом
+## Tech lead's check
 
-- Після кожного раунду локально `lint`, `typecheck`, `test`, `format:check`: спершу 3 + 107 + 54, потім web 75. Усе зелене.
-- Прочитав хуки `usePrioritize`, `usePlanTasks`, хелпери плану і панель; переглянув скриншоти розробника (мок, fallback).
-- Розробник завис після останнього фіксу і не надіслав звіт, тому перевірки після рев'ю і мутацію прогнав тех-лід: інвертований фільтр у `getUnlistedIds` → тест червоний, файл відновлено.
+- After each round, locally `lint`, `typecheck`, `test`, `format:check`: first 3 + 107 + 54, then web 75. All green.
+- Read the hooks `usePrioritize`, `usePlanTasks`, the plan helpers and the panel; looked at the developer's screenshots (mock, fallback).
+- The developer hung after the last fix and sent no report, so the tech lead ran the post-review checks and the mutation: an inverted filter in `getUnlistedIds` → test red, file restored.
 
-## Не перевірено
+## Not checked
 
-- Як панель читає скринрідер (перевірено лише клавіатурою).
-- Багато підзадач в одному плані: кожна — окремий `GET /tasks/:id`.
+- How a screen reader reads the panel (checked only with the keyboard).
+- Many subtasks in one plan: each is a separate `GET /tasks/:id`.

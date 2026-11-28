@@ -1,31 +1,31 @@
 # PR3 — add tasks ui
 
-Сирий матеріал для `AGENT_LOG.md`.
+Raw material for `AGENT_LOG.md`.
 
-## Хто що робив
+## Who did what
 
 PR: https://github.com/ouvarov/devlog/pull/3
 
-| Роль | Агент | Що зробив |
+| Role | Agent | What |
 |---|---|---|
-| Тех-лід | основна сесія у ролі тех-ліда за процесом `harness-build` | Задача і 11 критеріїв у `task.md`, перевірка, рішення по зауваженнях, цей лог |
-| Розробник | `frontend-developer` (Opus) | UI, тести, перевірка критеріїв у headless Chrome, 12 комітів |
-| Рев'ювер | `frontend-pr-reviewer` | Два раунди рев'ю з чистого контексту |
+| Tech lead | main session as tech lead (`harness-build` process) | Task and 11 criteria in `task.md`, check, decisions on findings, this log |
+| Developer | `frontend-developer` (Opus) | UI, tests, checking the criteria in headless Chrome, 12 commits |
+| Reviewer | `frontend-pr-reviewer` | Two review rounds from a clean context |
 
-Олександр: «змержив, давай PR2», потім після merge PR2: «дон делай».
+Oleksandr: «змержив, давай PR2» (merged, let's do PR2), then after the PR2 merge: «дон делай» (done, do it).
 
-Перший коміт гілки `d35b341` виправляє лог PR2 (знахідка ORC-5 з другого раунду рев'ю PR2).
+The first commit of the branch, `d35b341`, fixes the PR2 log (finding ORC-5 from the second PR2 review round).
 
-## Перший вивід агента збережено
+## The agent's first output is kept
 
-За результатами adversarial review плану перший скаффолд UI має лишитися в історії до ручних правок. Тому розробник отримав правило: перший коміт — UI таким, як агент його написав, ще до lint, typecheck і запуску. Кожне виправлення окремим комітом.
+Following the adversarial review of the plan, the first UI scaffold has to stay in the history before any manual edits. So the developer got a rule: the first commit is the UI as the agent wrote it, before lint, typecheck and a run. Every fix in its own commit.
 
-- Перший вивід: `73fa40d add tasks ui, first draft before any check`.
-- Після нього 5 фіксів розробника і 6 фіксів після рев'ю, кожен окремим комітом.
+- First output: `73fa40d add tasks ui, first draft before any check`.
+- After it 5 fixes by the developer and 6 fixes after the review, each in its own commit.
 
-## Промпти тех-ліда розробнику (дослівно, локальні шляхи скорочено)
+## Tech lead's prompts to the developer (verbatim, local paths shortened)
 
-Задача:
+Task:
 
 ```
 Task: PR3 of DevLog, "add tasks ui".
@@ -52,7 +52,7 @@ Notes:
 In your report: commits, checks run and their result, how you checked each acceptance criterion (by hand or by test), and every place where your first attempt was wrong (API that did not exist, Next 16 difference, failing check, wrong assumption) and what fixed it. These go into the project's AGENT_LOG, so be specific and honest.
 ```
 
-Фікси після рев'ю:
+Fixes after the review:
 
 ```
 PR3 review came back REQUEST CHANGES: one MAJOR and five MINORs. Please fix them, one commit each, and do not push.
@@ -73,53 +73,53 @@ PR3 review came back REQUEST CHANGES: one MAJOR and five MINORs. Please fix them
 Do not touch docs/agent-log. Run lint, typecheck, `npm test` and `format:check` afterwards. Stop every dev server before you finish. No attribution. In your report, list the commits, the checks and anything that went wrong on the first try.
 ```
 
-## Де агент помилився з першої спроби
+## Where the agent was wrong on the first try
 
-Lint і typecheck пройшли з першого запуску. Усі помилки нижче знайшли Prettier, браузер або рев'ю.
+Lint and typecheck passed on the first run. All the errors below were found by Prettier, the browser or the review.
 
-| Що сталося | Як помітили | Що виправили |
+| What happened | How it was noticed | What was fixed |
 |---|---|---|
-| 5 файлів не відформатовані Prettier: порядок імпортів з `type` і перенос рядків | `npm run format:check` | `cf7a1bc` |
-| `<label>` фільтра обгортав `<select>`, тому доступне ім'я поля було «Status All …» замість «Status». Скрінрідер отримав би те саме | Браузерний скрипт агента: `getByLabel('Status')` не знайшов поле | `76428b7`: label поруч, через `htmlFor` |
-| `retry: 1` для всіх запитів повторював і відповіді 4xx: `/tasks/999999` давав дві відповіді 404 | Мережевий лог у браузерному скрипті | `1fec91c`: повтор лише при мережевій помилці і 5xx |
-| `autoFocus` на кнопці підтвердження і полі назви не працював: `showModal()` у native `<dialog>` переводить фокус на перший елемент після монтування | Скріншот діалогу, потім `document.activeElement` | `d5d52e6`: проп прибрано. Фокус на Title у формі і на Cancel у підтвердженні, що безпечніше для видалення |
-| Розгорнуті підзадачі стояли на 4px лівіше назви батька й не виглядали вкладеними | Скріншот | `6f5d5e6` |
-| Після видалення батька зі сторінки задачі список показував видалену задачу з кешу до фонового оновлення. Після «Add subtask» лічильник у списку був старий. `invalidateQueries` за замовчуванням оновлює лише активні запити, а списку на сторінці задачі немає | Рев'ю, раунд 1 (MAJOR). Тех-лід перевірив у коді хуків | `089d4a4`: спільний `invalidateTasks` з `refetchType: 'all'` і тест зі справжнім `QueryClient` |
-| Форма редагування порівнювала значення з props, які оновлюються під час refetch. Тоді незмінені поля могли піти в PATCH зі старими значеннями. Зміна з самих пробілів давала зайвий запит | Рев'ю, раунд 1 | `c39ba77`: знімок значень при відкритті, порівняння після trim, без запиту, якщо нічого не змінилось |
-| 5 рядків коду можна було зламати, і тести лишились би зеленими (параметр `status` у URL, `needsDoneConfirmation`, `API_URL`, повідомлення `too_big`, `issues: []`) | Рев'ю, раунд 1 | `f6b9dd3`: агент зламав усі 5 рядків, кожен новий тест упав рівно один раз, потім повернув |
-| `disabled` на select статусу під час збереження скидав фокус на `<body>` | Рев'ю, раунд 1 | `0cee7b0`: `aria-busy` |
-| «Add subtask» показувався на задачі в статусі done, хоча API таке відхиляє | Рев'ю, раунд 1 | `6ee8ce8` |
-| Помилка зміни статусу або видалення лишалась на екрані після нової спроби | Рев'ю, раунд 1 | `fd6b05b`: `reset()` перед новою дією |
+| 5 files not formatted by Prettier: order of `type` imports and line wrapping | `npm run format:check` | `cf7a1bc` |
+| The filter `<label>` wrapped the `<select>`, so the field's accessible name was «Status All …» instead of «Status». A screen reader would get the same | The agent's browser script: `getByLabel('Status')` did not find the field | `76428b7`: label next to it, through `htmlFor` |
+| `retry: 1` for all queries also retried 4xx answers: `/tasks/999999` gave two 404 answers | Network log in the browser script | `1fec91c`: retry only on a network error and 5xx |
+| `autoFocus` on the confirm button and the title field did not work: `showModal()` in a native `<dialog>` moves focus to the first element after mounting | Screenshot of the dialog, then `document.activeElement` | `d5d52e6`: the prop removed. Focus on Title in the form and on Cancel in the confirmation, which is safer for delete |
+| Expanded subtasks sat 4px to the left of the parent's title and did not look nested | Screenshot | `6f5d5e6` |
+| After deleting a parent from the task page, the list showed the deleted task from the cache until a background refetch. After «Add subtask» the counter in the list was old. `invalidateQueries` refetches only active queries by default, and there is no list on the task page | Review, round 1 (MAJOR). The tech lead checked it in the hooks code | `089d4a4`: a shared `invalidateTasks` with `refetchType: 'all'` and a test with a real `QueryClient` |
+| The edit form compared values with props that update during a refetch. Then unchanged fields could go into the PATCH with old values. A whitespace-only change gave an extra request | Review, round 1 | `c39ba77`: a snapshot of the values on open, comparison after trim, no request if nothing changed |
+| 5 lines of code could be broken and the tests would stay green (the `status` param in the URL, `needsDoneConfirmation`, `API_URL`, the `too_big` message, `issues: []`) | Review, round 1 | `f6b9dd3`: the agent broke all 5 lines, each new test failed exactly once, then it reverted them |
+| `disabled` on the status select while saving dropped focus to `<body>` | Review, round 1 | `0cee7b0`: `aria-busy` |
+| «Add subtask» was shown on a done task, although the API rejects it | Review, round 1 | `6ee8ce8` |
+| A status change or delete error stayed on screen after a new attempt | Review, round 1 | `fd6b05b`: `reset()` before a new action |
 
-Помилки в браузерному скрипті самого агента, не в продукті:
-- Next має власний `role="alert"` (route announcer), і скрипт брав його за повідомлення про помилку.
-- Лічильник рахував запити замість відповідей. У dev React StrictMode монтує двічі, і перший запит скасовується.
-- Подію `visibilitychange` скрипт надсилав на `document`, а TanStack Query v5 слухає `window`.
-- `selectOption` у Playwright не ставить фокус на елемент.
+Errors in the agent's own browser script, not in the product:
+- Next has its own `role="alert"` (route announcer), and the script took it for an error message.
+- The counter counted requests instead of responses. In dev React StrictMode mounts twice, and the first request is cancelled.
+- The script sent the `visibilitychange` event to `document`, while TanStack Query v5 listens on `window`.
+- `selectOption` in Playwright does not focus the element.
 
-Агент також перевірив, що браузерна перевірка ловить головну помилку. Він тимчасово прибрав `refetchType: 'all'`, і обидві перевірки впали з тим самим симптомом, що описало рев'ю.
+The agent also checked that the browser check catches the main bug. It temporarily removed `refetchType: 'all'`, and both checks failed with the same symptom the review described.
 
-## Що знайшло рев'ю
+## What the review found
 
-| Рев'ю | Head | Вердикт | Знахідка | Що зробили |
+| Review | Head | Verdict | Finding | What was done |
 |---|---|---|---|---|
-| `frontend-pr-reviewer` | 6f5d5e6 | REQUEST CHANGES, 1 MAJOR, 5 MINOR | Застарілий список після видалення і додавання підзадачі | Виправлено |
-| | | | Форма редагування порівнює з props, що змінюються | Виправлено |
-| | | | Тести, які не впадуть | Додано |
-| | | | Фокус після зміни статусу | Виправлено |
-| | | | «Add subtask» на done | Сховано |
-| | | | Помилки не очищаються | Виправлено |
-| `frontend-pr-reviewer` | fd6b05b | APPROVE, 3 MINOR | Після видалення батька закешовані деталі підзадач перезапитуються і дають 404 | Прийнято: користувач цього не бачить, зайвий запит на кожну закешовану задачу |
-| | | | Поки триває оновлення, другий вибір статусу ігнорується | Прийнято: так і задумано |
-| | | | Тест перевіряє лише `invalidateTasks`, а не самі хуки | Прийнято: хук на один рядок, головну помилку ловить браузерна перевірка |
+| `frontend-pr-reviewer` | 6f5d5e6 | REQUEST CHANGES, 1 MAJOR, 5 MINOR | Stale list after deleting and adding a subtask | Fixed |
+| | | | The edit form compares with props that change | Fixed |
+| | | | Tests that will not fail | Added |
+| | | | Focus after a status change | Fixed |
+| | | | «Add subtask» on done | Hidden |
+| | | | Errors are not cleared | Fixed |
+| `frontend-pr-reviewer` | fd6b05b | APPROVE, 3 MINOR | After a parent is deleted, the cached subtask details are refetched and give 404 | Accepted: the user does not see it, one extra request per cached task |
+| | | | While an update is running, a second status choice is ignored | Accepted: that is intended |
+| | | | The test checks only `invalidateTasks`, not the hooks themselves | Accepted: the hook is one line, the browser check catches the main bug |
 
-## Перевірка тех-лідом
+## Tech lead's check
 
-- Після кожного раунду локально прогнав `lint`, `typecheck` і `test`: спершу 3 + 58 + 24 тести, потім 3 + 58 + 34. Усе зелене.
-- Прочитав `client.ts`, `taskForm.ts`, `taskListFilters.ts` і `invalidateTasks.ts`.
-- MAJOR з першого раунду перевірив у коді хуків, перш ніж віддати розробнику.
+- After each round it ran `lint`, `typecheck` and `test` locally: first 3 + 58 + 24 tests, then 3 + 58 + 34. All green.
+- Read `client.ts`, `taskForm.ts`, `taskListFilters.ts` and `invalidateTasks.ts`.
+- Checked the MAJOR from the first round in the hooks code before handing it to the developer.
 
-## Не перевірено
+## Not checked
 
-- `next build` і браузери, крім Chrome. Скрінрідер не запускали.
-- 400 з `issues` наскрізь: клієнтська валідація блокує все, що сервер відхилив би з `issues`. Тому це перевірено на підставленій відповіді і юніт-тестах.
+- `next build` and browsers other than Chrome. No screen reader was run.
+- A 400 with `issues` end to end: client validation blocks everything the server would reject with `issues`. So it was checked on a stubbed response and unit tests.

@@ -1,21 +1,21 @@
 # PR1 — scaffold monorepo with shared, api and web
 
-Сирий матеріал для `AGENT_LOG.md`. PR: https://github.com/ouvarov/devlog/pull/1
+Raw material for `AGENT_LOG.md`. PR: https://github.com/ouvarov/devlog/pull/1
 
-## Хто що робив
+## Who did what
 
-| Роль | Агент | Що зробив |
+| Role | Agent | What |
 |---|---|---|
-| Тех-лід | основна сесія у ролі тех-ліда за процесом `harness-build` | Задача і критерії в `task.md`, перевірка результату, рішення по відкритих питаннях і зауваженнях рев'ю |
-| Розробник | `backend-developer` (Opus) | Код, тести, ручні перевірки, 6 комітів |
-| Рев'ювер API | `nest-pr-reviewer` | 2 раунди рев'ю |
-| Рев'ювер фронту | `frontend-pr-reviewer` | 1 раунд рев'ю |
+| Tech lead | main session as tech lead (`harness-build` process) | Task and criteria in `task.md`, checking the result, decisions on open questions and review findings |
+| Developer | `backend-developer` (Opus) | Code, tests, manual checks, 6 commits |
+| API reviewer | `nest-pr-reviewer` | 2 review rounds |
+| Frontend reviewer | `frontend-pr-reviewer` | 1 review round |
 
-Олександр сказав «так давай, починай». Тех-лід побачив, що вільно лише 0.85 ГБ RAM, і зупинився: просив звільнити пам'ять. Після «закрив, перевір пам'ять і запускай» перевірив ще раз (3.7 ГБ) і запустив розробника.
+Oleksandr said «так давай, починай» (ok, go, start). The tech lead saw that only 0.85 GB of RAM was free and stopped: it asked to free memory. After «закрив, перевір пам'ять і запускай» (closed it, check the memory and launch) it checked again (3.7 GB) and launched the developer.
 
-## Промпти тех-ліда розробнику (дослівно, локальні шляхи скорочено)
+## Tech lead's prompts to the developer (verbatim, local paths shortened)
 
-Задача:
+Task:
 
 ```
 Task: PR1 of DevLog, "scaffold monorepo with shared, api and web".
@@ -38,7 +38,7 @@ Notes:
 In your report, besides the usual, list every place where your first attempt was wrong (wrong API version, failing command, config that did not work) and what fixed it. Those go into the project's AGENT_LOG, so be specific and honest.
 ```
 
-Правка після перевірки тех-лідом:
+Fix after the tech lead's check:
 
 ```
 One fix for PR1 before the draft PR: move ESLint to 10.
@@ -51,7 +51,7 @@ Answers to your open questions:
 Same rules: commit locally, no push, no attribution, leave no dev servers running. Report the commit, the check results, and anything that went wrong on the first try.
 ```
 
-Фікси після першого рев'ю:
+Fixes after the first review:
 
 ```
 PR1 review came back APPROVE with MINORs. Please fix two of them, one commit each, then push is mine (do not push).
@@ -62,47 +62,47 @@ PR1 review came back APPROVE with MINORs. Please fix two of them, one commit eac
 Run lint, typecheck and test after. Same rules: local commits, no attribution, no dev servers left running. Report commits, checks and anything wrong on the first try.
 ```
 
-## Де агент помилився з першої спроби
+## Where the agent was wrong on the first try
 
-| Що сталося | Як помітили | Що виправили |
+| What happened | How it was noticed | What was fixed |
 |---|---|---|
-| API падав на першому `npm run dev`: `ENOENT ... mkdir '...\apps\api\.data\pglite'` (PGlite не створює батьківську папку) | Сам агент під час реального запуску | `mkdir(..., { recursive: true })` перед `PGlite.create` |
-| Плагін сортування імпортів переніс `import 'reflect-metadata'` нижче імпортів Nest | Сам агент після форматування | Імпорт прибрано: `@nestjs/common` підтягує його сам, тести це підтвердили |
-| `prettier --check` падав на вже наявних `README.md` і `PR0-research.md` | Агент на перевірці | `*.md` у `.prettierignore`, щоб не переформатовувати текст Олександра |
-| Дві версії пакетів записані з пам'яті неправильно (`@types/node`, `@types/react-dom`) | Агент звірився з npm перед установкою | Виправлено на реальні версії |
-| Застарілий хелпер `tseslint.config(...)` | Агент до першого запуску | `defineConfig` з `eslint/config` |
-| Найновіший TypeScript 7 несумісний з typescript-eslint (`<6.1.0`) | Агент на установці | TS зафіксовано на 6.0.3 |
-| ESLint 9 уже не підтримується, npm попереджає при кожній установці. Версію 9 у задачу вписав сам тех-лід | Агент повідомив, рішення ухвалив тех-лід | Перехід на ESLint 10.15.0 окремим комітом |
-| Перший тест 5 перезапусків рахував рядки між циклами, і чисте закриття могло приховати пошкодження даних після жорсткого kill | Сам агент | Додано варіант з 5 kill поспіль і одним підрахунком у кінці |
-| Перевірки lint запускались не з тієї папки (`npx --prefix` з домашньої), двічі | Агент побачив помилку ESLint | Запуск через `npm --prefix ... run lint` |
+| The API crashed on the first `npm run dev`: `ENOENT ... mkdir '...\apps\api\.data\pglite'` (PGlite does not create the parent folder) | The agent itself during a real run | `mkdir(..., { recursive: true })` before `PGlite.create` |
+| The import sorting plugin moved `import 'reflect-metadata'` below the Nest imports | The agent itself after formatting | The import was removed: `@nestjs/common` pulls it in itself, the tests confirmed it |
+| `prettier --check` failed on the existing `README.md` and `PR0-research.md` | The agent during checks | `*.md` in `.prettierignore`, so Oleksandr's text is not reformatted |
+| Two package versions were written from memory wrongly (`@types/node`, `@types/react-dom`) | The agent checked npm before installing | Fixed to the real versions |
+| Deprecated helper `tseslint.config(...)` | The agent before the first run | `defineConfig` from `eslint/config` |
+| The newest TypeScript 7 is incompatible with typescript-eslint (`<6.1.0`) | The agent during install | TS pinned to 6.0.3 |
+| ESLint 9 is no longer supported, npm warns on every install. The tech lead itself had put version 9 in the task | The agent reported it, the tech lead decided | Move to ESLint 10.15.0 in a separate commit |
+| The first 5-restart test counted rows between cycles, and a clean close could hide data damage after a hard kill | The agent itself | Added a variant with 5 kills in a row and one count at the end |
+| Lint checks ran from the wrong folder (`npx --prefix` from the home folder), twice | The agent saw the ESLint error | Run through `npm --prefix ... run lint` |
 
-## Що знайшли рев'ю
+## What the reviews found
 
-| Рев'ю | Head | Вердикт | Знахідки | Що зробили |
+| Review | Head | Verdict | Findings | What was done |
 |---|---|---|---|---|
-| `nest-pr-reviewer` | c019e08 | APPROVE | `WEB_ORIGIN` зі слешем у кінці ламає CORS | Виправлено: значення обрізається до origin, додано тест |
-| | | | Список статусів і пріоритетів у check-обмеженнях бази вписаний руками, а не з shared: нова міграція не згенерується | Виправлено: списки з констант shared, `drizzle-kit` підтвердив, що SQL не змінився |
-| | | | `db:reset` видаляє базу, навіть коли API запущений | Свідомо лишено: рядок у README в PR7 |
-| `nest-pr-reviewer`, тільки зміни | e393acb | APPROVE | Обидва фікси підтверджено, нових проблем немає | — |
-| `frontend-pr-reviewer` | e393acb | APPROVE | Перевірка `/health` без повторних спроб; зайвий `zod` у web | Перенесено в PR3 (TanStack Query) |
-| | | | Відкриття через `127.0.0.1` замість `localhost` не проходить CORS | Рядок у README в PR7 |
-| | | | Не перевірено, чи підхоплюється `NEXT_PUBLIC_API_URL` з кореневого `.env` | Ручна перевірка в PR3 |
+| `nest-pr-reviewer` | c019e08 | APPROVE | `WEB_ORIGIN` with a trailing slash breaks CORS | Fixed: the value is cut to the origin, a test added |
+| | | | The status and priority lists in the database check constraints are typed by hand, not taken from shared: no new migration will be generated | Fixed: lists from the shared constants, `drizzle-kit` confirmed the SQL did not change |
+| | | | `db:reset` deletes the database even when the API is running | Left on purpose: a line in the README in PR7 |
+| `nest-pr-reviewer`, changes only | e393acb | APPROVE | Both fixes confirmed, no new problems | — |
+| `frontend-pr-reviewer` | e393acb | APPROVE | The `/health` check has no retries; an unneeded `zod` in web | Moved to PR3 (TanStack Query) |
+| | | | Opening through `127.0.0.1` instead of `localhost` does not pass CORS | A line in the README in PR7 |
+| | | | Not checked whether `NEXT_PUBLIC_API_URL` is picked up from the root `.env` | Manual check in PR3 |
 
-Рев'юери читали PR з чистого контексту: отримували тільки репо, номер PR і критерії, без міркувань розробника і тех-ліда.
+The reviewers read the PR from a clean context: they got only the repo, the PR number and the criteria, without the developer's and the tech lead's reasoning.
 
-## Що не вдалося і чому
+## What did not work and why
 
-- Агентові не дали права доступу завантажити Node 20 через `npx -p node@20`. Тех-лід це не обходив. Відмову на старій версії Node покрито unit-тестами, а реальний запуск на Node 20 і 22.12 лишився неперевіреним.
+- The agent was not given permission to download Node 20 through `npx -p node@20`. The tech lead did not work around it. The refusal on an old Node version is covered by unit tests, and a real run on Node 20 and 22.12 stayed unchecked.
 
-## Перевірка тех-лідом
+## Tech lead's check
 
-Звіту розробника тех-лід на слово не вірив і перевірив сам:
-- після кожного раунду локально прогнав `lint`, `typecheck` і `test`, усе зелене;
-- прочитав `db.module.ts`, `env.schema.ts`, `.env.example`, `.gitignore` і diff фіксів проти критеріїв;
-- перед тим як просити перехід на ESLint 10, звірив peer-залежності плагінів через npm.
+The tech lead did not take the developer's report on trust and checked it itself:
+- after each round it ran `lint`, `typecheck` and `test` locally, all green;
+- read `db.module.ts`, `env.schema.ts`, `.env.example`, `.gitignore` and the diff of the fixes against the criteria;
+- before asking for the move to ESLint 10, checked the plugins' peer dependencies through npm.
 
-## Рішення людини
+## Human decisions
 
-- Репозиторій публічний, назва `ouvarov/devlog`.
-- Розробника запускали тільки після того, як Олександр звільнив пам'ять.
-- Merge робить Олександр.
+- The repository is public, named `ouvarov/devlog`.
+- The developer was launched only after Oleksandr freed memory.
+- Oleksandr does the merge.

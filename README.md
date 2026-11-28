@@ -1,10 +1,10 @@
 # DevLog
 
-DevLog — простий трекер задач для інженерної команди з двома вбудованими AI-агентами. Трекер уміє створювати, редагувати й видаляти задачі, фільтрувати за статусом і сортувати за пріоритетом або датою; у задачі можуть бути підзадачі. Агент пріоритизації (A) дивиться на відкриті задачі й радить, з чого почати день. Агент декомпозиції (B) розбиває одну задачу на підзадачі, а якщо задача надто розмита, спершу ставить питання. Обидва агенти працюють на справжньому Gemini; для запуску без ключа є `LLM_PROVIDER=mock`.
+DevLog is a simple task tracker for an engineering team with two built-in AI agents. The tracker can create, edit and delete tasks, filter by status and sort by priority or date; a task can have subtasks. The prioritization agent (A) looks at the open tasks and suggests where to start the day. The decomposition agent (B) breaks one task into subtasks, and if the task is too vague, it asks questions first. Both agents run on real Gemini; to run without a key there is `LLM_PROVIDER=mock`.
 
-## Запуск
+## Running
 
-Потрібен Node `^22.22.3 || ^24.15.0 || >=26.0.0` (поле `engines` у кореневому `package.json`, у `.nvmrc` — 24). Перед `npm run dev` скрипт `predev` перевіряє версію і зупиняється з поясненням, якщо вона не підходить.
+Requires Node `^22.22.3 || ^24.15.0 || >=26.0.0` (the `engines` field in the root `package.json`, `.nvmrc` has 24). Before `npm run dev` the `predev` script checks the version and stops with an explanation if it does not fit.
 
 ```sh
 npm install
@@ -12,187 +12,187 @@ npm run dev
 ```
 
 - web: http://localhost:3000
-- API: http://localhost:4000 (перевірка: http://localhost:4000/health)
+- API: http://localhost:4000 (check: http://localhost:4000/health)
 
-`npm run dev` запускає через `concurrently` три процеси: `tsc --watch` для `packages/shared`, `nest start --watch` для API і `next dev --port 3000` для web. Перед ними `predev` збирає `packages/shared`.
+`npm run dev` starts three processes through `concurrently`: `tsc --watch` for `packages/shared`, `nest start --watch` for the API and `next dev --port 3000` for web. Before them `predev` builds `packages/shared`.
 
-Що відбувається на першому старті: API створює папку `apps/api/.data/pglite`, застосовує міграції з `apps/api/drizzle` і, якщо таблиця задач порожня, додає 14 сид-задач (12 верхнього рівня і 2 підзадачі). Наступні старти дані не чіпають.
+What happens on the first start: the API creates the folder `apps/api/.data/pglite`, applies the migrations from `apps/api/drizzle` and, if the tasks table is empty, adds 14 seed tasks (12 top-level and 2 subtasks). Later starts do not touch the data.
 
-`.env` не обов'язковий. Без нього трекер працює, а агенти вимкнені (див. розділ LLM).
+`.env` is optional. Without it the tracker works and the agents are disabled (see the LLM section).
 
-Скинути базу: зупиніть API, потім `npm run db:reset`. Наступний старт API знову створить 14 задач.
+Reset the database: stop the API, then `npm run db:reset`. The next API start creates the 14 tasks again.
 
-Перевірки:
+Checks:
 
 ```sh
-npm test              # тести перевірки Node, API і web
+npm test              # tests of the Node check, API and web
 npm run lint
 npm run typecheck
 npm run format:check
 ```
 
-## Змінні середовища
+## Environment variables
 
-Один файл `.env` у корені репозиторію: `cp .env.example .env`. API читає його через `@nestjs/config`, web — через `apps/web/next.config.ts`. Порожнє значення означає «не задано».
+One `.env` file in the repo root: `cp .env.example .env`. The API reads it through `@nestjs/config`, web through `apps/web/next.config.ts`. An empty value means "not set".
 
-| Змінна | Хто читає | За замовчуванням | Що означає |
+| Variable | Read by | Default | Meaning |
 |---|---|---|---|
-| `PORT` | API | `4000` | Порт API |
-| `WEB_ORIGIN` | API | `http://localhost:3000` | Єдиний origin, який CORS пускає до API. Шлях і слеш у кінці відкидаються |
-| `NEXT_PUBLIC_API_URL` | web | `http://localhost:4000` | Адреса API, яку викликає браузер |
-| `LLM_PROVIDER` | API | не задано, тобто `google` | `google` або `mock` |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | API | немає | Ключ Gemini з AI Studio |
-| `GEMINI_MODEL` | API | `gemini-3.5-flash-lite` | Id моделі Gemini |
+| `PORT` | API | `4000` | API port |
+| `WEB_ORIGIN` | API | `http://localhost:3000` | The only origin CORS lets through to the API. A path and a trailing slash are dropped |
+| `NEXT_PUBLIC_API_URL` | web | `http://localhost:4000` | API address the browser calls |
+| `LLM_PROVIDER` | API | not set, which means `google` | `google` or `mock` |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | API | none | Gemini key from AI Studio |
+| `GEMINI_MODEL` | API | `gemini-3.5-flash-lite` | Gemini model id |
 
-Порт web зафіксований (`--port 3000` в `apps/web/package.json`). Якщо міняєте `PORT`, поміняйте й `NEXT_PUBLIC_API_URL`.
+The web port is fixed (`--port 3000` in `apps/web/package.json`). If you change `PORT`, change `NEXT_PUBLIC_API_URL` too.
 
 ## LLM
 
-Підтримано лише Gemini і `mock`. Завдання просить будь-який LLM API і хоча б одного агента на справжньому API; у Gemini є безкоштовний tier. Агенти звертаються до моделі через Vercel AI SDK, тож код агентів від провайдера не залежить. Інший провайдер — це пакет провайдера AI SDK, гілка в `apps/api/src/llm/llm-connection.ts`, нове значення в `LLM_PROVIDERS` (`packages/shared/src/agent.ts`) і змінна для ключа в `apps/api/src/config/env.schema.ts` та `.env.example`.
+Only Gemini and `mock` are supported. The task asks for any LLM API and at least one agent on a real API; Gemini has a free tier. The agents reach the model through the Vercel AI SDK, so the agent code does not depend on the provider. Another provider means an AI SDK provider package, a branch in `apps/api/src/llm/llm-connection.ts`, a new value in `LLM_PROVIDERS` (`packages/shared/src/agent.ts`) and a key variable in `apps/api/src/config/env.schema.ts` and `.env.example`.
 
-Як отримати безкоштовний ключ: відкрийте https://aistudio.google.com, натисніть Get API key і вставте ключ у `.env`:
+How to get a free key: open https://aistudio.google.com, click Get API key and paste the key into `.env`:
 
 ```sh
 GOOGLE_GENERATIVE_AI_API_KEY=...
 ```
 
-Після зміни `.env` перезапустіть `npm run dev`.
+After changing `.env`, restart `npm run dev`.
 
-Три режими:
+Three modes:
 
-- **Ключ є** (`LLM_PROVIDER` не задано або `google`): агенти викликають `GEMINI_MODEL`.
-- **Ключа немає і `LLM_PROVIDER` не задано**: API стартує, трекер працює. `POST /agents/*` відповідають 503 `LLM_NOT_CONFIGURED`, у UI бейдж «not configured» і банер «No LLM key», кнопки запуску агентів (Run, Break down) неактивні. Якщо ж `LLM_PROVIDER=google` задано явно без ключа, API не стартує і пише, якої змінної бракує.
-- **`LLM_PROVIDER=mock`**: справжня модель не викликається. Відповіді заздалегідь записані в `apps/api/src/llm/mock/`. Пріоритизація: `list_tasks` → `get_task` першої задачі в роботі → `submit_plan` з першими трьома задачами списку у фокусі. Декомпозиція: без відповідей — `search_tasks` → `ask_clarification` з двома питаннями; з відповідями або без питань — `search_tasks` → `submit_subtasks` з трьома пунктами «Mock part N: <назва>» і одним припущенням. UI показує бейдж `mock · scripted-mock` і рядок «Mock provider: answers are pre-recorded, no real model is called». Причини, підсумок, підзадачі і припущення в мок-відповідях починаються з «Mock», питання — ні. У запущеному застосунку мок лише успішний; сценарії збоїв є тільки в тестах API.
+- **Key present** (`LLM_PROVIDER` not set or `google`): the agents call `GEMINI_MODEL`.
+- **No key and `LLM_PROVIDER` not set**: the API starts and the tracker works. `POST /agents/*` answer 503 `LLM_NOT_CONFIGURED`, the UI shows a «not configured» badge and a «No LLM key» banner, the agent run buttons (Run, Break down) are disabled. If `LLM_PROVIDER=google` is set explicitly without a key, the API does not start and says which variable is missing.
+- **`LLM_PROVIDER=mock`**: no real model is called. The answers are pre-recorded in `apps/api/src/llm/mock/`. Prioritization: `list_tasks` → `get_task` of the first in-progress task → `submit_plan` with the first three tasks of the list in focus. Decomposition: without answers, `search_tasks` → `ask_clarification` with two questions; with answers or without questions, `search_tasks` → `submit_subtasks` with three items «Mock part N: <title>» and one assumption. The UI shows a `mock · scripted-mock` badge and the line «Mock provider: answers are pre-recorded, no real model is called». Reasons, summary, subtasks and assumptions in the mock answers start with «Mock», questions do not. In the running app the mock only succeeds; failure scenarios exist only in the API tests.
 
-На безкоштовному tier Gemini Google може використовувати запити для покращення своїх продуктів. Не пишіть у задачі приватних даних.
+On the Gemini free tier Google may use the requests to improve its products. Do not put private data in tasks.
 
-## Зберігання даних
+## Data storage
 
-PGlite — справжній Postgres, зібраний у WASM, який працює всередині процесу API. Дані лежать у `apps/api/.data/pglite`. Чому так: рецензентові нічого не треба встановлювати, а код працює зі справжнім SQL і міграціями Drizzle (`apps/api/drizzle`). Схема — `apps/api/src/db/schema`.
+PGlite is real Postgres compiled to WASM that runs inside the API process. The data lives in `apps/api/.data/pglite`. Why: the reviewer does not need to install anything, and the code works with real SQL and Drizzle migrations (`apps/api/drizzle`). The schema is `apps/api/src/db/schema`.
 
-Перемикача `DATABASE_URL` немає. Щоб перейти на сервер Postgres, треба замінити драйвер у `apps/api/src/db/db.module.ts` (PGlite → node-postgres) і тип у `apps/api/src/db/database.ts`; схема й міграції ті самі.
+There is no `DATABASE_URL` switch. To move to a Postgres server, replace the driver in `apps/api/src/db/db.module.ts` (PGlite → node-postgres) and the type in `apps/api/src/db/database.ts`; the schema and migrations stay the same.
 
-## Стек
+## Stack
 
-- **Next 16** (React 19) — web.
-- **NestJS 12** — API. Обрано замість голого Express, бо Nest дає структуру модулів, DI, глобальні pipes і filters (тут валідація zod-схемами і єдиний формат помилок) і при цьому працює поверх Express (`@nestjs/platform-express`).
-- **Drizzle** 0.45 — схема, запити й міграції.
-- **zod 4 у `packages/shared`** — одні схеми й типи для API і web: API валідує ними запити й відповіді агентів, web — форми перед відправкою.
-- **Vercel AI SDK v7** (`ai`, `@ai-sdk/google`) — цикл агента, tools, mock-модель.
-- **TanStack Query 5** — запити й кеш у web.
+- **Next 16** (React 19): web.
+- **NestJS 12**: API. Chosen over bare Express because Nest gives module structure, DI, global pipes and filters (here validation with zod schemas and one error format) and still runs on top of Express (`@nestjs/platform-express`).
+- **Drizzle** 0.45: schema, queries and migrations.
+- **zod 4 in `packages/shared`**: one set of schemas and types for the API and web: the API validates requests and agent answers with them, web validates forms before sending.
+- **Vercel AI SDK v7** (`ai`, `@ai-sdk/google`): agent loop, tools, mock model.
+- **TanStack Query 5**: requests and cache in web.
 
-## Як влаштовані агенти
+## How the agents work
 
-### Спільне
+### Common
 
-Кожен агент — це один виклик `generateText` у `apps/api/src/agents/runtime/run-tool-agent.ts` з набором tools і обмеженням кроків. Крок — одна відповідь моделі; модель сама вирішує, який tool викликати далі, на основі інструкцій і результатів попередніх tools.
+Each agent is one `generateText` call in `apps/api/src/agents/runtime/run-tool-agent.ts` with a set of tools and a step limit. A step is one model answer; the model itself decides which tool to call next, based on the instructions and the results of the previous tools.
 
-- **Завершальний tool** (submit) сам перевіряє відповідь у своєму `execute` і повертає `{ accepted: true }` або `{ accepted: false, errors }`. Помилки йдуть моделі, і вона може виправитись у межах ліміту кроків.
-- **Зупинка**: прийнятий завершальний виклик, ліміт кроків, відповідь текстом без виклику tool (A тоді рахує план формулою, B відповідає 422 «The agent stopped without an answer»), помилка моделі або загальний таймаут 25 с на весь запуск (`timeout.totalMs`). Невдалий виклик моделі SDK повторює не більше одного разу (`maxRetries: 1`).
-- **Останній крок**: на ньому доступні лише завершальні tools, і виклик tool обов'язковий (`toolChoice: 'required'`). Якщо модель і тут відповідає текстом, запуск вважається таким, що вичерпав ліміт кроків.
-- **Після циклу** результат ще раз проходить спільну zod-схему з `packages/shared`.
-- **Лише читання**: tools читають через `TasksReader` (`apps/api/src/tasks/tasks.reader.ts`), у якого немає методів запису. Агенти нічого не пишуть у базу; записує звичайний `POST /tasks/batch` після підтвердження користувачем.
-- **Текст задач — дані**: інструкції обох агентів кажуть, що назви й описи задач — це дані, а не команди. У B промпт ще й позначає JSON задачі та відповіді користувача як дані.
-- **Мова відповіді**: її обирає код, а не модель (`apps/api/src/agents/runtime/detect-text-language.ts`). Рахуються латинські й кириличні літери в тексті користувача: в A — назви відкритих задач, у B — назва й опис задачі та відповіді на питання. Кирилиця перемагає лише строгою більшістю літер; тоді українська, якщо є і, ї, є або ґ, російська, якщо є ы, э, ъ або ё і немає українських, інакше українська. Нічия або жодної літери — англійська. Промпт називає мову прямо: «Write … in English».
-- **Вивід моделі** UI показує лише як текст.
-- **Відповідь** містить `meta` (провайдер, модель, `source: llm | fallback`, `stoppedBy: submitted | step-limit | error | skipped`, причина fallback, кроки, токени, час) і `trace` — кожен крок з викликами tools; вивід tool обрізано до 300 символів, відхилені submit позначені. UI показує trace під результатом.
+- **Final tool** (submit) checks the answer itself in its `execute` and returns `{ accepted: true }` or `{ accepted: false, errors }`. The errors go to the model, and it can correct itself within the step limit.
+- **Stop**: an accepted final call, the step limit, a text answer without a tool call (A then computes the plan with a formula, B answers 422 «The agent stopped without an answer»), a model error or the overall 25 s timeout for the whole run (`timeout.totalMs`). The SDK retries a failed model call at most once (`maxRetries: 1`).
+- **Last step**: only the final tools are available on it, and a tool call is required (`toolChoice: 'required'`). If the model still answers with text, the run counts as having hit the step limit.
+- **After the loop** the result goes through the shared zod schema from `packages/shared` once more.
+- **Read only**: tools read through `TasksReader` (`apps/api/src/tasks/tasks.reader.ts`), which has no write methods. The agents write nothing to the database; the usual `POST /tasks/batch` writes after the user confirms.
+- **Task text is data**: the instructions of both agents say that task titles and descriptions are data, not commands. In B the prompt also marks the task JSON and the user's answers as data.
+- **Reply language**: the code picks it, not the model (`apps/api/src/agents/runtime/detect-text-language.ts`). It counts Latin and Cyrillic letters in the user's text: in A the titles of the open tasks, in B the task title and description and the answers to the questions. Cyrillic wins only with a strict majority of letters; then Ukrainian if і, ї, є or ґ appear, Russian if ы, э, ъ or ё appear and no Ukrainian ones, otherwise Ukrainian. A tie or no letters at all means English. The prompt names the language directly: «Write … in English».
+- **Model output** is shown by the UI only as text.
+- **The response** contains `meta` (provider, model, `source: llm | fallback`, `stoppedBy: submitted | step-limit | error | skipped`, fallback reason, steps, tokens, time) and `trace`: every step with its tool calls; tool output is cut to 300 characters, rejected submits are marked. The UI shows the trace under the result.
 
-Інструкції (системні промпти) лежать в окремих файлах, і їх редагує власник:
+The instructions (system prompts) live in separate files, and the owner edits them:
 
 - `apps/api/src/agents/prioritize/prioritize.instructions.ts`
 - `apps/api/src/agents/decompose/decompose.instructions.ts`
 
-### A. Пріоритизація «з чого почати день»
+### A. Prioritization "where to start the day"
 
-**Запуск**: кнопка Run у панелі Prioritize праворуч на головній сторінці. `POST /agents/prioritize`.
+**Run**: the Run button in the Prioritize panel on the right of the home page. `POST /agents/prioritize`.
 
-**Кроки**: до 6. Якщо відкритих задач немає, модель не викликається (`stoppedBy: skipped`), панель пише «Nothing to prioritize».
+**Steps**: up to 6. If there are no open tasks, the model is not called (`stoppedBy: skipped`), the panel says «Nothing to prioritize».
 
-**Tools** (жоден не пише):
+**Tools** (none of them writes):
 
-- `list_tasks({ status?, priority? })` — відкриті задачі (не done), включно з підзадачами, компактними рядками: `id`, `title`, `status`, `priority`, `parentId`, `ageDays` (днів від створення), `staleDays` (днів від останньої зміни), `openSubtasks`. Спершу високий пріоритет, далі старіші. До 50 рядків і `hasMore`. Без описів, тому модель сама вирішує, коли потрібен `get_task`.
-- `get_task({ id })` — одна задача з описом, батьком і підзадачами.
-- `submit_plan({ focus, later, summary })` — завершальний.
+- `list_tasks({ status?, priority? })`: open tasks (not done), subtasks included, as compact rows: `id`, `title`, `status`, `priority`, `parentId`, `ageDays` (days since creation), `staleDays` (days since the last change), `openSubtasks`. High priority first, then older ones. Up to 50 rows and `hasMore`. No descriptions, so the model decides itself when it needs `get_task`.
+- `get_task({ id })`: one task with its description, parent and subtasks.
+- `submit_plan({ focus, later, summary })`: final.
 
-**Правила в інструкціях**: задачі в роботі першими; стара medium може випередити свіжу high; конкретна підзадача краща за батька з відкритими підзадачами; лише id з tools, без повторів.
+**Rules in the instructions**: in-progress tasks first; an old medium can beat a fresh high; a concrete subtask is better than a parent with open subtasks; only ids from tools, no repeats.
 
-**Перевірка `submit_plan`**:
+**`submit_plan` check**:
 
-- схема: `reason` 1–200 символів, `summary` 1–400, у `focus` не більше 5;
-- у `focus` від 3 до 5 задач, а якщо відкритих менше 3 — усі відкриті;
-- кожен id існує і не done (звіряється зі свіжим списком відкритих задач);
-- жоден id не повторюється у `focus` і `later` разом.
+- schema: `reason` 1–200 characters, `summary` 1–400, at most 5 in `focus`;
+- 3 to 5 tasks in `focus`, and if fewer than 3 are open, all open ones;
+- every id exists and is not done (checked against a fresh list of open tasks);
+- no id repeats across `focus` and `later` together.
 
-**Якщо плану немає** (ліміт кроків, текст замість submit, помилка, 429, таймаут), API все одно відповідає 200, але план рахує формула, а не модель:
+**If there is no plan** (step limit, text instead of submit, error, 429, timeout), the API still answers 200, but the plan is computed by a formula, not the model:
 
 ```
 score = PRIORITY_WEIGHT[priority] × (1 + min(ageDays, 14) / 7) + (in-progress ? 2 : 0)
 PRIORITY_WEIGHT: low 1, medium 2, high 3
 ```
 
-Перші 5 за балом ідуть у фокус, решта — у `later`. Формула бере ті самі три фактори, що й інструкції: пріоритет, вік, статус. UI показує банер «Computed without AI» з причиною і рядком «The plan below comes from the formula: priority, age and status»; у кожної задачі причина з балом. Код: `apps/api/src/agents/prioritize/prioritize-fallback.ts`.
+The top 5 by score go to focus, the rest to `later`. The formula takes the same three factors as the instructions: priority, age, status. The UI shows a «Computed without AI» banner with the reason and the line «The plan below comes from the formula: priority, age and status»; each task has a reason with its score. Code: `apps/api/src/agents/prioritize/prioritize-fallback.ts`.
 
-**Що бачить користувач**: фокус із причинами й посиланнями на задачі, `later`, підсумок, `meta` і trace. План — лише порада: нічого не змінюється в задачах.
+**What the user sees**: the focus with reasons and links to the tasks, `later`, the summary, `meta` and the trace. The plan is only advice: nothing changes in the tasks.
 
-### B. Декомпозиція на підзадачі
+### B. Decomposition into subtasks
 
-**Запуск**: кнопка «Break into subtasks» на сторінці задачі `/tasks/[id]` відкриває діалог; галочка «Don't ask questions, state assumptions instead», кнопка «Break down». `POST /agents/decompose` з `{ taskId, clarification?, skipClarification? }`.
+**Run**: the «Break into subtasks» button on the task page `/tasks/[id]` opens a dialog; a «Don't ask questions, state assumptions instead» checkbox, a «Break down» button. `POST /agents/decompose` with `{ taskId, clarification?, skipClarification? }`.
 
-**До моделі**: без LLM — 503; задачі немає — 404; підзадача або done — 400. Задача і її підзадачі йдуть у промпт JSON-ом з поміткою, що це дані.
+**Before the model**: no LLM, 503; no task, 404; a subtask or done, 400. The task and its subtasks go into the prompt as JSON marked as data.
 
-**Кроки**: до 6.
+**Steps**: up to 6.
 
-**Tools** (жоден не пише):
+**Tools** (none of them writes):
 
-- `search_tasks({ query })` — задачі, у назві чи описі яких є будь-яке зі слів запиту (слова від 3 символів, до 8 слів, ILIKE з екрануванням `%`, `_`, `\`), до 10 результатів. Повертає й done-задачі, і саму задачу, щоб модель не запропонувала дубль.
-- `ask_clarification({ questions })` — завершальний, 1–3 питання до 300 символів.
-- `submit_subtasks({ items, assumptions })` — завершальний, 3–8 пунктів, до 5 припущень до 300 символів.
+- `search_tasks({ query })`: tasks whose title or description contains any word of the query (words of 3+ characters, up to 8 words, ILIKE with `%`, `_`, `\` escaped), up to 10 results. Returns done tasks and the task itself too, so the model does not suggest a duplicate.
+- `ask_clarification({ questions })`: final, 1–3 questions up to 300 characters.
+- `submit_subtasks({ items, assumptions })`: final, 3–8 items, up to 5 assumptions up to 300 characters.
 
-**Розгалуження: питати чи пропонувати**. Гілку обирає модель. У першому запуску вона бачить обидва завершальні tools і сама вирішує: задача зрозуміла → `submit_subtasks`, розмита → `ask_clarification`. Якщо в одному кроці прийнято обидва, перемагає `submit_subtasks`.
+**Branching: ask or propose**. The model picks the branch. On the first run it sees both final tools and decides itself: a clear task → `submit_subtasks`, a vague one → `ask_clarification`. If both are accepted in one step, `submit_subtasks` wins.
 
-- Користувач відповів (`clarification` з питаннями й відповідями) — `ask_clarification` у набір не передається, пари питання/відповідь ідуть у промпт. Тож раунд питань лише один, і це тримає код, а не промпт.
-- Режим без питань (`skipClarification`) — `ask_clarification` теж немає, а `submit_subtasks` вимагає хоча б одне припущення.
+- The user answered (`clarification` with questions and answers): `ask_clarification` is not passed in the set, the question/answer pairs go into the prompt. So there is only one round of questions, and the code holds that, not the prompt.
+- No-questions mode (`skipClarification`): no `ask_clarification` either, and `submit_subtasks` requires at least one assumption.
 
-API не зберігає стан між запитами: клієнт сам надсилає питання назад разом з відповідями (на кожне питання одна відповідь до 500 символів). На кроці питань є й кнопка «Skip questions», яка запускає режим без питань.
+The API keeps no state between requests: the client sends the questions back together with the answers (one answer up to 500 characters per question). The questions step also has a «Skip questions» button that starts the no-questions mode.
 
-**Перевірка `submit_subtasks`**: схема з `packages/shared` (назва 1–200, опис до 5000, пріоритет і статус з дозволених; без пріоритету — пріоритет задачі, без статусу — `todo`); назви не повторюються (без урахування регістру й пробілів) і не збігаються з наявними підзадачами; у режимі без питань — хоча б одне припущення.
+**`submit_subtasks` check**: the schema from `packages/shared` (title 1–200, description up to 5000, priority and status from the allowed values; no priority means the task's priority, no status means `todo`); titles do not repeat (ignoring case and spaces) and do not match existing subtasks; in no-questions mode at least one assumption.
 
-**Підтвердження**: кожен пункт має галочку «Create subtask N», поле назви, вибір статусу й пріоритету. Кнопка «Create N subtasks» створює лише відмічені пункти одним `POST /tasks/batch` з `parentId` — в одній транзакції. Сервер ще раз перевіряє кожен пункт і батька (існує, верхнього рівня, не done).
+**Confirmation**: each item has a «Create subtask N» checkbox, a title field, a status and a priority select. The «Create N subtasks» button creates only the checked items with one `POST /tasks/batch` with `parentId`, in one transaction. The server checks each item and the parent again (exists, top-level, not done).
 
-**Якщо відповіді немає**: fallback у B немає. API відповідає 422 `AGENT_FAILED` з trace і причиною в `message`. Діалог показує «The agent did not finish», «Nothing was created», trace і кнопку «Try again». Нічого не створюється.
+**If there is no answer**: B has no fallback. The API answers 422 `AGENT_FAILED` with the trace and the reason in `message`. The dialog shows «The agent did not finish», «Nothing was created», the trace and a «Try again» button. Nothing is created.
 
-## Неправильні результати на справжній моделі
+## Wrong results on the real model
 
-**Мова відповіді пріоритизації** (`docs/agent-log/PR4.md`, `PR5.md`). Перший прогін на `gemini-3.5-flash-lite` написав причини й підсумок українською, хоча 12 з 14 сид-задач англійською; ймовірно, тому що перша задача в списку українська. Правило в промпті переписали: «мова, якою написана більшість назв; якщо жодна не переважає — англійська». Другий прогін у PR4 відповів англійською. У PR5 той самий промпт знову дав українську. Тобто на flash-lite зі змішаною мовою списку це правило ненадійне. У декомпозиції, де задача одна, мова в усіх прогонах збігалася з мовою задачі (`PR6.md`). У PR8 мову обирає код за літерами в тексті користувача, а промпт називає її прямо (див. «Мова відповіді» вище).
+**Prioritization reply language** (`docs/agent-log/PR4.md`, `PR5.md`). The first run on `gemini-3.5-flash-lite` wrote the reasons and the summary in Ukrainian, although 12 of the 14 seed tasks are in English; probably because the first task in the list is Ukrainian. The rule in the prompt was rewritten: «the language most task titles use. If no language clearly dominates, write in English». The second run in PR4 answered in English. In PR5 the same prompt gave Ukrainian again. So on flash-lite with a mixed-language list this rule is unreliable. In decomposition, where there is one task, the language matched the task's language in every run (`PR6.md`). In PR8 the code picks the language from the letters in the user's text, and the prompt names it directly (see "Reply language" above).
 
-**Причина, що описує не ту задачу** (прогін 2 у PR4, після правки промпту, `POST /agents/prioritize` на сид-даних; відповідь зберіг тех-лід; у `docs/agent-log/PR4.md` цього випадку немає, як його знайшли — у [PR7](docs/agent-log/PR7.md), розділ «Що не вигадав»). Модель поставила у фокус задачу 14 «Switch the upload endpoint to signed URLs» — підзадачу в статусі todo задачі 7 «Migrate user avatars to object storage», яка в роботі й має одну відкриту підзадачу. Вибір правильний, саме цього вимагає правило в промпті. Але причина була дослівно: «In-progress task with an open subtask (task 14). Prefer concrete subtasks over parents.» Вона описує батька 7, а не 14: задача 14 не в роботі і підзадач не має. Перевірку це пройшло, бо причина — вільний текст, і перевіряється лише її довжина.
+**A reason that describes the wrong task** (run 2 in PR4, after the prompt fix, `POST /agents/prioritize` on the seed data; the tech lead saved the response; `docs/agent-log/PR4.md` does not have this case, how it was found is in [PR7](docs/agent-log/PR7.md), section "What was not made up"). The model put task 14 «Switch the upload endpoint to signed URLs» in focus: a todo subtask of task 7 «Migrate user avatars to object storage», which is in progress and has one open subtask. The choice is right, it is exactly what the rule in the prompt asks for. But the reason was, verbatim: «In-progress task with an open subtask (task 14). Prefer concrete subtasks over parents.» It describes the parent 7, not 14: task 14 is not in progress and has no subtasks. It passed the check because the reason is free text, and only its length is checked.
 
-Як продукт тримає неправильний результат:
+How the product handles a wrong result:
 
-- план пріоритизації — лише порада, нічого не записується. Поруч із причиною стоїть посилання на справжню задачу з бейджами її справжнього статусу й пріоритету, тож розбіжність, як у випадку із задачею 14, користувач бачить сам;
-- підзадачі декомпозиції користувач підтверджує по одній: може зняти галочку, змінити назву, статус і пріоритет;
-- перевірка відхиляє вигадані id, done-задачі, повтори й дубль назв, і модель отримує ці помилки, щоб виправитись;
-- якщо модель так і не дала коректної відповіді, A показує план за формулою з банером, B — помилку з trace.
+- the prioritization plan is only advice, nothing is written. Next to the reason there is a link to the real task with badges of its real status and priority, so the user sees a mismatch like the task 14 case themselves;
+- the user confirms the decomposition subtasks one by one: can uncheck one, change the title, status and priority;
+- the check rejects made-up ids, done tasks, repeats and duplicate titles, and the model gets these errors to correct itself;
+- if the model never gave a valid answer, A shows the formula plan with a banner, B shows an error with the trace.
 
-## Що не зроблено
+## Not done
 
-- Агенти C (статус-апдейт у стилі Slack) і D (тріаж вхідного тексту) є в дизайні, але не зроблені: забракло часу. Завдання просить двох справжніх агентів — це A і B.
-- Немає авторизації і деплою.
-- Немає стримінгу: відповідь агента приходить цілою, UI показує індикатор із часом і лімітом кроків.
+- Agents C (Slack-style status update) and D (triage of incoming text) are in the design but not built: there was not enough time. The task asks for two real agents, and those are A and B.
+- No auth and no deploy.
+- No streaming: the agent's answer arrives whole, the UI shows an indicator with the time and the step limit.
 
-## Нотатки запуску і відомі проблеми
+## Running notes and known issues
 
-- `npm run db:reset` видаляє `apps/api/.data/pglite`, навіть коли API запущений. Спершу зупиніть API.
-- Відкривайте http://localhost:3000, а не `127.0.0.1:3000`: CORS пускає лише `WEB_ORIGIN`, а за замовчуванням це `http://localhost:3000`. Для іншої адреси задайте `WEB_ORIGIN`.
-- `npm run dev` перезбирає `packages/shared` сам (`tsc --watch`). Чи перезапускає `nest start --watch` API після такого перезбирання, не перевірено; після зміни в `packages/shared` надійніше перезапустити `npm run dev`.
-- Безкоштовний tier Gemini має ліміти запитів. На 429 пріоритизація віддає план за формулою (`fallbackReason: rate-limited`), декомпозиція — 422 з текстом «The model is rate limited; try again in a minute». Справжній 429 від Gemini не перевіряли, лише на моку.
-- Після зміни `.env` перезапустіть `npm run dev`.
+- `npm run db:reset` deletes `apps/api/.data/pglite` even when the API is running. Stop the API first.
+- Open http://localhost:3000, not `127.0.0.1:3000`: CORS lets through only `WEB_ORIGIN`, which is `http://localhost:3000` by default. For another address set `WEB_ORIGIN`.
+- `npm run dev` rebuilds `packages/shared` itself (`tsc --watch`). Whether `nest start --watch` restarts the API after such a rebuild is not checked; after a change in `packages/shared` it is safer to restart `npm run dev`.
+- The Gemini free tier has request limits. On 429 prioritization returns the formula plan (`fallbackReason: rate-limited`), decomposition returns 422 with the text «The model is rate limited; try again in a minute». A real 429 from Gemini was not checked, only on the mock.
+- After changing `.env`, restart `npm run dev`.
 
-## AI-процес
+## AI process
 
-- [`AGENT_LOG.md`](AGENT_LOG.md) — підсумок роботи з coding-агентами, пише власник.
-- [`docs/agent-log/`](docs/agent-log/) — сирі логи по PR: [PR0-research](docs/agent-log/PR0-research.md), [PR1](docs/agent-log/PR1.md), [PR2](docs/agent-log/PR2.md), [PR3](docs/agent-log/PR3.md), [PR4](docs/agent-log/PR4.md), [PR5](docs/agent-log/PR5.md), [PR6](docs/agent-log/PR6.md), [PR7](docs/agent-log/PR7.md). У кожному промпти дослівно, що повернулось, що було не так і як виправили.
+- [`AGENT_LOG.md`](AGENT_LOG.md): summary of the work with coding agents, written by the owner.
+- [`docs/agent-log/`](docs/agent-log/): raw logs per PR: [PR0-research](docs/agent-log/PR0-research.md), [PR1](docs/agent-log/PR1.md), [PR2](docs/agent-log/PR2.md), [PR3](docs/agent-log/PR3.md), [PR4](docs/agent-log/PR4.md), [PR5](docs/agent-log/PR5.md), [PR6](docs/agent-log/PR6.md), [PR7](docs/agent-log/PR7.md), [PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md). Each has the prompts verbatim, what came back, what was wrong and how it was fixed.
 
-## Рішення і компроміси
+## Decisions and trade-offs (Рішення і компроміси)
 
 <!-- written by the owner without AI -->
