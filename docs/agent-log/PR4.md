@@ -101,7 +101,7 @@ The developer wrote the draft (`c0da3bc`). The review found two problems, the te
 +- When you are ready, call submit_plan with:
 ```
 
-«Exactly once» contradicted the line below ("if rejected, fix it and call again"), and self-correction relies on that line.
+«Exactly once» contradicted the line below ("If submit_plan answers with accepted: false, read the errors, fix the plan and call submit_plan again."), and self-correction relies on that line.
 
 ```diff
 -Write the reasons and the summary in the language the tasks are written in.

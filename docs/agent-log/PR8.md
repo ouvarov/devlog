@@ -18,7 +18,7 @@ Oleksandr's decisions (2026-11-28, verbatim):
 
 - On the PR6 instruction line "Call exactly one of ask_clarification or submit_subtasks, alone in its step.": «да» — keep it.
 - On the language: «язик тілки на яком спілкуеться юзер» (only the language the user speaks). Asked what signal defines it, he chose "the language of the user's text" over the browser language and "always English".
-- Later: «так ми спілкуемось Укриїнською і яко людина пише ркскою ок це его вибір но в доках і тд повина бути англ мова» — agents reply in the user's language, Russian included; repo docs are English. The docs translation is the next PR.
+- Later: «так ми спілкуемось Укриїнською і яко людина пише ркскою ок це его вибір но  доках і тд повина бути англ мова» — agents reply in the user's language, Russian included; repo docs are English. The docs translation is the next PR.
 
 So the code decides the language from the user's text, and the prompt names it.
 

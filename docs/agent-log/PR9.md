@@ -52,13 +52,28 @@ Where the developer went past plain translation, and said so:
 | README quoted the PR4 prompt rule in Ukrainian; replaced with the real English prompt text from the PR4 diff | The Ukrainian was a rendering, not the prompt | Accepted: the quote is now verbatim |
 | PR6: a paraphrase of a UI string replaced with the real string from `DecomposeError.tsx` | Same | Accepted |
 | Three Ukrainian paraphrases of prompt rules (PR2, PR4, PR6) translated, not kept | They are paraphrases, not quotes | Accepted |
-| «дон делай» glossed as "done, go ahead" | It marked it as a guess | Correct: "done, do it" |
+| «дон делай» glossed as "done, go ahead" | It marked it as a guess | Changed to "done, do it" |
 
 Reported as possibly wrong in the source:
 
 - README "AI process" list stopped at PR7. Tech lead added PR8 and PR9.
 - PR3 quotes «змержив, давай PR2» as well as PR2. Not a slip: PR3 started after «дон делай», and the log says so on the same line.
 - A gloss ended with "))" from the quote, leaving a parenthesis open. Tech lead fixed it.
+
+## What the review found
+
+The reviewer compared every file with `main` line by line, and by script: code blocks, inline code, numbers, shas, headings, table rows.
+
+| Review | Head | Verdict | Finding | What was done |
+|---|---|---|---|---|
+| `generic-pr-reviewer` | 61c3e63 | APPROVE, 4 MINOR, 2 NOTE | Oleksandr's quote differs between PR8.md («но в доках») and PR9.md («но  доках») | Checked against the chat: the original has no «в» and a double space. PR8.md was wrong (the tech lead had "fixed" the quote while writing it); now verbatim in both |
+| | | | PR9 said the «дон делай» gloss was corrected to "done, do it", but PR3 still had "done, go ahead" | PR3 gloss changed (tech lead) |
+| | | | PR4 and PR6 had English paraphrases of prompt lines in quote marks, which read as verbatim | Replaced with the real lines from `prioritize.instructions.ts` and `decompose.instructions.ts` (tech lead) |
+| | | | No review section in this log | This section |
+| | | | NOTE: PR0 "Oleksandr's own harness" names an owner the original does not | Kept: it is true (`claude_agents/harness` is his) |
+| | | | NOTE: PR7 gloss and "in fact" correction in one pair of parentheses | Kept: the meaning holds |
+
+All three deviations listed above were confirmed against the code and git history. The reviewer also noted the `AGENT_LOG.md` link is dead until Oleksandr writes it (known since PR7).
 
 ## Tech lead verify
 

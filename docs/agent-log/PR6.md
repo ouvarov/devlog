@@ -158,7 +158,7 @@ Web:
 
 | Review | Head | Verdict | Finding | What was done |
 |---|---|---|---|---|
-| `nest-pr-reviewer` (API) | 1dec5f8 | APPROVE, 3 MINOR + a test gap | COR-1: two accepted final calls in one step, the order decides questions or plan | `f4b9191`: the plan wins; a line in the prompt "call only one" |
+| `nest-pr-reviewer` (API) | 1dec5f8 | APPROVE, 3 MINOR + a test gap | COR-1: two accepted final calls in one step, the order decides questions or plan | `f4b9191`: the plan wins; a line in the prompt "Call exactly one of ask_clarification or submit_subtasks, alone in its step." |
 | | | | ARC-1: the final tool names can drift from the set without a type error | `1a2ea5d` |
 | | | | TST-1: nothing pins 503 before 404 | `7983276` |
 | | | | TST-2: no timeout test | `1740c31` |

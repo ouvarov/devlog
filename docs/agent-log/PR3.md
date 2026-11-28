@@ -12,7 +12,7 @@ PR: https://github.com/ouvarov/devlog/pull/3
 | Developer | `frontend-developer` (Opus) | UI, tests, checking the criteria in headless Chrome, 12 commits |
 | Reviewer | `frontend-pr-reviewer` | Two review rounds from a clean context |
 
-Oleksandr: «змержив, давай PR2» (merged, let's do PR2), then after the PR2 merge: «дон делай» (done, go ahead).
+Oleksandr: «змержив, давай PR2» (merged, let's do PR2), then after the PR2 merge: «дон делай» (done, do it).
 
 The first commit of the branch, `d35b341`, fixes the PR2 log (finding ORC-5 from the second PR2 review round).
 
