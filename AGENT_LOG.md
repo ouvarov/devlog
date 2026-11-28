@@ -89,7 +89,7 @@ From the PR4 task ([PR4](docs/agent-log/PR4.md), "Tech lead's prompts to the dev
 […] Your memory is probably about v4/v5. v7 names: isStepCount (not stepCountIs, not maxSteps), instructions (not system), inputSchema (not parameters), onStepEnd, result.finalStep, MockLanguageModelV4 from ai/test, createGoogle from @ai-sdk/google. generateObject is deprecated. Default stopWhen of generateText is one step. Check every name against the installed type definitions in node_modules after you install, not against memory or the research.
 ```
 
-Result: the developer checked the SDK against the installed `.d.ts` before writing code. Typecheck passed on the first try, with no renamed or made-up functions.
+The PR4 log says the developer checked the SDK against the installed `.d.ts` before writing code, and typecheck passed on the first try, with no renamed or made-up functions.
 
 ### 5. Tech lead to the developer: facts only in the README
 
