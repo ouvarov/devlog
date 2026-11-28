@@ -19,6 +19,7 @@ import { LLM } from '../../llm/llm.tokens.js'
 import { TasksReader } from '../../tasks/tasks.reader.js'
 import { type ToolAgentRun, runToolAgent } from '../runtime/run-tool-agent.js'
 import { buildFallbackPlan } from './prioritize-fallback.js'
+import { buildPrioritizePrompt } from './prioritize-prompt.js'
 import {
   OPEN_TASKS_SNAPSHOT_LIMIT,
   PRIORITIZE_TOOL_NAMES,
@@ -37,13 +38,6 @@ const PRIORITIZE_AGENT_INFO: AgentInfo = {
 }
 
 type FallbackOutcome = { stoppedBy: AgentStopReason; fallbackReason: AgentFallbackReason }
-
-const buildPrompt = (openTaskCount: number, now: Date): string =>
-  [
-    `Today is ${now.toISOString().slice(0, 10)}.`,
-    `There are ${openTaskCount} open tasks.`,
-    'Decide what to focus on now and submit the plan with submit_plan.',
-  ].join('\n')
 
 const fallbackOutcomeOf = (run: ToolAgentRun): FallbackOutcome => {
   if (run.status === 'failed') return { stoppedBy: 'error', fallbackReason: run.failure }
@@ -75,7 +69,7 @@ export class PrioritizeAgent {
     const run = await runToolAgent({
       model: llm.model,
       instructions: PRIORITIZE_INSTRUCTIONS,
-      prompt: buildPrompt(openTasks.length, now),
+      prompt: buildPrioritizePrompt(openTasks, now),
       tools: createPrioritizeTools(this.tasksReader, now),
       terminalToolNames: [SUBMIT_PLAN_TOOL],
       maxSteps: PRIORITIZE_MAX_STEPS,

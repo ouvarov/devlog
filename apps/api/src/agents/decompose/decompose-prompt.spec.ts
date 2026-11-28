@@ -27,6 +27,16 @@ const TASK: TaskDetail = {
   parent: null,
 }
 
+const ENGLISH_LINE = 'Write questions, titles, descriptions and assumptions in English.'
+const UKRAINIAN_LINE = 'Write questions, titles, descriptions and assumptions in Ukrainian.'
+
+const taskDetailWith = (title: string, description: string): TaskDetail => ({
+  ...taskViewWith(5, title, null),
+  description,
+  subtasks: [],
+  parent: null,
+})
+
 describe('buildDecomposePrompt', () => {
   it('puts the task and its subtasks into the prompt as one JSON line', () => {
     const prompt = buildDecomposePrompt(TASK, { taskId: TASK.id })
@@ -70,5 +80,39 @@ describe('buildDecomposePrompt', () => {
     expect(prompt).toContain('wants no questions')
     expect(prompt).toContain('at least one assumption')
     expect(prompt).not.toContain('call ask_clarification')
+  })
+
+  it('asks for English on an English task', () => {
+    const task = taskDetailWith('Improve performance', 'The dashboard loads slowly')
+
+    expect(buildDecomposePrompt(task, { taskId: task.id })).toContain(ENGLISH_LINE)
+  })
+
+  it('asks for Ukrainian on a Ukrainian task', () => {
+    const task = taskDetailWith('Покращити онбординг', 'Новим користувачам важко почати')
+
+    expect(buildDecomposePrompt(task, { taskId: task.id })).toContain(UKRAINIAN_LINE)
+  })
+
+  it('counts the description along with the title', () => {
+    const task = taskDetailWith('Fix login', 'Користувачі не можуть увійти після оновлення пароля')
+
+    expect(buildDecomposePrompt(task, { taskId: task.id })).toContain(UKRAINIAN_LINE)
+  })
+
+  it('switches to Ukrainian when Ukrainian answers outweigh an English task', () => {
+    const task = taskDetailWith('Improve performance', '')
+    const prompt = buildDecomposePrompt(task, {
+      taskId: task.id,
+      clarification: {
+        questions: [
+          'Which pages of the dashboard feel slow to you?',
+          'What load time should we aim for on those pages?',
+        ],
+        answers: ['Дашборд і сторінка звітів', 'Завантаження швидше за дві секунди'],
+      },
+    })
+
+    expect(prompt).toContain(UKRAINIAN_LINE)
   })
 })
