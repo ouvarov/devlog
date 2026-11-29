@@ -115,7 +115,7 @@ Each agent is one `generateText` call in `apps/api/src/agents/runtime/run-tool-a
 - **Model output** is shown by the UI only as text.
 - **The response** contains `meta` (provider, model, `source: llm | fallback`, `stoppedBy: submitted | step-limit | error | skipped`, fallback reason, steps, tokens, time) and `trace`: every step with its tool calls; tool output is cut to 300 characters, rejected submits are marked. The UI shows the trace under the result.
 
-The instructions (system prompts) live in separate files. After PR4 the changes to them were made by coding agents and approved by the owner ([AGENT_LOG](AGENT_LOG.md#what-was-not-delegated)):
+The instructions (system prompts) live in separate files. After PR4 the changes to them were made by coding agents and merged by the owner ([AGENT_LOG](AGENT_LOG.md#what-was-not-delegated)):
 
 - `apps/api/src/agents/prioritize/prioritize.instructions.ts`
 - `apps/api/src/agents/decompose/decompose.instructions.ts`
