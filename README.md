@@ -2,6 +2,8 @@
 
 DevLog is a simple task tracker for an engineering team with four built-in AI agents. The tracker can create, edit and delete tasks, filter by status and sort by priority or date; a task can have subtasks. The prioritization agent (A) looks at the open tasks and suggests where to start the day. The decomposition agent (B) breaks one task into subtasks, and if the task is too vague, it asks questions first. The status-update agent (C) reads a task with its subtasks and writes a short Slack-style update whose tone follows the facts: done, on track, at risk or blocked. The task-creation assistant (D) turns a rough text into a task that fits the board: a new task, a subtask of an existing one or a pointer to a duplicate. The agents run on real Gemini; to run without a key there is `LLM_PROVIDER=mock`.
 
+**For the reviewer**: run with `npm install && npm run dev` (see [Running](#running)); the architecture is in [Architecture](#architecture); the agent design per agent in [How the agents work](#how-the-agents-work); wrong results and how the product handles them in [Wrong results on the real model](#wrong-results-on-the-real-model); the decisions in [Decisions and trade-offs](#decisions-and-trade-offs-рішення-і-компроміси); how the coding agents were used in [`AGENT_LOG.md`](AGENT_LOG.md).
+
 ## Running
 
 Requires Node `^22.22.3 || ^24.15.0 || >=26.0.0` (the `engines` field in the root `package.json`, `.nvmrc` has 24). Before `npm run dev` the `predev` script checks the version and stops with an explanation if it does not fit.
@@ -19,6 +21,8 @@ npm run dev
 What happens on the first start: the API creates the folder `apps/api/.data/pglite`, applies the migrations from `apps/api/drizzle` and, if the tasks table is empty, adds 14 seed tasks (12 top-level and 2 subtasks). Later starts do not touch the data.
 
 `.env` is optional. Without it the tracker works and the agents are disabled (see the LLM section).
+
+No key? Put `LLM_PROVIDER=mock` in `.env` to try all four agents with pre-recorded answers.
 
 Reset the database: stop the API, then `npm run db:reset`. The next API start creates the 14 tasks again.
 
@@ -81,6 +85,20 @@ There is no `DATABASE_URL` switch. To move to a Postgres server, replace the dri
 - **Vercel AI SDK v7** (`ai`, `@ai-sdk/google`): agent loop, tools, mock model.
 - **TanStack Query 5**: requests and cache in web.
 
+## Architecture
+
+```
+apps/web        Next.js: pages, components, TanStack Query; calls the API over REST
+apps/api        NestJS: tasks module (controller → service → Drizzle repository),
+                agents module (one class per agent + shared runtime), llm module
+packages/shared zod schemas and types used by both: requests, tasks, agent answers
+```
+
+- The browser calls the API directly; the API allows only `WEB_ORIGIN` through CORS. There is no Next.js proxy in between (decided at the plan review).
+- The data lives in PGlite inside the API process ([Data storage](#data-storage)).
+- Agents only read: their tools call `TasksReader`. Nothing is written until the user confirms through the normal tasks API, so validation and writes live in one place.
+- Every agent runs in the same loop (`runToolAgent`): tools, a step limit, a final submit tool that checks the answer against the database, then a second parse of the result. The response carries the trace, which the UI shows.
+
 ## How the agents work
 
 ### Common
@@ -97,7 +115,7 @@ Each agent is one `generateText` call in `apps/api/src/agents/runtime/run-tool-a
 - **Model output** is shown by the UI only as text.
 - **The response** contains `meta` (provider, model, `source: llm | fallback`, `stoppedBy: submitted | step-limit | error | skipped`, fallback reason, steps, tokens, time) and `trace`: every step with its tool calls; tool output is cut to 300 characters, rejected submits are marked. The UI shows the trace under the result.
 
-The instructions (system prompts) live in separate files, and the owner edits them:
+The instructions (system prompts) live in separate files. From PR4 on, the changes to them were made by coding agents and merged by the owner ([AGENT_LOG](AGENT_LOG.md#what-was-not-delegated)):
 
 - `apps/api/src/agents/prioritize/prioritize.instructions.ts`
 - `apps/api/src/agents/decompose/decompose.instructions.ts`
@@ -164,6 +182,8 @@ The API keeps no state between requests: the client sends the questions back tog
 **If there is no answer**: B has no fallback. The API answers 422 `AGENT_FAILED` with the trace and the reason in `message`. The dialog shows «The agent did not finish», «Nothing was created», the trace and a «Try again» button. Nothing is created.
 
 ### C. Status update
+
+The task's «notes» are the task description: there is no separate notes field (Oleksandr chose task + subtasks).
 
 **Run**: the «Status update» button on the task page `/tasks/[id]` opens a dialog with a «Write update» button. It is there for every task: top-level, subtask, done. `POST /agents/status-update` with `{ taskId }`.
 
@@ -247,41 +267,56 @@ The parent and the duplicate in the answer (`id`, `title`, and `status` for the 
 
 **A reason that describes the wrong task** (run 2 in PR4, after the prompt fix, `POST /agents/prioritize` on the seed data; the tech lead saved the response; `docs/agent-log/PR4.md` does not have this case, how it was found is in [PR7](docs/agent-log/PR7.md), section "What was not made up"). The model put task 14 «Switch the upload endpoint to signed URLs» in focus: a todo subtask of task 7 «Migrate user avatars to object storage», which is in progress and has one open subtask. The choice is right, it is exactly what the rule in the prompt asks for. But the reason was, verbatim: «In-progress task with an open subtask (task 14). Prefer concrete subtasks over parents.» It describes the parent 7, not 14: task 14 is not in progress and has no subtasks. It passed the check because the reason is free text, and only its length is checked.
 
+**A status update that invented facts** ([PR16](docs/agent-log/PR16.md)). For done task #10, which has no subtasks and an empty description, the model wrote «All subtasks and checks completed without issues». It passed: back then the model wrote the whole message, and only its length, `#N` and @-mentions were checked. Fix: the model now writes a short summary, the tone reason and the blocker texts, and the code builds the Done and Next lines and the blocking task in a Blocked line from rows checked against the database.
+
 How the product handles a wrong result:
 
 - the prioritization plan is only advice, nothing is written. Next to the reason there is a link to the real task with badges of its real status and priority, so the user sees a mismatch like the task 14 case themselves;
 - the user confirms the decomposition subtasks one by one: can uncheck one, change the title, status and priority;
 - the check rejects made-up ids, done tasks, repeats and duplicate titles, and the model gets these errors to correct itself;
-- if the model never gave a valid answer, A shows the formula plan with a banner, B shows an error with the trace.
+- the status update's Done and Next lines and the blocking task in a Blocked line come from checked rows; only the summary, the tone reason and the blocker texts are model text;
+- the task-creation assistant only fills the form; the user edits and saves, and a parent or duplicate must be a task the agent actually looked up;
+- if the model never gave a valid answer, A shows the formula plan with a banner, B, C and D answer 422 and show an error with the trace.
 
 ## Not done
 
-- No auth and no deploy.
-- No streaming: the agent's answer arrives whole, the UI shows an indicator with the time and the step limit.
+- No auth and no deploy (the task's rule).
+- No streaming: the answer arrives whole, the UI shows elapsed time and the step limit. It was left for "if time is left", and the time went to agents C and D.
+- One LLM provider (Gemini + mock); no Groq fallback.
+- No `DATABASE_URL` switch to a Postgres server.
+- One subtask level.
+- No sort-order toggle in the UI (the API supports `order`).
+- The assistant is not in «Add subtask».
 
 ## Running notes and known issues
 
 - `npm run db:reset` deletes `apps/api/.data/pglite` even when the API is running. Stop the API first.
 - Open http://localhost:3000, not `127.0.0.1:3000`: CORS lets through only `WEB_ORIGIN`, which is `http://localhost:3000` by default. For another address set `WEB_ORIGIN`.
 - `npm run dev` rebuilds `packages/shared` itself (`tsc --watch`). Whether `nest start --watch` restarts the API after such a rebuild is not checked; after a change in `packages/shared` it is safer to restart `npm run dev`.
-- The Gemini free tier has request limits. On 429 prioritization returns the formula plan (`fallbackReason: rate-limited`), decomposition returns 422 with the text «The model is rate limited; try again in a minute». A real 429 from Gemini was not checked, only on the mock.
+- The Gemini free tier has request limits. On 429 prioritization returns the formula plan (`fallbackReason: rate-limited`), decomposition, status update and the assistant return 422 with the text «The model is rate limited; try again in a minute». A real 429 from Gemini was not checked, only on the mock.
 - After changing `.env`, restart `npm run dev`.
+- `apps/web/AGENTS.md` is not ours: `next dev` writes it for coding agents (it tells them to read the Next.js docs in `node_modules/next/dist/docs/`) and adds it back if it is removed, but only when it detects an AI coding agent; `agentRules: false` in the Next config turns this off.
 
 ## AI process
 
 - [`AGENT_LOG.md`](AGENT_LOG.md): summary of the work with coding agents, drafted by Claude from the PR logs and reviewed by the owner.
-- [`docs/agent-log/`](docs/agent-log/): raw logs per PR: [PR0-research](docs/agent-log/PR0-research.md), [PR1](docs/agent-log/PR1.md), [PR2](docs/agent-log/PR2.md), [PR3](docs/agent-log/PR3.md), [PR4](docs/agent-log/PR4.md), [PR5](docs/agent-log/PR5.md), [PR6](docs/agent-log/PR6.md), [PR7](docs/agent-log/PR7.md), [PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md), [PR10](docs/agent-log/PR10.md), [PR11](docs/agent-log/PR11.md), [PR12](docs/agent-log/PR12.md), [PR13](docs/agent-log/PR13.md), [PR14](docs/agent-log/PR14.md), [PR15](docs/agent-log/PR15.md), [PR16](docs/agent-log/PR16.md). Each has the prompts verbatim (Oleksandr's Russian or mixed quotes translated into Ukrainian), what came back, what was wrong and how it was fixed.
+- [`docs/agent-log/`](docs/agent-log/): raw logs per PR: [PR0-research](docs/agent-log/PR0-research.md), [PR1](docs/agent-log/PR1.md), [PR2](docs/agent-log/PR2.md), [PR3](docs/agent-log/PR3.md), [PR4](docs/agent-log/PR4.md), [PR5](docs/agent-log/PR5.md), [PR6](docs/agent-log/PR6.md), [PR7](docs/agent-log/PR7.md), [PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md), [PR10](docs/agent-log/PR10.md), [PR11](docs/agent-log/PR11.md), [PR12](docs/agent-log/PR12.md), [PR13](docs/agent-log/PR13.md), [PR14](docs/agent-log/PR14.md), [PR15](docs/agent-log/PR15.md), [PR16](docs/agent-log/PR16.md), [PR17](docs/agent-log/PR17.md). Each has the prompts verbatim (Oleksandr's Russian or mixed quotes translated into Ukrainian), what came back, what was wrong and how it was fixed.
 
 ## Decisions and trade-offs (Рішення і компроміси)
 
-These are Oleksandr's decisions and reasons from the chat. Claude put them into this table and added the "What it costs" column from facts in this README and the research log. Two reasons, for the mock model and for checking agent output, he left to the README text ([PR13](docs/agent-log/PR13.md)).
+These are Oleksandr's decisions and reasons from the chat; Claude put them into this table and wrote the "What it costs" column from facts in this README and the logs. For two rows, the mock model and checking agent output, Oleksandr pointed to what the README already said, so the "Why" there is taken from the README text. In the NestJS and D rows his own reason is only part of the "Why": for NestJS «the better tool for Node», for D that triage needs an integration such as Slack while the assistant is handy; the rest was added by the tech lead from the README and the logs ([PR17](docs/agent-log/PR17.md)).
 
 | Decision | Why | What it costs |
 |---|---|---|
 | **Next.js + NestJS + PostgreSQL + Drizzle** | Drizzle looks like SQL, so the queries are easy to read. | Drizzle is still 0.x (0.45); the 1.0 RC was skipped ([research](docs/agent-log/PR0-research.md)). |
 | **PGlite instead of a Postgres server**, so `npm install && npm run dev` is enough | For a test task it is enough: no Docker, no database to set up. | One process owns the data. Moving to a real server means swapping the driver ([Data storage](#data-storage)). |
-| **Gemini** | It has a free API, so the test task costs nothing. | Free-tier rate limits; on 429 the agents degrade ([Running notes](#running-notes-and-known-issues)). |
+| **Only Gemini, no second provider** | It has a free API, so the test task costs nothing. A test task: several LLMs make no sense and cost money. | Free-tier rate limits; on 429 the agents degrade ([Running notes](#running-notes-and-known-issues)). No fallback if Gemini is down or rate limited. |
 | **Mock model** | The agents can run without a key (`LLM_PROVIDER=mock`). | Mock answers show the flow, not the quality. |
 | **Agent output is checked, not trusted** | Every answer passes zod and checks against the database. Prioritization falls back to a formula. Nothing is written without the user's confirmation. | More code around each agent, and one extra click for the user. |
 | **Subtasks like in Jira**: a task with a `parentId` | It is convenient. | One level only: a subtask cannot have subtasks. |
-| **Agents answer in the user's language**, picked in code, not by the model ([PR8](docs/agent-log/PR8.md)) | The user should read the answer in the language they wrote in. | Only English, Ukrainian and Russian; other Latin-script text gets English, other Cyrillic text gets Ukrainian. |
+| **UI in English, agent answers in the user's language**, picked in code, not by the model ([PR8](docs/agent-log/PR8.md)) | English UI is normal; answers in the user's language are a must-have: the user should read the answer in the language they wrote in. | The UI is not translated. Only English, Ukrainian and Russian answers; other Latin-script text gets English, other Cyrillic text gets Ukrainian. |
+| **NestJS instead of bare Express** | The better tool for Node: modules, DI, one validation and error setup; it still runs on Express. | More structure than a small app strictly needs. |
+| **Own agent D: task-creation assistant instead of triage** | The first plan, drafted with Claude, had triage of incoming text. Triage really pays off when the text arrives by itself (a Slack integration), which is out of scope. The assistant is useful every day when creating a task. | One task per run; pasting a long thread does not split it into several tasks. |
+| **Agents C and D added** | There was time left after A and B (the task needs two). | More code and tests to maintain. |
+
+What was deliberately not done, and why, is in [Not done](#not-done).

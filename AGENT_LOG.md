@@ -13,8 +13,10 @@ The work ran through Oleksandr's own harness (his private harness repo, the `har
 - **Tech lead**: the main Claude Code session (Opus). It writes `task.md` with acceptance criteria for each PR, launches the developer, checks the result itself (lint, typecheck and tests locally, reads the diff), sends the review findings back and writes the PR log.
 - **Developers**: `backend-developer`, `frontend-developer` or `developer` sub-agents. The harness default for developers is Sonnet; the tech lead set every one to Opus (no reason recorded). They commit locally and do not push. In PR3 to PR7, a rule taken from the adversarial review of the plan: the first commit is the agent's raw output before any check, and every fix after it is its own commit. The PR8, PR10 and PR11 prompts asked for the first working version as its own commit instead. The PR9 prompt had no such rule.
 - **Reviewers**: `nest-pr-reviewer`, `frontend-pr-reviewer`, `generic-pr-reviewer`. They start from a clean context and get only the repo, the PR number and the criteria, not the developer's or the tech lead's reasoning.
-- **Real Gemini runs** (`gemini-3.5-flash-lite`, free tier): only the tech lead ran them (PR4, PR5, PR6, PR8, PR10). The developers worked on the mock and were told never to print or change `.env`.
+- **Real Gemini runs** (`gemini-3.5-flash-lite`, free tier): the tech lead ran the logged ones (PR4, PR5, PR6, PR8, PR10, PR14, PR16). The developers worked on the mock and were told never to print or change `.env`.
 - **Oleksandr** set the task, made the product decisions and merged the PRs.
+
+The tasks UI was scaffolded by the `frontend-developer` agent in PR3 (first commit `73fa40d`, its raw output before any check; the Next.js shell came from `backend-developer` in PR1); later changes to the UI also came from agents, after review.
 
 The agents ran one at a time because the laptop has little free RAM ([PR0](docs/agent-log/PR0-research.md), [PR1](docs/agent-log/PR1.md)).
 
@@ -37,8 +39,15 @@ The agents ran one at a time because the laptop has little free RAM ([PR0](docs/
 | [PR14](docs/agent-log/PR14.md) | Agent D: task-creation assistant | `architect`, `backend-developer`, `frontend-developer`; `nest-pr-reviewer`, `frontend-pr-reviewer` |
 | [PR15](docs/agent-log/PR15.md) | No Russian in the docs; how Oleksandr worked with Claude | `developer`, researcher (`general-purpose`); `generic-pr-reviewer` |
 | [PR16](docs/agent-log/PR16.md) | Agent C: Slack-style status update | `architect`, `backend-developer`, `frontend-developer`; `nest-pr-reviewer`, `frontend-pr-reviewer` |
+| [PR17](docs/agent-log/PR17.md) | Docs after the final audit: architecture, time and scope, decisions | `generic-pr-reviewer` (audit), researcher (`general-purpose`), `developer`; `generic-pr-reviewer` |
 
-The design planned 7 PRs. PR8 to PR16 came later: PR8 from the real Gemini runs, PR9 from Oleksandr's docs decision, PR10 from the final browser test, PR11 from a PR10 review note, PR12 and PR13 from Oleksandr handing over the writing, PR14 from Oleksandr's own test of the app (agents C and D were missing), PR15 from his rule that the docs hold no Russian text, PR16 (agent C) from the same test as PR14.
+PR8 to PR17 came later, outside the planned PRs (see [Time and scope](#time-and-scope)): PR8 from the real Gemini runs, PR9 from Oleksandr's docs decision, PR10 from the final browser test, PR11 from a PR10 review note, PR12 and PR13 from Oleksandr handing over the writing, PR14 from Oleksandr's own test of the app (agents C and D were missing), PR15 from his rule that the docs hold no Russian text, PR16 (agent C) from the same test as PR14, PR17 from the final audit.
+
+## Time and scope
+
+The task gives 3 calendar days and 8–10 hours. Research and design took 2026-11-25 and 2026-11-26; the commits run from 2026-11-26 22:43 to 2026-11-29 17:56, with Friday mostly idle. Counted from the first commit (Thursday) that is 4 calendar days with one mostly idle, 5 with the research day; the working time fits the 8–10 hours. Oleksandr: decisions, design calls, reviewing results and testing, about 2–3 hours; the agents wrote the code and worked about 8–10 hours.
+
+Scope: the plan had 7 PRs above the cut line and agent D (triage) and agent C below it. The adversarial plan review found the real estimate was 11–12 hours, so C was cut with an explanation in the README ([PR0](docs/agent-log/PR0-research.md)). After testing the app, Oleksandr brought C back and replaced D with his own idea, because there was time left ([PR14](docs/agent-log/PR14.md), [PR16](docs/agent-log/PR16.md)).
 
 ## How Oleksandr worked with Claude
 
@@ -146,7 +155,7 @@ From the PR7 task ([PR7](docs/agent-log/PR7.md)):
 […] Facts only: if you cannot confirm something from the code or the logs, leave it out and list it in the report.
 ```
 
-Result: the developer did not write case (b) below, because it had no source in the logs. It asked instead, and the tech lead found the source.
+Result: the developer did not write the task 14 case below (a reason that describes the wrong task), because it had no source in the logs. It asked instead, and the tech lead found the source.
 
 ## Where the agents were wrong
 
@@ -160,6 +169,7 @@ Result: the developer did not write case (b) below, because it had no source in 
 | PR7 developer | The README draft said another provider is "one file", the mock badge is yellow, all mock answers start with «Mock», the agent buttons are disabled (only Run and Break down are) and the SDK retries once (at most once), it missed the «Skip questions» and «Create N subtasks» buttons, and both agents mark the task text as data both in the instructions and in the prompt (prioritization does it only in the instructions) | The developer's own pass of every claim against the code | `f29f345`, `ffe4ff3`, `e308d07`, `1159fc0` | [PR7](docs/agent-log/PR7.md) |
 | PR8 developer | The tests could not catch the bug they were for. The English-majority test put the Ukrainian title last, so "count only the first title" (the PR4/PR5 failure shape) stayed green. Counting the questions or dropping the description stayed green too | Reviewer, by naming mutations | `455de10`, `a7e7806`, `1eb86b0`. Each mutation was run and turned a test red | [PR8](docs/agent-log/PR8.md) |
 | PR11 developer | `white-space: nowrap` on the header button rows. The edit, delete and decompose `<dialog>` elements render inside those rows and inherited it. At 390 px the delete text overflowed by 160 px and the decompose text by 386 px | The developer had flagged the risk for text added to the rows later. The tech lead found in the diff that the dialogs were already inside the rows; the layout screenshots looked right because no dialog was open. Confirmed in the browser with each dialog open | `fb701ef`: nowrap only on `> button` | [PR11](docs/agent-log/PR11.md) |
+| Gemini, PR16 | For done task #10, which has no subtasks and an empty description, the model wrote «All subtasks and checks completed without issues». It passed: back then the model wrote the whole message, and only its length, `#N` and @-mentions were checked | The tech lead's real runs | First a rule in the instructions. The PR16 review then pointed out the text was still unchecked, so now the model writes a short summary, the tone reason and the blocker texts, and the code builds the Done and Next lines and the blocking task in a Blocked line from rows checked against the database | [PR16](docs/agent-log/PR16.md) |
 
 The PR8 tests were not the only ones. Reviewers found lines that could break with every test staying green in PR2 (TST-1), PR3, PR4 (TST-1), PR5 (F2), PR6 (W5) and PR8. From PR5 on, the tech lead's fix prompts asked the developer to prove new tests by mutation.
 
@@ -191,20 +201,20 @@ The Why column uses only reasons written in the logs.
 | All docs in the repo in English | Oleksandr | No reason recorded | [PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md) |
 | A final test of the whole app in a browser | Oleksandr asked for it | No reason recorded | [PR10](docs/agent-log/PR10.md) |
 | Merging the PRs into main | Oleksandr | No reason recorded | [PR1](docs/agent-log/PR1.md); «змержив» (merged) at the start of the PR2 to PR6 logs |
-| The decisions and reasons in the README section "Decisions and trade-offs (Рішення і компроміси)" | Oleksandr dictated them; Claude structured them into a table and added the cost column | The task requires the section without AI; in PR13 Oleksandr chose to dictate it instead | [PR7](docs/agent-log/PR7.md), [PR9](docs/agent-log/PR9.md), [PR13](docs/agent-log/PR13.md) |
+| The decisions and reasons in the README section "Decisions and trade-offs (Рішення і компроміси)" | Oleksandr dictated them in PR13 and gave more in PR17; Claude structured them into a table, added the cost column and, in the NestJS and D rows, reasons from the README and the logs | The task requires the section without AI; in PR13 Oleksandr chose to dictate it instead | [PR7](docs/agent-log/PR7.md), [PR9](docs/agent-log/PR9.md), [PR13](docs/agent-log/PR13.md), [PR17](docs/agent-log/PR17.md) |
 
 Delegated in the end, although the first plan said otherwise:
 
 - **The agents' system prompts.** PR0 planned that a coding agent writes the draft and Oleksandr edits the final version. In PR4 the tech lead said it would leave the prompt to him, and he answered «а сам поправити файл що, не можеш» (can't you fix the file yourself). After that the prompt changes were made by agents: the tech lead in PR4, the developers in PR6 and PR8.
 - **This file.** PR7 says Oleksandr would write `AGENT_LOG.md` without AI. After PR11 he decided to let Claude draft it: «так, по ідеї, ти це можеш сам зробити» (well, you could actually do this yourself). That is why the first line says so. The tech lead declined to draft the "Decisions and trade-offs" section, because the task requires it without AI.
-- **The "Decisions and trade-offs" section.** After PR12 Oleksandr changed the plan: «так, давай його разом напишемо, не ти сам: я тобі всю інфу, а ти зробиш структуровано» (let's write it together, not you alone: I give you all the info and you structure it). He dictated the decisions and reasons; Claude put them into a table and added the "What it costs" column from facts in the README and the research log. The section says so in its first line ([PR13](docs/agent-log/PR13.md)).
+- **The "Decisions and trade-offs" section.** After PR12 Oleksandr changed the plan: «так, давай його разом напишемо, не ти сам: я тобі всю інфу, а ти зробиш структуровано» (let's write it together, not you alone: I give you all the info and you structure it). He dictated the decisions and reasons; Claude put them into a table and added the "What it costs" column from facts in the README and the logs. In PR17 he gave more decisions and reasons; in the NestJS and D rows the tech lead added to his reason from the README and the logs. The section says so in its first lines ([PR13](docs/agent-log/PR13.md), [PR17](docs/agent-log/PR17.md)).
 
 ## What did not work well
 
 - **The language rule took three tries.** First the PR4 draft prompt, then the prompt fix, then code in PR8. The same prompt gave English once and Ukrainian once on the same data. Putting the language choice in code was the fix that held.
 - **Developer checks missed what reviewers found.** Lint, typecheck and tests were green when the PR3 reviewer found a MAJOR cache bug. Tests that could not fail came back again and again (see above).
 - **A developer stalled.** In PR5 the developer hung after the last fix and sent no report. The tech lead ran the post-review checks and the mutation itself.
-- **The tech lead's logs were not always accurate.** The PR0 and PR1 logs needed a fix commit (PR2), a quote was "fixed" (PR8), and case (b) nearly got lost because it was never written into the PR4 log (PR7).
+- **The tech lead's logs were not always accurate.** The PR0 and PR1 logs needed a fix commit (PR2), a quote was "fixed" (PR8), and the task 14 case (a reason that describes the wrong task) nearly got lost because it was never written into the PR4 log (PR7).
 - **The tech lead decided the README language alone.** In PR7 it chose Ukrainian. Oleksandr decided in PR8 that docs are English, so PR9 translated everything.
 - **The narrow-screen bug was found only at the end.** There was no media query anywhere in the web app until PR10. The final browser test after PR9 found it.
 - **UI tests are static markup only.** The web app has no jsdom or testing-library, so UI tests are pure helpers plus `renderToStaticMarkup` (PR5). Focus was checked with the keyboard and `activeElement`; no screen reader was ever run (PR3, PR5, PR6).
