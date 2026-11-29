@@ -168,7 +168,7 @@ The API keeps no state between requests: the client sends the questions back tog
 
 **Run**: «Help me write it» in the board's «New task» dialog; a text field for the rough text (up to 2000 characters, any of English, Ukrainian, Russian), a «Don't ask questions, state assumptions instead» checkbox, a «Suggest» button. `POST /agents/draft-task` with `{ text, clarification?, skipClarification? }`.
 
-**Before the model**: no LLM, 503 (before any database read); an empty or too long text, an unknown field, `clarification` together with `skipClarification` or answers that do not match the questions, 400. The text and a board summary (open tasks, in progress, open tasks per priority) go into the prompt as JSON marked as data. No task rows are in the prompt: the model reaches tasks only through the tools, and `submit_draft` accepts a `parentId` or `duplicateOfId` only when `search_tasks` or `get_task` returned that task in this run.
+**Before the model**: no LLM, 503 (before any database read); an empty or too long text, an unknown field, `clarification` together with `skipClarification` or answers that do not match the questions, 400. The text and a board summary (open tasks, in progress, open tasks per priority; one count query over all open tasks and subtasks) go into the prompt as JSON marked as data. No task rows are in the prompt: the model reaches tasks only through the tools, and `submit_draft` accepts a `parentId` or `duplicateOfId` only when `search_tasks` or `get_task` returned that task in this run.
 
 **Steps**: up to 6.
 

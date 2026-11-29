@@ -30,6 +30,7 @@ import { toContainsPattern } from './like-pattern.js'
 
 const MAX_LIST_SIZE = 500
 const DONE_STATUS: TaskStatus = 'done'
+const IN_PROGRESS_STATUS: TaskStatus = 'in-progress'
 
 type TaskRecord = {
   id: number
@@ -65,6 +66,14 @@ type OpenTasksFilter = {
   priority?: TaskPriority
 }
 
+type OpenTaskCountsRecord = {
+  openTasks: number
+  inProgress: number
+  high: number
+  medium: number
+  low: number
+}
+
 type TaskCompletionChange = 'complete' | 'reopen' | 'unchanged'
 
 type TaskUpdateValues = {
@@ -72,7 +81,18 @@ type TaskUpdateValues = {
   completion: TaskCompletionChange
 }
 
+const NO_OPEN_TASK_COUNTS: OpenTaskCountsRecord = {
+  openTasks: 0,
+  inProgress: 0,
+  high: 0,
+  medium: 0,
+  low: 0,
+}
+
 const subtasks = alias(tasks, 'subtasks')
+
+const countWhere = (condition: SQL): SQL<number> =>
+  sql<number>`count(*) filter (where ${condition})`.mapWith(Number)
 
 const priorityRank = sql`case ${tasks.priority} ${sql.join(
   TASK_PRIORITIES.map((priority, rank) => sql`when ${priority} then ${sql.raw(String(rank))}`),
@@ -128,6 +148,20 @@ export class TasksRepository {
       )
       .orderBy(desc(priorityRank), asc(tasks.createdAt), asc(tasks.id))
       .limit(limit)
+  }
+
+  async countOpen(): Promise<OpenTaskCountsRecord> {
+    const [counts] = await this.db
+      .select({
+        openTasks: count(),
+        inProgress: countWhere(eq(tasks.status, IN_PROGRESS_STATUS)),
+        high: countWhere(eq(tasks.priority, 'high')),
+        medium: countWhere(eq(tasks.priority, 'medium')),
+        low: countWhere(eq(tasks.priority, 'low')),
+      })
+      .from(tasks)
+      .where(ne(tasks.status, DONE_STATUS))
+    return counts ?? NO_OPEN_TASK_COUNTS
   }
 
   findMatchingAnyWord(words: string[], limit: number): Promise<TaskRecord[]> {
@@ -246,6 +280,7 @@ export class TasksRepository {
 
 export type {
   NewTaskValues,
+  OpenTaskCountsRecord,
   OpenTasksFilter,
   TaskCompletionChange,
   TaskParentRecord,

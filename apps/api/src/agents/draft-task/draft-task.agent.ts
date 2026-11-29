@@ -19,7 +19,6 @@ import {
 } from '../../llm/llm-connection.js'
 import { LLM } from '../../llm/llm.tokens.js'
 import { TasksReader } from '../../tasks/tasks.reader.js'
-import { OPEN_TASKS_SNAPSHOT_LIMIT } from '../prioritize/prioritize-tools.js'
 import { errorDetailOf, failureMessageOf } from '../runtime/agent-failure.js'
 import { clarifyModeOf } from '../runtime/clarify-mode.js'
 import { type ToolAgentRun, runToolAgent } from '../runtime/run-tool-agent.js'
@@ -68,13 +67,13 @@ export class DraftTaskAgent {
 
   async run(request: DraftTaskRequest): Promise<DraftTaskResponse> {
     const llm = requireConfiguredLlm(this.llm)
-    const openTasks = await this.tasksReader.listOpen({}, OPEN_TASKS_SNAPSHOT_LIMIT)
+    const board = await this.tasksReader.summarizeOpen()
     const toolkit = createDraftTaskToolkit(this.tasksReader, clarifyModeOf(request))
 
     const run = await runToolAgent({
       model: llm.model,
       instructions: DRAFT_TASK_INSTRUCTIONS,
-      prompt: buildDraftTaskPrompt(request, openTasks),
+      prompt: buildDraftTaskPrompt(request, board),
       ...toolkit,
       maxSteps: DRAFT_TASK_MAX_STEPS,
     })
