@@ -256,11 +256,7 @@ describe('POST /agents/status-update (e2e)', () => {
 
       const [readOutput] = toolOutputsIn(modelCalls[1]?.prompt ?? [], 'get_task')
       expect(readOutput).toMatchObject({ lastActivityDays: 0, isStale: false })
-      expect(readOutput).not.toHaveProperty('staleDays')
-      expect(readOutput).not.toHaveProperty('ageDays')
-      expect(readOutput).toMatchObject({
-        subtasks: [expect.not.objectContaining({ staleDays: expect.anything() })],
-      })
+      expect(JSON.stringify(readOutput)).not.toMatch(/staleDays|ageDays/)
     })
 
     it('reads a done task as done', async () => {
