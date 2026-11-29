@@ -193,7 +193,7 @@ The API keeps no state between requests: the client sends the questions back tog
 
 The parent and the duplicate in the answer (`id`, `title`, and `status` for the duplicate) come from the database row, not from the model.
 
-**What the user sees**: the decision with its reason («New task», «Subtask of #id», «Looks like a duplicate of #id» with its status), the proposed fields, the priority reason, the assumptions, `meta` and the trace. «Use this» fills the form; the user edits and saves it with the usual `POST /tasks` (with `parentId` for a subtask), and the server checks the parent again. For a duplicate there are «Open task» and «Create anyway».
+**What the user sees**: the decision with its reason («New task», «Subtask of #id», «Looks like a duplicate of #id» with its status), the proposed fields, the priority reason, the assumptions, `meta` and the trace. «Use this» fills the form; the user edits and saves it with the usual `POST /tasks` (with `parentId` for a subtask), and the server checks the parent again. For a subtask the form shows «Subtask of #id» with «Make it top-level». For a duplicate there are «Open task» and «Create anyway» (fills the form as a new task). «Back to the form» leaves the assistant without changing what the user already typed.
 
 **If there is no answer**: as in B, 422 `AGENT_FAILED` with the trace and the same messages. Nothing is created.
 
