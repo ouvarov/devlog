@@ -1,4 +1,4 @@
-import { tool } from 'ai'
+import { type Tool, tool } from 'ai'
 import { z } from 'zod'
 
 import type { TaskView } from '@devlog/shared'
@@ -21,6 +21,8 @@ const SearchTasksInputSchema = z.object({
   query: z.string().describe('Words to look for in task titles and descriptions'),
 })
 
+type SearchTasksInput = z.infer<typeof SearchTasksInputSchema>
+
 const toSearchRow = (task: TaskView): SearchRow => ({
   id: task.id,
   title: task.title,
@@ -29,7 +31,10 @@ const toSearchRow = (task: TaskView): SearchRow => ({
   parentId: task.parentId,
 })
 
-const createSearchTasksTool = (tasksReader: TasksReader, onFound?: FoundTasksListener) =>
+const createSearchTasksTool = (
+  tasksReader: TasksReader,
+  onFound?: FoundTasksListener,
+): Tool<SearchTasksInput, SearchTasksOutput | ToolError> =>
   tool({
     description:
       'Find existing tasks whose title or description contains any of the words, to avoid duplicating them.',
