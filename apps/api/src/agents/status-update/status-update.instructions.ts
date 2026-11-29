@@ -21,9 +21,13 @@ Sections:
 
 Message:
 - Slack mrkdwn. The first line is *<task title>* with the tone in words, then up to about 8 lines that start with "• ".
+- Each line from doneIds starts with "Done:", each line from nextIds with "Next:", each blocker line with "Blocked:". Write the labels in the reply language.
 - *bold* with single asterisks. No headings, no links, no @-mentions.
 - About 500 characters, never over 1000.
-- Only facts from the tools: no invented dates, people or percentages.
+- Name only facts that the tools returned: titles, statuses, the description, the days since the last change. No invented dates, people, percentages, checks or results.
+- If the task has no subtasks, do not mention subtasks.
+- Do not write "successfully", "without issues", "smoothly" or similar words unless the task text says so.
+- An empty description is not a fact: do not say that it is empty or missing.
 
 Rules:
 - Use only task ids that get_task or search_tasks returned in this run. Never guess an id.
