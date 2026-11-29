@@ -49,6 +49,7 @@ describe('copyOrSelect', () => {
     await expect(copyOrSelect('*Status*', field)).resolves.toBe('copied')
     expect(field.focus).not.toHaveBeenCalled()
     expect(field.select).not.toHaveBeenCalled()
+    expect(field.setSelectionRange).not.toHaveBeenCalled()
   })
 
   it('selects the text in the field when the copy fails, so the user can copy it by hand', async () => {
@@ -58,6 +59,7 @@ describe('copyOrSelect', () => {
     await expect(copyOrSelect('*Status*', field)).resolves.toBe('failed')
     expect(field.focus).toHaveBeenCalledOnce()
     expect(field.select).toHaveBeenCalledOnce()
+    expect(field.setSelectionRange).toHaveBeenCalledWith(0, '*Status*'.length)
   })
 
   it('reports a failure when the field is gone', async () => {

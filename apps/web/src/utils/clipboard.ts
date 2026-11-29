@@ -18,6 +18,8 @@ const copyOrSelect = async (text: string, field: SelectableField | null): Promis
   if (await copyText(text)) return 'copied'
   field?.focus()
   field?.select()
+  // iOS Safari ignores select() on a textarea and needs an explicit range
+  field?.setSelectionRange(0, text.length)
   return 'failed'
 }
 
