@@ -22,8 +22,15 @@ type AddTaskButtonProps = {
 
 type DialogView = 'form' | 'assist'
 
-const focusFirstField = (container: HTMLElement | null) =>
-  container?.querySelector<HTMLElement>('input, textarea, select')?.focus()
+const FIELD_SELECTOR = 'input, textarea, select'
+const FORM_FOCUS_ORDER = [FIELD_SELECTOR]
+const ASSIST_FOCUS_ORDER = ['[data-phase-focus]', '[tabindex="-1"]', FIELD_SELECTOR]
+
+const focusFirstMatch = (container: HTMLElement | null, selectors: readonly string[]) =>
+  selectors
+    .map((selector) => container?.querySelector<HTMLElement>(selector))
+    .find(Boolean)
+    ?.focus()
 
 const AddTaskButton: FC<AddTaskButtonProps> = ({ parentId }) => {
   const [isOpen, setIsOpen] = useState(false)
@@ -32,6 +39,7 @@ const AddTaskButton: FC<AddTaskButtonProps> = ({ parentId }) => {
   const [formParent, setFormParent] = useState<TaskParent | null>(null)
   const [formKey, setFormKey] = useState(0)
   const formViewRef = useRef<HTMLDivElement>(null)
+  const assistViewRef = useRef<HTMLDivElement>(null)
   const { mutateAsync: createTask } = useCreateTask()
 
   const isSubtask = parentId !== undefined
@@ -54,7 +62,7 @@ const AddTaskButton: FC<AddTaskButtonProps> = ({ parentId }) => {
 
   const handleMakeTopLevel = () => {
     setFormParent(null)
-    focusFirstField(formViewRef.current)
+    focusFirstMatch(formViewRef.current, FORM_FOCUS_ORDER)
   }
 
   const handleSubmit = async (values: TaskFormValues) => {
@@ -70,7 +78,10 @@ const AddTaskButton: FC<AddTaskButtonProps> = ({ parentId }) => {
     }
   }
 
-  useEffect(() => focusFirstField(formViewRef.current), [isOpen, view, formKey])
+  useEffect(() => {
+    if (view === 'form') focusFirstMatch(formViewRef.current, FORM_FOCUS_ORDER)
+    else focusFirstMatch(assistViewRef.current, ASSIST_FOCUS_ORDER)
+  }, [isOpen, view, formKey])
 
   return (
     <>
@@ -105,8 +116,10 @@ const AddTaskButton: FC<AddTaskButtonProps> = ({ parentId }) => {
             onCancel={handleClose}
           />
         </div>
-        {view === 'assist' && (
-          <DraftTaskPanel onApply={handleApply} onBack={() => setView('form')} />
+        {!isSubtask && (
+          <div ref={assistViewRef} hidden={view !== 'assist'}>
+            <DraftTaskPanel onApply={handleApply} onBack={() => setView('form')} />
+          </div>
         )}
       </Dialog>
     </>

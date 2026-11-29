@@ -76,7 +76,7 @@ const DraftTaskView: FC<DraftTaskViewProps> = ({
 
         {state.phase === 'running' && (
           <div className={styles.actions}>
-            <Button onClick={onBack}>Cancel</Button>
+            <Button onClick={onBack}>Back to the form</Button>
           </div>
         )}
 

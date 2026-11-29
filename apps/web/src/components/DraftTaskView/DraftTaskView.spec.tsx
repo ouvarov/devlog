@@ -68,10 +68,12 @@ describe('DraftTaskView', () => {
     expect(markup).toContain('This field is required')
   })
 
-  it('announces the run in the live region while running', () => {
-    expect(renderState(running)).toMatch(
-      /role="status"[^>]*>Running the agent, up to 6 steps…<\/p>/,
-    )
+  it('announces the run in the live region and offers to go back while it keeps running', () => {
+    const markup = renderState(running)
+
+    expect(markup).toMatch(/role="status"[^>]*>Running the agent, up to 6 steps…<\/p>/)
+    expect(markup).toMatch(/<button[^>]*>Back to the form<\/button>/)
+    expect(markup).not.toContain('Cancel')
   })
 
   it('shows the questions with the assistant note and the run details', () => {

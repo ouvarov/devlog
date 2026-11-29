@@ -53,7 +53,6 @@ const DraftTaskStart: FC<DraftTaskStartProps> = ({
           rows={5}
           required
           maxLength={DRAFT_TEXT_MAX_LENGTH}
-          autoFocus
           aria-invalid={textError ? true : undefined}
           aria-describedby={textError ? errorId : undefined}
         />
