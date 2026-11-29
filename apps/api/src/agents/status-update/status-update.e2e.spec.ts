@@ -32,6 +32,7 @@ import {
 
 const E2E_MODEL_ID = 'e2e-mock'
 const MISSING_TASK_ID = 999_999
+const OUT_OF_RANGE_TASK_ID = 3_000_000_000
 const MAX_STEPS = 6
 const DAY_MS = 24 * 60 * 60 * 1000
 const STALE_DAYS_AGO = 10
@@ -449,6 +450,30 @@ describe('POST /agents/status-update (e2e)', () => {
         },
       ])
       expect(response.meta.steps).toBe(4)
+    })
+
+    it('rejects an out-of-range blocker id in the tool input before any database read', async () => {
+      script = [
+        readStep(taskIds.mixed),
+        submitStep({
+          tone: 'blocked',
+          doneIds: [taskIds.mixedDone],
+          nextIds: [taskIds.mixedTodo],
+          blockers: [{ text: 'Waiting for mail access', taskId: OUT_OF_RANGE_TASK_ID }],
+        }),
+        validMixedSubmit(),
+      ]
+
+      const response = await statusUpdate(taskIds.mixed)
+
+      expect(response.trace[1]?.toolCalls[0]).toMatchObject({
+        toolName: 'submit_status_update',
+        isError: true,
+        isRejectedSubmit: true,
+      })
+      expect(response.trace[1]?.toolCalls[0]?.output).toContain('Invalid input')
+      expect(response.trace[1]?.toolCalls[0]?.output).not.toContain('Failed query')
+      expect(response.update.tone).toBe('on-track')
     })
 
     it('rejects a submit that comes in the same step as get_task', async () => {

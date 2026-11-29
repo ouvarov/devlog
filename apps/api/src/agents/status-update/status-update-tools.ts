@@ -60,10 +60,10 @@ const SubmitStatusUpdateInputSchema = z.object({
       `1 to ${STATUS_SUMMARY_MAX_LINES} short lines in your own words about the state, the risk and what comes next, at most ${STATUS_SUMMARY_MAX_LENGTH} characters. No bullet lines: the code adds the Done, Next and Blocked lines`,
     ),
   doneIds: z
-    .array(z.int())
+    .array(TaskIdSchema)
     .describe(`Ids of done subtasks, or of the task itself; at most ${STATUS_MAX_ITEMS}`),
   nextIds: z
-    .array(z.int())
+    .array(TaskIdSchema)
     .describe(`Ids of open subtasks in order, or of the task itself; at most ${STATUS_MAX_ITEMS}`),
   blockers: z
     .array(
@@ -71,10 +71,9 @@ const SubmitStatusUpdateInputSchema = z.object({
         text: z
           .string()
           .describe(`What blocks the work, at most ${STATUS_BLOCKER_MAX_LENGTH} characters`),
-        taskId: z
-          .int()
-          .optional()
-          .describe('Only for another task that get_task or search_tasks returned'),
+        taskId: TaskIdSchema.optional().describe(
+          'Only for another task that get_task or search_tasks returned',
+        ),
       }),
     )
     .describe(`At most ${STATUS_MAX_BLOCKERS} blockers`),
