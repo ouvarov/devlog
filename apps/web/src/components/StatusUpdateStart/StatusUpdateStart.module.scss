@@ -1,0 +1,23 @@
+@use 'tokens' as *;
+
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: $indent-4;
+}
+
+.note,
+.hint {
+  @include font-size('small');
+
+  margin: 0;
+  color: color('text-muted');
+}
+
+.hint {
+  color: color('danger');
+}
+
+.actions {
+  @include action-row;
+}

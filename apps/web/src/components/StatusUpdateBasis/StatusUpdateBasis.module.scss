@@ -1,0 +1,62 @@
+@use 'tokens' as *;
+
+.basis {
+  display: flex;
+  flex-direction: column;
+  gap: $indent-2;
+}
+
+.heading {
+  @include font-size('body');
+
+  margin: 0;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: $indent-2 $indent-4;
+  align-items: baseline;
+  margin: 0;
+
+  @include below('compact') {
+    grid-template-columns: minmax(0, 1fr);
+    gap: $indent-1;
+  }
+}
+
+.label {
+  @include font-size('small');
+
+  color: color('text-muted');
+}
+
+.value {
+  margin: 0;
+  overflow-wrap: anywhere;
+
+  @include below('compact') {
+    margin-bottom: $indent-2;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $indent-1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blockerTask {
+  display: block;
+}
+
+.link {
+  color: color('accent');
+
+  &:hover {
+    text-decoration: none;
+  }
+}

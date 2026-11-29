@@ -36,8 +36,9 @@ The agents ran one at a time because the laptop has little free RAM ([PR0](docs/
 | [PR13](docs/agent-log/PR13.md) | "Decisions and trade-offs" from Oleksandr's notes | `generic-pr-reviewer` ×2 |
 | [PR14](docs/agent-log/PR14.md) | Agent D: task-creation assistant | `architect`, `backend-developer`, `frontend-developer`; `nest-pr-reviewer`, `frontend-pr-reviewer` |
 | [PR15](docs/agent-log/PR15.md) | No Russian in the docs; how Oleksandr worked with Claude | `developer`, researcher (`general-purpose`); `generic-pr-reviewer` |
+| [PR16](docs/agent-log/PR16.md) | Agent C: Slack-style status update | `architect`, `backend-developer`, `frontend-developer`; `nest-pr-reviewer`, `frontend-pr-reviewer` |
 
-The design planned 7 PRs. PR8 to PR15 came later: PR8 from the real Gemini runs, PR9 from Oleksandr's docs decision, PR10 from the final browser test, PR11 from a PR10 review note, PR12 and PR13 from Oleksandr handing over the writing, PR14 from Oleksandr's own test of the app (agents C and D were missing), PR15 from his rule that the docs hold no Russian text.
+The design planned 7 PRs. PR8 to PR16 came later: PR8 from the real Gemini runs, PR9 from Oleksandr's docs decision, PR10 from the final browser test, PR11 from a PR10 review note, PR12 and PR13 from Oleksandr handing over the writing, PR14 from Oleksandr's own test of the app (agents C and D were missing), PR15 from his rule that the docs hold no Russian text, PR16 (agent C) from the same test as PR14.
 
 ## How Oleksandr worked with Claude
 
@@ -74,7 +75,7 @@ Claude proposed and built; these turns came from him. Quotes from the chat are t
 | The tech lead held back a prompt fix for him | «а сам поправити файл що, не можеш» | He delegated prompt edits from then on ([PR4](docs/agent-log/PR4.md)) |
 | The model answered in the wrong language | Agents reply in the user's language; the docs are in English | Language picked in code (PR8), docs translated (PR9) ([PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md)) |
 | Before calling it done | Asked for a final test of everything in a browser | It found the missing narrow-screen layout ([PR10](docs/agent-log/PR10.md)) |
-| His own test of the app | Ran it himself and saw that agents C and D were never built: «так, але не зроблено C і D…» | Agent D was built in PR14 and he checked it himself («все ок, протестував»); agent C is the next PR (see README "Not done") ([PR14](docs/agent-log/PR14.md)) |
+| His own test of the app | Ran it himself and saw that agents C and D were never built: «так, але не зроблено C і D…» | Agent D was built in PR14 and he checked it himself («все ок, протестував»); agent C was built in PR16 ([PR14](docs/agent-log/PR14.md), [PR16](docs/agent-log/PR16.md)) |
 
 He also kept every merge, the Gemini key and the "Decisions and trade-offs" content. See [What was not delegated](#what-was-not-delegated) below.
 

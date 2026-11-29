@@ -11,12 +11,16 @@ import {
   type PrioritizeRequest,
   PrioritizeRequestSchema,
   type PrioritizeResponse,
+  type StatusUpdateRequest,
+  StatusUpdateRequestSchema,
+  type StatusUpdateResponse,
 } from '@devlog/shared'
 
 import { AgentsService } from './agents.service.js'
 import { DecomposeAgent } from './decompose/decompose.agent.js'
 import { DraftTaskAgent } from './draft-task/draft-task.agent.js'
 import { PrioritizeAgent } from './prioritize/prioritize.agent.js'
+import { StatusUpdateAgent } from './status-update/status-update.agent.js'
 
 @Controller('agents')
 export class AgentsController {
@@ -25,6 +29,7 @@ export class AgentsController {
     private readonly prioritizeAgent: PrioritizeAgent,
     private readonly decomposeAgent: DecomposeAgent,
     private readonly draftTaskAgent: DraftTaskAgent,
+    private readonly statusUpdateAgent: StatusUpdateAgent,
   ) {}
 
   @Get()
@@ -54,5 +59,13 @@ export class AgentsController {
     @Body({ schema: DraftTaskRequestSchema }) request: DraftTaskRequest,
   ): Promise<DraftTaskResponse> {
     return this.draftTaskAgent.run(request)
+  }
+
+  @Post('status-update')
+  @HttpCode(HttpStatus.OK)
+  statusUpdate(
+    @Body({ schema: StatusUpdateRequestSchema }) request: StatusUpdateRequest,
+  ): Promise<StatusUpdateResponse> {
+    return this.statusUpdateAgent.run(request)
   }
 }

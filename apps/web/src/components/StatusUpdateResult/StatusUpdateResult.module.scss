@@ -1,0 +1,50 @@
+@use 'tokens' as *;
+
+.result,
+.tone,
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.result {
+  gap: $indent-4;
+}
+
+.tone,
+.field {
+  gap: $indent-1;
+}
+
+.tone {
+  align-items: flex-start;
+}
+
+.reason {
+  margin: 0;
+  color: color('text-muted');
+  overflow-wrap: anywhere;
+}
+
+.label,
+.copyStatus {
+  @include font-size('small');
+
+  margin: 0;
+  color: color('text-muted');
+}
+
+.message {
+  width: 100%;
+  padding: $indent-2;
+  font: inherit;
+  color: color('text');
+  background: color('surface-muted');
+  border: 1px solid color('border');
+  border-radius: $radius-control;
+  resize: vertical;
+}
+
+.actions {
+  @include action-row;
+}

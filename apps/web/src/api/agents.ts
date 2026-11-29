@@ -9,6 +9,9 @@ import {
   DraftTaskResponseSchema,
   type PrioritizeResponse,
   PrioritizeResponseSchema,
+  type StatusUpdateRequest,
+  type StatusUpdateResponse,
+  StatusUpdateResponseSchema,
 } from '@devlog/shared'
 
 import { jsonBody, requestJson } from './client'
@@ -39,4 +42,14 @@ const runDraftTask = (
     ...jsonBody(request),
   })
 
-export { getAgentsInfo, runDecompose, runDraftTask, runPrioritize }
+const runStatusUpdate = (
+  request: StatusUpdateRequest,
+  signal?: AbortSignal,
+): Promise<StatusUpdateResponse> =>
+  requestJson('/agents/status-update', StatusUpdateResponseSchema, {
+    method: 'POST',
+    signal,
+    ...jsonBody(request),
+  })
+
+export { getAgentsInfo, runDecompose, runDraftTask, runPrioritize, runStatusUpdate }

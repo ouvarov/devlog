@@ -1,4 +1,4 @@
-import type { TaskPriority, TaskSortField, TaskStatus } from '@devlog/shared'
+import type { StatusUpdateTone, TaskPriority, TaskSortField, TaskStatus } from '@devlog/shared'
 
 import type { Tone } from '@/types/tone'
 
@@ -31,4 +31,26 @@ const SORT_LABELS = {
   priority: 'Priority, high first',
 } satisfies Record<TaskSortField, string>
 
-export { PRIORITY_LABELS, PRIORITY_TONES, SORT_LABELS, STATUS_LABELS, STATUS_TONES }
+const UPDATE_TONE_LABELS = {
+  done: 'Done',
+  'on-track': 'On track',
+  'at-risk': 'At risk',
+  blocked: 'Blocked',
+} satisfies Record<StatusUpdateTone, string>
+
+const UPDATE_TONE_BADGES = {
+  done: 'success',
+  'on-track': 'info',
+  'at-risk': 'warning',
+  blocked: 'danger',
+} satisfies Record<StatusUpdateTone, Tone>
+
+export {
+  PRIORITY_LABELS,
+  PRIORITY_TONES,
+  SORT_LABELS,
+  STATUS_LABELS,
+  STATUS_TONES,
+  UPDATE_TONE_BADGES,
+  UPDATE_TONE_LABELS,
+}
