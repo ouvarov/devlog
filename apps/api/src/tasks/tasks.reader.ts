@@ -1,13 +1,24 @@
 import { Injectable } from '@nestjs/common'
 
-import type { TaskDetail, TaskParent, TaskView } from '@devlog/shared'
+import type { TaskDetail, TaskParent, TaskPriority, TaskView } from '@devlog/shared'
 
 import { toTaskView } from './task-view.mapper.js'
 import { type OpenTasksFilter, TasksRepository } from './tasks.repository.js'
 
+type OpenTasksSummary = {
+  openTasks: number
+  inProgress: number
+  openByPriority: Record<TaskPriority, number>
+}
+
 @Injectable()
 export class TasksReader {
   constructor(private readonly tasksRepository: TasksRepository) {}
+
+  async summarizeOpen(): Promise<OpenTasksSummary> {
+    const { openTasks, inProgress, high, medium, low } = await this.tasksRepository.countOpen()
+    return { openTasks, inProgress, openByPriority: { high, medium, low } }
+  }
 
   async listOpen(filter: OpenTasksFilter, limit: number): Promise<TaskView[]> {
     const tasks = await this.tasksRepository.findOpen(filter, limit)
@@ -37,3 +48,5 @@ export class TasksReader {
     return parent ? { id: parent.id, title: parent.title } : null
   }
 }
+
+export type { OpenTasksSummary }

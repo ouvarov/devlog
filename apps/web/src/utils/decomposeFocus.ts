@@ -26,5 +26,12 @@ const getPhaseFocus = (phase: DecomposePhase, hasFormErrors: boolean): PhaseFocu
 const getPhaseGroup = (phase: DecomposePhase): DecomposePhase =>
   phase === 'creating' ? 'proposal' : phase
 
-export { getFormErrors, getPhaseFocus, getPhaseGroup, PHASE_LABELS }
+const findFocusTarget = (container: HTMLElement, focus: PhaseFocus): HTMLElement => {
+  const selector =
+    focus === 'invalid' ? '[aria-invalid="true"], [role="alert"]' : '[data-phase-focus]'
+  const target = container.querySelector(selector)
+  return target instanceof HTMLElement ? target : container
+}
+
+export { findFocusTarget, getFormErrors, getPhaseFocus, getPhaseGroup, PHASE_LABELS }
 export type { PhaseFocus }

@@ -1,9 +1,9 @@
 import { z } from 'zod'
 
+import { normalizeTitle, parseJsonLine, promptLinesOf } from './mock-prompt.js'
 import {
   type MockCallOptions,
   type MockGenerateResult,
-  type MockPrompt,
   type MockScript,
   toolCallStep,
 } from './scripted-model.js'
@@ -19,21 +19,6 @@ const PromptContextSchema = z.object({
 
 type PromptContext = z.infer<typeof PromptContextSchema>
 
-const parseJsonLine = (line: string): unknown => {
-  if (!line.startsWith('{')) return undefined
-  try {
-    return JSON.parse(line)
-  } catch {
-    return undefined
-  }
-}
-
-const promptLinesOf = (prompt: MockPrompt): string[] =>
-  prompt.flatMap((message) => {
-    if (message.role !== 'user') return []
-    return message.content.flatMap((part) => (part.type === 'text' ? part.text.split('\n') : []))
-  })
-
 const promptContextIn = (options: MockCallOptions): PromptContext => {
   for (const line of promptLinesOf(options.prompt)) {
     const context = PromptContextSchema.safeParse(parseJsonLine(line))
@@ -44,8 +29,6 @@ const promptContextIn = (options: MockCallOptions): PromptContext => {
 
 const shortTitleOf = (context: PromptContext): string =>
   context.task.title.trim().slice(0, MOCK_TITLE_MAX_LENGTH)
-
-const normalizeTitle = (title: string): string => title.trim().replace(/\s+/g, ' ').toLowerCase()
 
 const freeSubtaskTitles = (context: PromptContext): string[] => {
   const takenTitles = new Set(context.existingSubtasks.map(({ title }) => normalizeTitle(title)))

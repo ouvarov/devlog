@@ -6,9 +6,10 @@ import {
   type TaskStatus,
 } from '@devlog/shared'
 
+import type { ClarifyMode } from '../runtime/clarify-mode.js'
 import { formatIssue } from '../runtime/format-issue.js'
+import { normalizeTitle } from '../runtime/normalize-title.js'
 import type { SubmitResult } from '../runtime/submit-result.js'
-import type { DecomposeMode } from './decompose-mode.js'
 
 const DEFAULT_SUBTASK_STATUS: TaskStatus = 'todo'
 
@@ -25,10 +26,8 @@ type SubtasksProposalInput = {
 type ProposalContext = {
   taskPriority: TaskPriority
   existingSubtaskTitles: readonly string[]
-  mode: DecomposeMode
+  mode: ClarifyMode
 }
-
-const normalizeTitle = (title: string): string => title.trim().replace(/\s+/g, ' ').toLowerCase()
 
 const withDefaults = (
   input: SubtasksProposalInput,
@@ -64,7 +63,7 @@ const existingSubtaskErrors = (
     .map(({ title }) => `Title "${title}" is already a subtask of this task`)
 }
 
-const assumptionErrors = (proposal: DecomposeProposal, mode: DecomposeMode): string[] =>
+const assumptionErrors = (proposal: DecomposeProposal, mode: ClarifyMode): string[] =>
   mode === 'skip-questions' && proposal.assumptions.length === 0
     ? ['The user asked for no questions: list at least one assumption you made']
     : []

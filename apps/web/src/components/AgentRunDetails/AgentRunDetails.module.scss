@@ -1,0 +1,9 @@
+@use 'tokens' as *;
+
+.run {
+  display: flex;
+  flex-direction: column;
+  gap: $indent-3;
+  padding-top: $indent-4;
+  border-top: 1px solid color('border');
+}

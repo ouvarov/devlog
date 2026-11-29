@@ -1,0 +1,35 @@
+@use 'tokens' as *;
+
+.formView {
+  display: flex;
+  flex-direction: column;
+  gap: $indent-4;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.assist {
+  display: flex;
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $indent-2;
+  align-items: center;
+  justify-content: space-between;
+  padding: $indent-2 $indent-3;
+  background: color('surface-muted');
+  border-radius: $radius-control;
+}
+
+.noteText {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.noteLink {
+  color: color('accent');
+}
