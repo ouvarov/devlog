@@ -24,7 +24,7 @@ Task statement to the tech lead:
 > Стек — Next і Nest (Nest беремо, бо це кращий інструмент для Node), база Postgres і ORM Drizzle, бо він краще читається
 > по AI-агентах робимо на безкоштовних API, тобто Gemini, і зроби ресерч по лібі, що в артефакті, дуже цікава
 >
-> і, так як робимо ресерч, запускаємо сабагентів, архітектора точно, тімліда, до речі, в моїх харнесах вони є, харнеси в моєму приватному репо, і подумай, що ще буде корисно, також там є BMAD, там багато корисного
+> і, так як робимо ресерч, запускаємо сабагентів, архітектора точно, тімліда, до речі, в моїх харнесах вони є, харнеси в [моєму приватному репо, назву прибрано], і подумай, що ще буде корисно, також там є BMAD, там багато корисного
 
 (In English: "ok, let's filter it, but the way you say. So now the task: do full research on the task. Stack: Next and Nest (we take Nest because it is the better tool for Node), database Postgres and ORM Drizzle because it reads better. For the AI agents we use free APIs, i.e. Gemini, and research the library in the artifact, very interesting. And since we are doing research, we launch sub-agents, the architect for sure, the team lead, by the way they are in my harnesses, the harnesses are in my private repo, and think what else would be useful, it also has BMAD, there is a lot of useful stuff there.")
 

@@ -74,7 +74,7 @@ Claude proposed and built; these turns came from him. Quotes from the chat are t
 | The tech lead held back a prompt fix for him | «а сам поправити файл що, не можеш» | He delegated prompt edits from then on ([PR4](docs/agent-log/PR4.md)) |
 | The model answered in the wrong language | Agents reply in the user's language; the docs are in English | Language picked in code (PR8), docs translated (PR9) ([PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md)) |
 | Before calling it done | Asked for a final test of everything in a browser | It found the missing narrow-screen layout ([PR10](docs/agent-log/PR10.md)) |
-| His own test of the app | Ran it himself and saw that agents C and D were never built: «так, але не зроблено C і D…» | Agent D was built in PR14 and he checked it himself; agent C is the next PR (see README "Not done"): «все ок, протестував» ([PR14](docs/agent-log/PR14.md)) |
+| His own test of the app | Ran it himself and saw that agents C and D were never built: «так, але не зроблено C і D…» | Agent D was built in PR14 and he checked it himself («все ок, протестував»); agent C is the next PR (see README "Not done") ([PR14](docs/agent-log/PR14.md)) |
 
 He also kept every merge, the Gemini key and the "Decisions and trade-offs" content. See [What was not delegated](#what-was-not-delegated) below.
 
