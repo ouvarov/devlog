@@ -76,7 +76,9 @@ describe('StatusUpdateView', () => {
     const messageId = /<label for="([^"]+)"[^>]*>Message<\/label>/.exec(markup)?.[1]
 
     expect(markup).toMatch(/class="[^"]*info[^"]*">On track<\/span>/)
-    expect(markup).toContain('Task is active with one subtask done and the next one open.')
+    expect(markup).toContain(
+      'Task is actively progressing with one subtask done and the next one queued up.',
+    )
     expect(messageId).toBeDefined()
     expect(markup).toMatch(
       new RegExp(`<textarea[^>]*id="${messageId}"[^>]*rows="8"[^>]*readOnly=""[^>]*>\\*Migrate`),
@@ -114,7 +116,9 @@ describe('StatusUpdateView', () => {
 
     expect(markup).toMatch(/class="[^"]*danger[^"]*">Blocked<\/span>/)
     expect(markup).toContain('Blockers')
-    expect(markup).toContain('Waiting for the CI pipeline for the monorepo')
+    expect(markup).toContain(
+      '• Blocked: Waiting for the CI pipeline for the monorepo, cannot ship without CI checks (#1 Set up CI pipeline for the monorepo)</textarea>',
+    )
     expect(markup).toMatch(taskLink(1, 'Set up CI pipeline for the monorepo'))
     expect(markup).toMatch(/monorepo<\/a> <span[^>]*>In progress<\/span>/)
     expect(markup).toContain('Today')
@@ -143,8 +147,9 @@ describe('StatusUpdateView', () => {
   it('shows a Ukrainian update as written', () => {
     const markup = renderState(answered(UKRAINIAN_RESPONSE))
 
-    expect(markup).toContain('Завдання є застарілим і не має активності вже 7 днів')
-    expect(markup).toContain('*Розібратися з повільними запитами в дашборді* (at-risk)')
+    expect(markup).toContain('Завдання застаріло та не оновлювалося останні 7 днів.')
+    expect(markup).toContain('*Розібратися з повільними запитами в дашборді* — Під загрозою')
+    expect(markup).toContain('• Далі: Розібратися з повільними запитами в дашборді')
   })
 
   it('renders model text as text, not markup', () => {
