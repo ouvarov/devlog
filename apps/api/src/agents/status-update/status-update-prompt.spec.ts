@@ -35,7 +35,7 @@ const taskWith = (
 })
 
 const languageLineOf = (language: string): string =>
-  `Write the message, toneReason and blocker texts in ${language}. Keep the tone value in English.`
+  `Write the summary, toneReason and blocker texts in ${language}. Keep the tone value in English.`
 
 describe('buildStatusUpdatePrompt', () => {
   it('puts only the task id and title into the prompt as one JSON data line', () => {

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   STATUS_MAX_ITEMS,
   STATUS_MESSAGE_MAX_LENGTH,
+  STATUS_SUMMARY_MAX_LENGTH,
   type TaskDetail,
   type TaskStatus,
   type TaskView,
@@ -65,12 +66,13 @@ const CONTEXT: StatusUpdateContext = {
   hasReadTask: true,
   seenIds: new Set([TARGET_ID, DONE_SUBTASK_ID, TODO_SUBTASK_ID, OTHER_ID]),
   now: NOW,
+  language: 'English',
 }
 
 const updateWith = (changes: Partial<StatusUpdateInput> = {}): StatusUpdateInput => ({
   tone: 'on-track',
   toneReason: ' One subtask is done and the next one is open ',
-  message: '*Improve onboarding*: on track\n• Done: #2\n• Next: #3',
+  summary: ' The welcome email is out, the tour is next. ',
   doneIds: [DONE_SUBTASK_ID],
   nextIds: [TODO_SUBTASK_ID],
   blockers: [],
@@ -96,7 +98,12 @@ describe('validateStatusUpdate', () => {
       value: {
         tone: 'on-track',
         toneReason: 'One subtask is done and the next one is open',
-        message: '*Improve onboarding*: on track\n• Done: #2\n• Next: #3',
+        message: [
+          '*Improve onboarding* — On track',
+          'The welcome email is out, the tour is next.',
+          '• Done: Add a welcome email',
+          '• Next: Add a product tour',
+        ].join('\n'),
         basis: {
           task: { id: TARGET_ID, title: 'Improve onboarding', status: 'in-progress' },
           parent: null,
@@ -115,7 +122,7 @@ describe('validateStatusUpdate', () => {
     const result = validateStatusUpdate(
       updateWith({
         tone: 'blocked',
-        message: '*Improve onboarding*: blocked by #9',
+        summary: 'Waiting on #9 for mail access.',
         blockers: [
           { text: ' Waiting for mail access ', taskId: OTHER_ID },
           { text: 'Open question about the copy' },
@@ -131,21 +138,78 @@ describe('validateStatusUpdate', () => {
       },
       { text: 'Open question about the copy', task: null },
     ])
+    expect(result.accepted && result.value.message.split('\n').slice(-2)).toEqual([
+      '• Blocked: Waiting for mail access (#9 Get access to the mail provider)',
+      '• Blocked: Open question about the copy',
+    ])
   })
 
-  it('rejects an empty reason, a long message and too many ids with their paths', () => {
+  it('writes the tone and item labels in the reply language', () => {
+    const result = validateStatusUpdate(updateWith(), { ...CONTEXT, language: 'Ukrainian' })
+
+    expect(result.accepted && result.value.message.split('\n')).toEqual([
+      '*Improve onboarding* — За планом',
+      'The welcome email is out, the tour is next.',
+      '• Готово: Add a welcome email',
+      '• Далі: Add a product tour',
+    ])
+  })
+
+  it('rejects an empty reason, a long summary and too many ids with their paths', () => {
     const errors = errorsOf(
       updateWith({
         toneReason: '  ',
-        message: 'x'.repeat(STATUS_MESSAGE_MAX_LENGTH + 1),
+        summary: 'x'.repeat(STATUS_SUMMARY_MAX_LENGTH + 1),
         doneIds: Array.from({ length: STATUS_MAX_ITEMS + 1 }, (_, index) => index + 1),
       }),
     )
 
     expect(errors).toEqual([
       expect.stringMatching(/^toneReason: /),
-      expect.stringMatching(/^message: /),
+      expect.stringMatching(/^summary: /),
       expect.stringMatching(/^doneIds: /),
+    ])
+  })
+
+  it('rejects a summary over three lines', () => {
+    expect(errorsOf(updateWith({ summary: 'One\nTwo\n\nThree\nFour' }))).toEqual([
+      'Write the summary in at most 3 lines',
+    ])
+  })
+
+  it.each([
+    '• Done: Add a welcome email',
+    'Status\n- Next: Add a product tour',
+    '* Next: the tour',
+  ])('rejects bullet lines in the summary "%s"', (summary) => {
+    expect(errorsOf(updateWith({ summary }))).toEqual([
+      'The summary is free text without bullet lines: the code adds the Done, Next and Blocked lines from doneIds, nextIds and blockers',
+    ])
+  })
+
+  it('accepts *bold* at the start of a summary line', () => {
+    expect(validateStatusUpdate(updateWith({ summary: '*Tour* is next' }), CONTEXT).accepted).toBe(
+      true,
+    )
+  })
+
+  it('rejects a message that the title and the items make longer than the limit', () => {
+    const longTitle = 'x'.repeat(200)
+    const task: TaskDetail = {
+      ...TASK,
+      subtasks: Array.from({ length: 6 }, (_, index) =>
+        taskViewWith(index + 30, `${longTitle}${index}`, 'todo', TARGET_ID),
+      ),
+    }
+    const input = updateWith({ doneIds: [], nextIds: task.subtasks.map(({ id }) => id) })
+    const seenIds = new Set([TARGET_ID, ...input.nextIds])
+
+    expect(errorsOf(input, { ...CONTEXT, task, seenIds })).toEqual([
+      expect.stringMatching(
+        new RegExp(
+          `^The message built from .* over ${STATUS_MESSAGE_MAX_LENGTH}: list fewer items`,
+        ),
+      ),
     ])
   })
 
@@ -225,7 +289,7 @@ describe('validateStatusUpdate', () => {
     const doneTask: TaskDetail = { ...TASK, status: 'done', subtasks: [] }
 
     expect(
-      errorsOf(updateWith({ doneIds: [], nextIds: [], message: 'Done' }), {
+      errorsOf(updateWith({ doneIds: [], nextIds: [], summary: 'Done' }), {
         ...CONTEXT,
         task: doneTask,
       }),
@@ -240,7 +304,7 @@ describe('validateStatusUpdate', () => {
 
   it('rejects tone done for an open task without subtasks', () => {
     const task: TaskDetail = { ...TASK, subtasks: [] }
-    const input = updateWith({ tone: 'done', doneIds: [], nextIds: [TARGET_ID], message: 'Done' })
+    const input = updateWith({ tone: 'done', doneIds: [], nextIds: [TARGET_ID], summary: 'Done' })
 
     expect(errorsOf(input, { ...CONTEXT, task })).toEqual([
       `Task ${TARGET_ID} is in-progress, not done`,
@@ -281,7 +345,7 @@ describe('validateStatusUpdate', () => {
   })
 
   it('rejects tone on-track for a stale task', () => {
-    const input = updateWith({ doneIds: [], nextIds: [TARGET_ID], message: 'On track' })
+    const input = updateWith({ doneIds: [], nextIds: [TARGET_ID], summary: 'On track' })
 
     expect(errorsOf(input, { ...CONTEXT, task: staleTask() })).toEqual([
       'No change for 10 days (stale from 5): use at-risk, or blocked if something blocks it',
@@ -307,7 +371,7 @@ describe('validateStatusUpdate', () => {
       tone: 'at-risk',
       doneIds: [],
       nextIds: [TARGET_ID],
-      message: 'At risk',
+      summary: 'At risk',
     })
 
     const result = validateStatusUpdate(input, { ...CONTEXT, task: staleTask() })
@@ -319,19 +383,27 @@ describe('validateStatusUpdate', () => {
     })
   })
 
-  it('rejects a message that mentions a task it did not cite', () => {
-    expect(errorsOf(updateWith({ message: 'Next: #3, then #99 and #99' }))).toEqual([
-      'The message mentions #99, which is not in doneIds, nextIds or blockers',
+  it('rejects a summary that mentions a task it did not cite', () => {
+    expect(errorsOf(updateWith({ summary: 'Next: #3, then #99 and #99' }))).toEqual([
+      'summary mentions #99, which is not in doneIds, nextIds or blockers',
     ])
   })
 
-  it('lets the message mention the task and its parent', () => {
+  it('rejects a blocker text that mentions a task it did not cite', () => {
+    const blockers = [{ text: 'Waits for #77' }]
+
+    expect(errorsOf(updateWith({ tone: 'blocked', blockers }))).toEqual([
+      'blockers.0.text mentions #77, which is not in doneIds, nextIds or blockers',
+    ])
+  })
+
+  it('lets the summary mention the task and its parent', () => {
     const task: TaskDetail = {
       ...TASK,
       parentId: PARENT_ID,
       parent: { id: PARENT_ID, title: 'Q4 goals' },
     }
-    const input = updateWith({ message: '#1 of #20: on track' })
+    const input = updateWith({ summary: '#1 of #20: on track' })
 
     const result = validateStatusUpdate(input, { ...CONTEXT, task })
 
@@ -343,8 +415,8 @@ describe('validateStatusUpdate', () => {
 
   it.each(['Heads up @here', 'Ping @Channel', '<!everyone> look'])(
     'rejects a broadcast mention in "%s"',
-    (message) => {
-      expect(errorsOf(updateWith({ message }))).toEqual([
+    (summary) => {
+      expect(errorsOf(updateWith({ summary }))).toEqual([
         'Do not mention @here, @channel or @everyone',
       ])
     },

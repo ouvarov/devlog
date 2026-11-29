@@ -5,6 +5,8 @@ import { TaskIdSchema, TaskParentSchema, TaskStatusSchema } from './task.js'
 
 const STATUS_UPDATE_TONES = ['done', 'on-track', 'at-risk', 'blocked'] as const
 const STATUS_MESSAGE_MAX_LENGTH = 1000
+const STATUS_SUMMARY_MAX_LENGTH = 400
+const STATUS_SUMMARY_MAX_LINES = 3
 const STATUS_REASON_MAX_LENGTH = 300
 const STATUS_BLOCKER_MAX_LENGTH = 200
 const STATUS_MAX_BLOCKERS = 3
@@ -74,6 +76,8 @@ export {
   STATUS_MAX_ITEMS,
   STATUS_MESSAGE_MAX_LENGTH,
   STATUS_REASON_MAX_LENGTH,
+  STATUS_SUMMARY_MAX_LENGTH,
+  STATUS_SUMMARY_MAX_LINES,
   STATUS_UPDATE_TONES,
   StatusBlockerSchema,
   StatusDoneItemSchema,

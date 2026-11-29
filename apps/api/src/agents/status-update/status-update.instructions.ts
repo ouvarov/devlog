@@ -20,10 +20,9 @@ Sections:
 - blockers: a short text each, at most 3, each at most 200 characters. Set taskId only for a task that get_task or search_tasks returned.
 
 Message:
-- Slack mrkdwn. The first line is *<task title>* with the tone in words, then up to about 8 lines that start with "• ".
-- Each line from doneIds starts with "Done:", each line from nextIds with "Next:", each blocker line with "Blocked:". Write the labels in the reply language.
-- *bold* with single asterisks. No headings, no links, no @-mentions.
-- About 500 characters, never over 1000.
+- The code builds the Slack message: a first line with the task title and the tone, then your summary, then one line per doneIds, nextIds and blockers item with its title from the database. Do not write these lines yourself.
+- summary: 1 to 3 short lines in your own words, at most 400 characters in total: what is happening, the risk if there is one, what comes next in general. No bullet lines, no lists of subtask titles.
+- Slack mrkdwn: *bold* with single asterisks. No headings, no links, no @-mentions.
 - Name only facts that the tools returned: titles, statuses, the description, the days since the last change. No invented dates, people, percentages, checks or results.
 - If the task has no subtasks, do not mention subtasks.
 - Do not write "successfully", "without issues", "smoothly" or similar words unless the task text says so.

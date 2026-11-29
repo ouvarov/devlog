@@ -132,7 +132,7 @@ const submitStep = (update: Record<string, unknown>) =>
   toolCallStep('submit_status_update', {
     tone: 'on-track',
     toneReason: 'One subtask is done and the next one is open',
-    message: 'On track',
+    summary: 'On track',
     blockers: [],
     ...update,
   })
@@ -166,7 +166,7 @@ describe('POST /agents/status-update (e2e)', () => {
 
   const validMixedSubmit = () =>
     submitStep({
-      message: `*${PARENT_TITLE}*: on track\n• Done: #${taskIds.mixedDone}\n• Next: #${taskIds.mixedTodo}`,
+      summary: 'The welcome email is out, the tour is next.',
       doneIds: [taskIds.mixedDone],
       nextIds: [taskIds.mixedTodo],
     })
@@ -210,6 +210,12 @@ describe('POST /agents/status-update (e2e)', () => {
         subtasks: { done: 1, total: 2 },
         isStale: false,
       })
+      expect(response.update.message.split('\n')).toEqual([
+        `*${PARENT_TITLE}* — On track`,
+        `Mock summary for *${PARENT_TITLE}*: no real model was called.`,
+        '• Done: Add a welcome email',
+        '• Next: Add a product tour',
+      ])
       expect(response.meta).toMatchObject({ source: 'llm', stoppedBy: 'submitted', steps: 2 })
       expect(traceToolNamesOf(response)).toEqual(['get_task', 'submit_status_update'])
       expect(toolNamesOf(modelCalls[0])).toEqual([
@@ -261,10 +267,15 @@ describe('POST /agents/status-update (e2e)', () => {
       ])
     })
 
-    it('asks for Ukrainian on a Ukrainian task', async () => {
-      await statusUpdate(taskIds.ukrainian)
+    it('asks for Ukrainian on a Ukrainian task and labels the message in Ukrainian', async () => {
+      const response = await statusUpdate(taskIds.ukrainian)
 
       expect(JSON.stringify(modelCalls[0]?.prompt)).toContain('in Ukrainian')
+      expect(response.update.message.split('\n')).toEqual([
+        '*Оновити документацію API* — За планом',
+        expect.stringContaining('Mock summary'),
+        '• Далі: Оновити документацію API',
+      ])
     })
   })
 
@@ -343,7 +354,7 @@ describe('POST /agents/status-update (e2e)', () => {
           readStep(taskIds.mixed),
           submitStep({
             tone: 'blocked',
-            message: 'Blocked',
+            summary: 'Blocked',
             doneIds: [taskIds.mixedDone],
             nextIds: [taskIds.mixedTodo],
           }),
@@ -356,7 +367,7 @@ describe('POST /agents/status-update (e2e)', () => {
           readStep(taskIds.mixed),
           submitStep({
             tone: 'done',
-            message: 'Done',
+            summary: 'Done',
             doneIds: [taskIds.mixedDone],
             nextIds: [taskIds.mixedTodo],
           }),
@@ -364,23 +375,23 @@ describe('POST /agents/status-update (e2e)', () => {
         () => `Task ${taskIds.mixed} is not done and has open subtasks`,
       ],
       [
-        'a message that mentions an unknown task',
+        'a summary that mentions an unknown task',
         () => [
           readStep(taskIds.mixed),
           submitStep({
-            message: 'Next: #9999',
+            summary: 'Next: #9999',
             doneIds: [taskIds.mixedDone],
             nextIds: [taskIds.mixedTodo],
           }),
         ],
-        () => 'The message mentions #9999',
+        () => 'summary mentions #9999',
       ],
       [
-        'a message that pings @here',
+        'a summary that pings @here',
         () => [
           readStep(taskIds.mixed),
           submitStep({
-            message: '@here on track',
+            summary: '@here on track',
             doneIds: [taskIds.mixedDone],
             nextIds: [taskIds.mixedTodo],
           }),
@@ -401,7 +412,7 @@ describe('POST /agents/status-update (e2e)', () => {
 
     it('rejects tone on-track for a stale task and accepts at-risk', async () => {
       const staleSubmit = (tone: string) =>
-        submitStep({ tone, message: 'Reports', doneIds: [], nextIds: [taskIds.stale] })
+        submitStep({ tone, summary: 'Reports', doneIds: [], nextIds: [taskIds.stale] })
       script = [readStep(taskIds.stale), staleSubmit('on-track'), staleSubmit('at-risk')]
 
       const response = await statusUpdate(taskIds.stale)
@@ -421,7 +432,7 @@ describe('POST /agents/status-update (e2e)', () => {
         submitStep({
           tone: 'blocked',
           toneReason: 'The welcome email waits for mail access',
-          message: `*${PARENT_TITLE}*: blocked by #${taskIds.blocker}`,
+          summary: `*${PARENT_TITLE}*: blocked by #${taskIds.blocker}`,
           doneIds: [taskIds.mixedDone],
           nextIds: [taskIds.mixedTodo],
           blockers: [{ text: 'Waiting for mail access', taskId: taskIds.blocker }],
@@ -459,7 +470,7 @@ describe('POST /agents/status-update (e2e)', () => {
     it('answers 422 AGENT_FAILED with the trace when every submit is invalid', async () => {
       script = [
         readStep(taskIds.mixed),
-        submitStep({ tone: 'blocked', message: 'Blocked', doneIds: [], nextIds: [] }),
+        submitStep({ tone: 'blocked', summary: 'Blocked', doneIds: [], nextIds: [] }),
       ]
 
       const response = await api()

@@ -4,6 +4,9 @@ import {
   STALE_AFTER_DAYS,
   STATUS_MAX_BLOCKERS,
   STATUS_MAX_ITEMS,
+  STATUS_MESSAGE_MAX_LENGTH,
+  STATUS_SUMMARY_MAX_LENGTH,
+  STATUS_SUMMARY_MAX_LINES,
   StatusBlockerSchema,
   type StatusTaskRef,
   type StatusUpdate,
@@ -16,14 +19,16 @@ import {
   type TaskView,
 } from '@devlog/shared'
 
+import type { TextLanguage } from '../runtime/detect-text-language.js'
 import { formatIssue } from '../runtime/format-issue.js'
 import type { SubmitResult } from '../runtime/submit-result.js'
+import { composeStatusMessage, summaryLinesOf } from './compose-status-message.js'
 import { type TaskActivity, activityOf } from './task-activity.js'
 
 type StatusUpdateInput = {
   tone: StatusUpdateTone
   toneReason: string
-  message: string
+  summary: string
   doneIds: number[]
   nextIds: number[]
   blockers: { text: string; taskId?: number }[]
@@ -36,6 +41,7 @@ type StatusUpdateContext = {
   hasReadTask: boolean
   seenIds: ReadonlySet<number>
   now: Date
+  language: TextLanguage
 }
 
 type CitedSection = 'done' | 'next' | 'blocker'
@@ -46,7 +52,7 @@ const StatusUpdateInputSchema = z
   .object({
     tone: StatusUpdateToneSchema,
     toneReason: StatusUpdateSchema.shape.toneReason,
-    message: StatusUpdateSchema.shape.message,
+    summary: z.string().trim().min(1).max(STATUS_SUMMARY_MAX_LENGTH),
     doneIds: z.array(TaskIdSchema).max(STATUS_MAX_ITEMS),
     nextIds: z.array(TaskIdSchema).max(STATUS_MAX_ITEMS),
     blockers: z
@@ -59,9 +65,12 @@ const StatusUpdateInputSchema = z
   })
   .strict()
 
-const MESSAGE_TASK_MENTION = /#(\d+)/g
-const MESSAGE_BROADCAST_MENTION = /@(here|channel|everyone)\b|<!/i
+const TASK_MENTION = /#(\d+)/g
+const BROADCAST_MENTION = /@(here|channel|everyone)\b|<!/i
+const BULLET_LINE = /^[•*-]\s/
 const BROADCAST_MENTION_ERROR = 'Do not mention @here, @channel or @everyone'
+const BULLET_LINE_ERROR =
+  'The summary is free text without bullet lines: the code adds the Done, Next and Blocked lines from doneIds, nextIds and blockers'
 
 const notSeenError = (id: number): string =>
   `Task ${id} was not returned by get_task or search_tasks in this run: look it up with get_task or search_tasks first`
@@ -152,16 +161,39 @@ const toneErrors = (
   return errors
 }
 
-const messageErrors = (message: string, allowedIds: ReadonlySet<number>): string[] => {
-  const mentionedIds = new Set(
-    [...message.matchAll(MESSAGE_TASK_MENTION)].map(([, id]) => Number(id)),
-  )
+type ModelText = { field: string; text: string }
+
+const modelTextsOf = (input: StatusUpdateInput): ModelText[] => [
+  { field: 'summary', text: input.summary },
+  ...input.blockers.map(({ text }, index) => ({ field: `blockers.${index}.text`, text })),
+]
+
+const mentionErrors = ({ field, text }: ModelText, allowedIds: ReadonlySet<number>): string[] => {
+  const mentionedIds = new Set([...text.matchAll(TASK_MENTION)].map(([, id]) => Number(id)))
   const errors = [...mentionedIds]
     .filter((id) => !allowedIds.has(id))
-    .map((id) => `The message mentions #${id}, which is not in doneIds, nextIds or blockers`)
-  if (MESSAGE_BROADCAST_MENTION.test(message)) errors.push(BROADCAST_MENTION_ERROR)
+    .map((id) => `${field} mentions #${id}, which is not in doneIds, nextIds or blockers`)
+  if (BROADCAST_MENTION.test(text)) errors.push(BROADCAST_MENTION_ERROR)
   return errors
 }
+
+const summaryErrors = (summary: string): string[] => {
+  const lines = summaryLinesOf(summary)
+  const errors: string[] = []
+  if (lines.length > STATUS_SUMMARY_MAX_LINES) {
+    errors.push(`Write the summary in at most ${STATUS_SUMMARY_MAX_LINES} lines`)
+  }
+  if (lines.some((line) => BULLET_LINE.test(line))) errors.push(BULLET_LINE_ERROR)
+  return errors
+}
+
+const messageTooLongError = (length: number): string =>
+  `The message built from the title, the summary and the items is ${length} characters, over ${STATUS_MESSAGE_MAX_LENGTH}: list fewer items or shorten the summary and blocker texts`
+
+const textErrors = (input: StatusUpdateInput, allowedIds: ReadonlySet<number>): string[] => [
+  ...summaryErrors(input.summary),
+  ...modelTextsOf(input).flatMap((modelText) => mentionErrors(modelText, allowedIds)),
+]
 
 const toTaskRef = ({ id, title, status }: TaskView): StatusTaskRef => ({ id, title, status })
 
@@ -230,18 +262,18 @@ const validateStatusUpdate = (
   ])
   const errors = [
     ...toneErrors(input.tone, input.blockers.length, task, activity),
-    ...messageErrors(input.message, allowedMessageIds),
+    ...textErrors(input, allowedMessageIds),
   ]
   if (errors.length > 0) return { accepted: false, errors }
 
+  const basis = toBasis({ input, task, ownRows, blockerTasks: context.blockerTasks, activity })
+  const message = composeStatusMessage({ ...input, basis }, context.language)
+  if (message.length > STATUS_MESSAGE_MAX_LENGTH) {
+    return { accepted: false, errors: [messageTooLongError(message.length)] }
+  }
   return {
     accepted: true,
-    value: {
-      tone: input.tone,
-      toneReason: input.toneReason,
-      message: input.message,
-      basis: toBasis({ input, task, ownRows, blockerTasks: context.blockerTasks, activity }),
-    },
+    value: { tone: input.tone, toneReason: input.toneReason, message, basis },
   }
 }
 

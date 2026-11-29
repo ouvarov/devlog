@@ -53,9 +53,6 @@ const sectionsOf = (task: ReadTask): { done: ReadTaskRow[]; next: ReadTaskRow[] 
   }
 }
 
-const lineOf = (label: string, { id, title }: ReadTaskRow): string =>
-  `• ${label}: #${id} ${shortTitleOf(title)}`
-
 const readTask = (options: MockCallOptions): MockGenerateResult => {
   const id = promptTaskIdIn(options)
   if (id === undefined) return textStep('The mock found no task id in the prompt.')
@@ -72,11 +69,7 @@ const submitUpdateOfReadTask = (options: MockCallOptions): MockGenerateResult =>
   return toolCallStep('submit_status_update', {
     tone,
     toneReason: `Mock reason: the tone ${tone} follows the task status and subtasks.`,
-    message: [
-      `Mock status update for *${shortTitleOf(task.title)}* (#${task.id})`,
-      ...done.map((row) => lineOf('Done', row)),
-      ...next.map((row) => lineOf('Next', row)),
-    ].join('\n'),
+    summary: `Mock summary for *${shortTitleOf(task.title)}*: no real model was called.`,
     doneIds: done.map(({ id }) => id),
     nextIds: next.map(({ id }) => id),
     blockers: [],

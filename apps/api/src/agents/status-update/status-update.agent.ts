@@ -20,7 +20,7 @@ import { LLM } from '../../llm/llm.tokens.js'
 import { TasksReader } from '../../tasks/tasks.reader.js'
 import { errorDetailOf, failureMessageOf } from '../runtime/agent-failure.js'
 import { type ToolAgentRun, runToolAgent } from '../runtime/run-tool-agent.js'
-import { buildStatusUpdatePrompt } from './status-update-prompt.js'
+import { buildStatusUpdatePrompt, replyLanguageOf } from './status-update-prompt.js'
 import {
   STATUS_UPDATE_TOOL_NAMES,
   SUBMIT_STATUS_UPDATE_TOOL,
@@ -56,7 +56,11 @@ export class StatusUpdateAgent {
     const llm = requireConfiguredLlm(this.llm)
     const task = await this.findTask(request.taskId)
     const now = new Date()
-    const toolkit = createStatusUpdateToolkit(this.tasksReader, task.id, now)
+    const toolkit = createStatusUpdateToolkit(this.tasksReader, {
+      targetId: task.id,
+      now,
+      language: replyLanguageOf(task),
+    })
 
     const run = await runToolAgent({
       model: llm.model,

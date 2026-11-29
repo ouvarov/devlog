@@ -5,8 +5,9 @@ import {
   STATUS_BLOCKER_MAX_LENGTH,
   STATUS_MAX_BLOCKERS,
   STATUS_MAX_ITEMS,
-  STATUS_MESSAGE_MAX_LENGTH,
   STATUS_REASON_MAX_LENGTH,
+  STATUS_SUMMARY_MAX_LENGTH,
+  STATUS_SUMMARY_MAX_LINES,
   type StatusUpdate,
   StatusUpdateToneSchema,
   type TaskDetail,
@@ -15,6 +16,7 @@ import {
 
 import type { TasksReader } from '../../tasks/tasks.reader.js'
 import { type AgentToolkit, toolkitOf } from '../runtime/agent-toolkit.js'
+import type { TextLanguage } from '../runtime/detect-text-language.js'
 import type { SubmitResult } from '../runtime/submit-result.js'
 import {
   SEARCH_TASKS_TOOL,
@@ -52,10 +54,10 @@ const SubmitStatusUpdateInputSchema = z.object({
   toneReason: z
     .string()
     .describe(`The fact behind the tone, at most ${STATUS_REASON_MAX_LENGTH} characters`),
-  message: z
+  summary: z
     .string()
     .describe(
-      `The Slack message, Slack mrkdwn, about 500 and at most ${STATUS_MESSAGE_MAX_LENGTH} characters`,
+      `1 to ${STATUS_SUMMARY_MAX_LINES} short lines in your own words about the state, the risk and what comes next, at most ${STATUS_SUMMARY_MAX_LENGTH} characters. No bullet lines: the code adds the Done, Next and Blocked lines`,
     ),
   doneIds: z
     .array(z.int())
@@ -89,10 +91,11 @@ const distinctBlockerIdsOf = (input: StatusUpdateInput): number[] => [
   ...new Set(input.blockers.flatMap(({ taskId }) => (taskId === undefined ? [] : [taskId]))),
 ]
 
+type StatusUpdateRun = { targetId: number; now: Date; language: TextLanguage }
+
 const createStatusUpdateToolkit = (
   tasksReader: TasksReader,
-  targetId: number,
-  now: Date,
+  { targetId, now, language }: StatusUpdateRun,
 ): AgentToolkit => {
   const seenIds = new Set<number>()
   const readTaskIds = new Set<number>()
@@ -142,6 +145,7 @@ const createStatusUpdateToolkit = (
         hasReadTask,
         seenIds: seenIdsBefore,
         now,
+        language,
       })
     },
   })
@@ -157,3 +161,4 @@ const createStatusUpdateToolkit = (
 }
 
 export { createStatusUpdateToolkit, STATUS_UPDATE_TOOL_NAMES, SUBMIT_STATUS_UPDATE_TOOL }
+export type { StatusUpdateRun }
