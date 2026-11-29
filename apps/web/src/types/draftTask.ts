@@ -1,6 +1,13 @@
-import type { DraftTaskProposal, DraftTaskRequest, DraftTaskResponse } from '@devlog/shared'
+import type {
+  DraftDuplicateOf,
+  DraftTaskProposal,
+  DraftTaskRequest,
+  DraftTaskResponse,
+  TaskParent,
+} from '@devlog/shared'
 
 import type { AgentRun, ClarifyErrors, DecomposeErrorView } from '@/types/decompose'
+import type { TaskFormValues } from '@/types/taskForm'
 
 type DraftTaskState =
   | { phase: 'idle'; textError: string | null }
@@ -24,4 +31,10 @@ type DraftTaskAction =
   | { type: 'answers-invalid'; errors: ClarifyErrors }
   | { type: 'failed'; error: DecomposeErrorView }
 
-export type { DraftTaskAction, DraftTaskPhase, DraftTaskState }
+type AddTaskDraft = {
+  values: TaskFormValues
+  parent: TaskParent | null
+  duplicateOf: DraftDuplicateOf | null
+}
+
+export type { AddTaskDraft, DraftTaskAction, DraftTaskPhase, DraftTaskState }

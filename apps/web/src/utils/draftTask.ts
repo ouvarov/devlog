@@ -1,9 +1,7 @@
 import {
-  type DraftDuplicateOf,
   type DraftTaskProposal,
   type DraftTaskRequest,
   DraftTaskRequestSchema,
-  type TaskParent,
 } from '@devlog/shared'
 
 import type { ClarifyErrors, ValidationResult } from '@/types/decompose'
@@ -49,17 +47,4 @@ const toTaskFormValues = ({
   priority,
 })
 
-const formParentOf = (proposal: DraftTaskProposal): TaskParent | null =>
-  proposal.decision === 'subtask' ? proposal.parent : null
-
-const duplicateOfProposal = (proposal: DraftTaskProposal): DraftDuplicateOf | null =>
-  proposal.decision === 'duplicate' ? proposal.duplicateOf : null
-
-export {
-  duplicateOfProposal,
-  formParentOf,
-  toClarifiedRequest,
-  toSkipRequest,
-  toStartRequest,
-  toTaskFormValues,
-}
+export { toClarifiedRequest, toSkipRequest, toStartRequest, toTaskFormValues }

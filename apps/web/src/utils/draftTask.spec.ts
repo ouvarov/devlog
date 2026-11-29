@@ -2,21 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import type { DraftTaskResponse } from '@devlog/shared'
 
-import {
-  DUPLICATE_RESPONSE,
-  NEW_RESPONSE,
-  SUBTASK_RESPONSE,
-  UKRAINIAN_RESPONSE,
-} from '@/fixtures/draftTaskResponse'
+import { NEW_RESPONSE, UKRAINIAN_RESPONSE } from '@/fixtures/draftTaskResponse'
 
-import {
-  duplicateOfProposal,
-  formParentOf,
-  toClarifiedRequest,
-  toSkipRequest,
-  toStartRequest,
-  toTaskFormValues,
-} from './draftTask'
+import { toClarifiedRequest, toSkipRequest, toStartRequest, toTaskFormValues } from './draftTask'
 
 const QUESTIONS = ['What is the thing?', 'Where is it?']
 
@@ -101,24 +89,5 @@ describe('toTaskFormValues', () => {
     const proposal = { ...proposalOf(NEW_RESPONSE), description: undefined }
 
     expect(toTaskFormValues(proposal).description).toBe('')
-  })
-})
-
-describe('formParentOf', () => {
-  it('gives the parent only for a subtask', () => {
-    expect(formParentOf(proposalOf(SUBTASK_RESPONSE))).toEqual({
-      id: 7,
-      title: 'Migrate user avatars to object storage',
-    })
-    expect(formParentOf(proposalOf(NEW_RESPONSE))).toBeNull()
-    expect(formParentOf(proposalOf(DUPLICATE_RESPONSE))).toBeNull()
-  })
-})
-
-describe('duplicateOfProposal', () => {
-  it('gives the existing task only for a duplicate', () => {
-    expect(duplicateOfProposal(proposalOf(DUPLICATE_RESPONSE))).toMatchObject({ id: 2 })
-    expect(duplicateOfProposal(proposalOf(NEW_RESPONSE))).toBeNull()
-    expect(duplicateOfProposal(proposalOf(SUBTASK_RESPONSE))).toBeNull()
   })
 })

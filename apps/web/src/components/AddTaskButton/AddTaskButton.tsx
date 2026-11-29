@@ -2,7 +2,7 @@
 
 import { type FC, useEffect, useRef, useState } from 'react'
 
-import type { DraftDuplicateOf, DraftTaskProposal, TaskParent } from '@devlog/shared'
+import type { DraftTaskProposal } from '@devlog/shared'
 
 import { Button } from '@/components/Button/Button'
 import { Dialog } from '@/components/Dialog/Dialog'
@@ -10,9 +10,10 @@ import { DraftTaskPanel } from '@/components/DraftTaskPanel/DraftTaskPanel'
 import { NewTabTaskLink } from '@/components/NewTabTaskLink/NewTabTaskLink'
 import { TaskForm } from '@/components/TaskForm/TaskForm'
 import { useCreateTask } from '@/hooks/useCreateTask'
+import type { AddTaskDraft } from '@/types/draftTask'
 import type { TaskFormValues } from '@/types/taskForm'
-import { duplicateOfProposal, formParentOf, toTaskFormValues } from '@/utils/draftTask'
-import { EMPTY_TASK_FORM, getSubmitErrors, toCreateTaskInput } from '@/utils/taskForm'
+import { EMPTY_ADD_TASK_DRAFT, applyProposal, makeTopLevel, toNewTaskInput } from '@/utils/addTask'
+import { getSubmitErrors } from '@/utils/taskForm'
 
 import styles from './AddTaskButton.module.scss'
 
@@ -35,9 +36,7 @@ const focusFirstMatch = (container: HTMLElement | null, selectors: readonly stri
 const AddTaskButton: FC<AddTaskButtonProps> = ({ parentId }) => {
   const [isOpen, setIsOpen] = useState(false)
   const [view, setView] = useState<DialogView>('form')
-  const [formValues, setFormValues] = useState<TaskFormValues>(EMPTY_TASK_FORM)
-  const [formParent, setFormParent] = useState<TaskParent | null>(null)
-  const [duplicateOf, setDuplicateOf] = useState<DraftDuplicateOf | null>(null)
+  const [draft, setDraft] = useState<AddTaskDraft>(EMPTY_ADD_TASK_DRAFT)
   const [formKey, setFormKey] = useState(0)
   const formViewRef = useRef<HTMLDivElement>(null)
   const assistViewRef = useRef<HTMLDivElement>(null)
@@ -45,31 +44,28 @@ const AddTaskButton: FC<AddTaskButtonProps> = ({ parentId }) => {
 
   const isSubtask = parentId !== undefined
   const label = isSubtask ? 'Add subtask' : 'New task'
+  const { parent: formParent, duplicateOf } = draft
   const heading = isSubtask || formParent ? 'New subtask' : 'New task'
 
   const handleClose = () => {
     setIsOpen(false)
     setView('form')
-    setFormValues(EMPTY_TASK_FORM)
-    setFormParent(null)
-    setDuplicateOf(null)
+    setDraft(EMPTY_ADD_TASK_DRAFT)
   }
 
   const handleApply = (proposal: DraftTaskProposal) => {
-    setFormValues(toTaskFormValues(proposal))
-    setFormParent(formParentOf(proposal))
-    setDuplicateOf(duplicateOfProposal(proposal))
+    setDraft(applyProposal(proposal))
     setFormKey((key) => key + 1)
     setView('form')
   }
 
   const handleMakeTopLevel = () => {
-    setFormParent(null)
+    setDraft(makeTopLevel)
     focusFirstMatch(formViewRef.current, FORM_FOCUS_ORDER)
   }
 
   const handleSubmit = async (values: TaskFormValues) => {
-    const input = toCreateTaskInput(values, parentId ?? formParent?.id)
+    const input = toNewTaskInput(values, parentId, draft)
     if (!input.success) return input.errors
 
     try {
@@ -127,7 +123,7 @@ const AddTaskButton: FC<AddTaskButtonProps> = ({ parentId }) => {
           )}
           <TaskForm
             key={formKey}
-            initialValues={formValues}
+            initialValues={draft.values}
             submitLabel="Create"
             onSubmit={handleSubmit}
             onCancel={handleClose}
