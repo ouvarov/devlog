@@ -2,14 +2,16 @@
 
 Claude drafted this file. It was a `developer` sub-agent working on a task from the tech-lead session of the harness, and it used only the per-PR logs in [`docs/agent-log/`](docs/agent-log/), the git history and the code. Oleksandr reviewed and approved it before merge.
 
+Oleksandr's chat quotes that were in Russian or mixed Russian and Ukrainian are translated into Ukrainian.
+
 This is the short version. Each PR log has the full prompts, every first-try error, the review tables and what was not checked. The agent design is in the README: [How the agents work](README.md#how-the-agents-work) and [Wrong results on the real model](README.md#wrong-results-on-the-real-model).
 
 ## Setup
 
-The work ran through Oleksandr's own harness (`claude_agents/harness`, the `harness-build` process). One PR at a time:
+The work ran through Oleksandr's own harness (his private harness repo, the `harness-build` process; see [How Oleksandr worked with Claude](#how-oleksandr-worked-with-claude)). One PR at a time:
 
 - **Tech lead**: the main Claude Code session (Opus). It writes `task.md` with acceptance criteria for each PR, launches the developer, checks the result itself (lint, typecheck and tests locally, reads the diff), sends the review findings back and writes the PR log.
-- **Developers**: `backend-developer`, `frontend-developer` or `developer` sub-agents, all on Opus. They commit locally and do not push. In PR3 to PR7, a rule taken from the adversarial review of the plan: the first commit is the agent's raw output before any check, and every fix after it is its own commit. The PR8, PR10 and PR11 prompts asked for the first working version as its own commit instead. The PR9 prompt had no such rule.
+- **Developers**: `backend-developer`, `frontend-developer` or `developer` sub-agents. The harness default for developers is Sonnet; the tech lead set every one to Opus (no reason recorded). They commit locally and do not push. In PR3 to PR7, a rule taken from the adversarial review of the plan: the first commit is the agent's raw output before any check, and every fix after it is its own commit. The PR8, PR10 and PR11 prompts asked for the first working version as its own commit instead. The PR9 prompt had no such rule.
 - **Reviewers**: `nest-pr-reviewer`, `frontend-pr-reviewer`, `generic-pr-reviewer`. They start from a clean context and get only the repo, the PR number and the criteria, not the developer's or the tech lead's reasoning.
 - **Real Gemini runs** (`gemini-3.5-flash-lite`, free tier): only the tech lead ran them (PR4, PR5, PR6, PR8, PR10). The developers worked on the mock and were told never to print or change `.env`.
 - **Oleksandr** set the task, made the product decisions and merged the PRs.
@@ -33,19 +35,59 @@ The agents ran one at a time because the laptop has little free RAM ([PR0](docs/
 | [PR12](docs/agent-log/PR12.md) | This file | `developer`; `generic-pr-reviewer` ×2 |
 | [PR13](docs/agent-log/PR13.md) | "Decisions and trade-offs" from Oleksandr's notes | `generic-pr-reviewer` ×2 |
 | [PR14](docs/agent-log/PR14.md) | Agent D: task-creation assistant | `architect`, `backend-developer`, `frontend-developer`; `nest-pr-reviewer`, `frontend-pr-reviewer` |
+| [PR15](docs/agent-log/PR15.md) | No Russian in the docs; how Oleksandr worked with Claude | `developer`, researcher (`general-purpose`); `generic-pr-reviewer` |
 
-The design planned 7 PRs. PR8 to PR14 came later: PR8 from the real Gemini runs, PR9 from Oleksandr's docs decision, PR10 from the final browser test, PR11 from a PR10 review note, PR12 and PR13 from Oleksandr handing over the writing, PR14 from Oleksandr's own test of the app (agents C and D were missing).
+The design planned 7 PRs. PR8 to PR15 came later: PR8 from the real Gemini runs, PR9 from Oleksandr's docs decision, PR10 from the final browser test, PR11 from a PR10 review note, PR12 and PR13 from Oleksandr handing over the writing, PR14 from Oleksandr's own test of the app (agents C and D were missing), PR15 from his rule that the docs hold no Russian text.
+
+## How Oleksandr worked with Claude
+
+Claude did not run this project on its own judgement. It worked inside a harness that Oleksandr had built, with Claude, before this task arrived. The task came on 2026-11-13, and the DevLog work started on 2026-11-25. The harness lives in his private repo, so it is described here, not linked.
+
+### What existed before the task
+
+| Component | What it does | Since |
+|---|---|---|
+| Global rules, loaded by every session and sub-agent | Repo config first, then his style guide. Almost no comments. One simple shell command per call. No Claude attribution in his repos. Never merge or push to the default branch without his OK. Low RAM: one writing agent at a time | 2026-11-04 |
+| `harness-build` process | The main session acts as tech lead and writes no code itself. It sizes the task, brings in the architect for large work, runs one named developer, checks the result itself ("do not trust the report"), opens a draft PR, gets a review from a clean context, runs a fix loop of at most 3 rounds, then marks the PR ready. It never merges | 2026-11-04 |
+| `architect` agent | Read-only design pass with a fixed output: approach, patterns followed with `file:line`, data and API, risks, PR split, acceptance criteria, open questions for Oleksandr | 2026-11-04 |
+| `backend-developer`, `frontend-developer`, `developer` agents + `developer-core` rules | Write code and tests and commit locally. A test must fail if the changed line breaks. They report in a fixed format: Status, Commits, Checks, Not verified, Criteria | 2026-11-04 |
+| Reviewer agents: `nest-pr-reviewer`, `frontend-pr-reviewer`, `generic-pr-reviewer` | Cold review of the PR, saved per head commit; a BLOCKER or MAJOR means REQUEST CHANGES | 2026-10-28 to 2026-11-04 |
+| Review skills: Nest correctness, architecture, data and performance, security, tests, domain model; React SOLID, SCSS hygiene, CSS performance | Units the reviewers run. The developers were also told to load them and avoid what they would flag | 2026-10-05 to 2026-10-28 |
+| `code-style-backend`, `code-style-frontend` | His personal code style, so the code reads like his and he can defend every line | 2026-10-27 |
+| Hooks and permission rules | Developers cannot `git push` or create, ready or merge a PR. `gh pr ready` needs a saved APPROVE or COMMENT review for the current head. `gh pr merge` always asks him | 2026-11-04 |
+| BMAD adversarial review | Adversarial review of a plan | before 2026-10-05 |
+
+So the limits were enforced by the setup, not left to the prompt: a developer agent could not push, and a PR could not go ready without a review.
+
+### What he decided and caught himself
+
+Claude proposed and built; these turns came from him. Quotes from the chat are translated into Ukrainian where they were in Russian or mixed.
+
+| Situation | What he said or did | What changed |
+|---|---|---|
+| Start of the project | Told Claude to use his harness: «…запускаємо сабагентів, архітектора точно, тімліда, до речі, в моїх харнесах вони є…» and to add BMAD. He chose the stack with reasons | The research, design and plan review ran as separate sub-agents ([PR0](docs/agent-log/PR0-research.md)) |
+| The tech lead recalled his previous, different test task from memory | «це нове тестове по HOLYWATER» | A separate memory note about the new task ([PR0](docs/agent-log/PR0-research.md)) |
+| The tech lead planned a PR review before any code existed | «так тут ревʼюїти нічого))» | Only the design review stayed at the plan stage ([PR0](docs/agent-log/PR0-research.md)) |
+| Product decisions the agents only offered | PGlite only, Gemini only, close a parent as in Jira, the user sets the status of new tasks and the agent always asks at the confirmation step | These became the design's fixed decisions ([PR0](docs/agent-log/PR0-research.md)) |
+| He said "start", but only 0.85 GB of RAM was free | Freed memory: «закрив, перевір пам'ять і запускай» | The developer launched at 3.7 GB ([PR1](docs/agent-log/PR1.md)) |
+| The tech lead's own logs | Made it check the PR0 and PR1 logs against the chat | Five errors found; fixed in a new commit, history not rewritten ([PR2](docs/agent-log/PR2.md)) |
+| The tech lead held back a prompt fix for him | «а сам поправити файл що, не можеш» | He delegated prompt edits from then on ([PR4](docs/agent-log/PR4.md)) |
+| The model answered in the wrong language | Agents reply in the user's language; the docs are in English | Language picked in code (PR8), docs translated (PR9) ([PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md)) |
+| Before calling it done | Asked for a final test of everything in a browser | It found the missing narrow-screen layout ([PR10](docs/agent-log/PR10.md)) |
+| His own test of the app | Ran it himself and saw that agents C and D were never built: «так, але не зроблено C і D…» | Agent D was built in PR14 and he checked it himself («все ок, протестував»); agent C is the next PR (see README "Not done") ([PR14](docs/agent-log/PR14.md)) |
+
+He also kept every merge, the Gemini key and the "Decisions and trade-offs" content. See [What was not delegated](#what-was-not-delegated) below.
 
 ## Key prompts
 
-The quoted text is verbatim. `[…]` marks skipped lines or the skipped part of a line.
+The quoted text is verbatim, except Oleksandr's chat quotes in Russian or mixed Russian and Ukrainian, which are translated into Ukrainian. `[…]` marks skipped lines or the skipped part of a line.
 
 ### 1. Oleksandr to the tech lead: the task statement
 
 From [PR0](docs/agent-log/PR0-research.md), section "Prompts" (English gloss there):
 
-> Стек  некст и нест ( нест беремо бо це кращий інструмент для ноди) база постгрест и орм дріщл бо він краще читаеться
-> по АІ агентам робимо на бесплатних апі тобіш джимінай […]
+> Стек — Next і Nest (Nest беремо, бо це кращий інструмент для Node), база Postgres і ORM Drizzle, бо він краще читається
+> по AI-агентах робимо на безкоштовних API, тобто Gemini […]
 
 (Stack: Next and Nest, because Nest is the better tool for Node; Postgres and Drizzle, because it reads better. The AI agents use free APIs, that is Gemini.)
 
@@ -124,11 +166,11 @@ The PR8 tests were not the only ones. Reviewers found lines that could break wit
 
 | What happened | How it was caught | Fix | Log |
 |---|---|---|---|
-| PR0: it pulled the previous HOLYWATER test task from memory | Oleksandr: «єто новое тестовое по холивотеру» (this is the new HOLYWATER test task) | A separate memory note | [PR0](docs/agent-log/PR0-research.md) |
+| PR0: it pulled the previous HOLYWATER test task from memory | Oleksandr: «це нове тестове по HOLYWATER» (this is the new HOLYWATER test task) | A separate memory note | [PR0](docs/agent-log/PR0-research.md) |
 | PR0 and PR1 logs: the architect's fallback formula was listed under "not delegated" although Oleksandr only approved it, a prompt marked "verbatim" was cut with ellipses, "4 commits" instead of 6 | Oleksandr asked it to check the logs against the chat | `81375c7`, history not rewritten | [PR2](docs/agent-log/PR2.md) |
 | PR1: its own task asked for ESLint 9, which is no longer supported | The developer reported it | Moved to ESLint 10 | [PR1](docs/agent-log/PR1.md) |
 | PR4: it told the developer that a test of a submit with a string `taskId` would turn red without `outcome.isError \|\|`. It stayed green | The developer, by mutation | The developer added a test with an `execute` that throws, which does turn red (`16fd200`) | [PR4](docs/agent-log/PR4.md) |
-| PR8: it "fixed" Oleksandr's quote while writing the log (added «в») | The PR9 reviewer: the quote differed between PR8.md and PR9.md | Verbatim in both (`cb8fbb4`) | [PR9](docs/agent-log/PR9.md) |
+| PR8: it "fixed" Oleksandr's quote while writing the log (added a word) | The PR9 reviewer: the quote differed between PR8.md and PR9.md | The same in both (`cb8fbb4`), later both translated into Ukrainian | [PR9](docs/agent-log/PR9.md) |
 | PR10: its final browser test script reported 4 failures, and 3 of them were the script's own mistakes (it expected the dialog to close, counted Cyrillic from task titles, flagged the 404 test as an error) | The tech lead, by reading the screenshots | Script errors ignored. The real one (no media query anywhere, the panel covered the board at 390 px) became PR10 | [PR10](docs/agent-log/PR10.md) |
 
 ## What was not delegated
@@ -144,7 +186,7 @@ The Why column uses only reasons written in the logs.
 | The Gemini key: he created it in AI Studio and put it in `.env`. The tech lead checked it with one request without printing it; developers were told never to print or change `.env` | Oleksandr | No reason recorded. The prompts only say that `.env` holds a real key | [PR4](docs/agent-log/PR4.md), [PR5](docs/agent-log/PR5.md) |
 | The PR6 plan: one PR, two developers one after the other | Oleksandr approved («все ок», all ok) | The developers one after the other: low memory. The approval itself: no reason recorded | [PR6](docs/agent-log/PR6.md) |
 | Agents reply only in the user's language, decided from the user's text, Russian included | Oleksandr | Context: the model's own language choice was unreliable in PR4 and PR5. Why the user's text over the browser language or "always English": no reason recorded | [PR8](docs/agent-log/PR8.md) |
-| Keep the decompose line "Call exactly one of ask_clarification or submit_subtasks, alone in its step." | Oleksandr («да», yes) | No reason recorded | [PR8](docs/agent-log/PR8.md) |
+| Keep the decompose line "Call exactly one of ask_clarification or submit_subtasks, alone in its step." | Oleksandr («так», yes) | No reason recorded | [PR8](docs/agent-log/PR8.md) |
 | All docs in the repo in English | Oleksandr | No reason recorded | [PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md) |
 | A final test of the whole app in a browser | Oleksandr asked for it | No reason recorded | [PR10](docs/agent-log/PR10.md) |
 | Merging the PRs into main | Oleksandr | No reason recorded | [PR1](docs/agent-log/PR1.md); «змержив» (merged) at the start of the PR2 to PR6 logs |
@@ -152,9 +194,9 @@ The Why column uses only reasons written in the logs.
 
 Delegated in the end, although the first plan said otherwise:
 
-- **The agents' system prompts.** PR0 planned that a coding agent writes the draft and Oleksandr edits the final version. In PR4 the tech lead said it would leave the prompt to him, and he answered «а сам поправить файл що не можеш» (can't you fix the file yourself). After that the prompt changes were made by agents: the tech lead in PR4, the developers in PR6 and PR8.
-- **This file.** PR7 says Oleksandr would write `AGENT_LOG.md` without AI. After PR11 he decided to let Claude draft it: «так по идее ти це можеш сам зробити» (well, you could actually do this yourself). That is why the first line says so. The tech lead declined to draft the "Decisions and trade-offs" section, because the task requires it without AI.
-- **The "Decisions and trade-offs" section.** After PR12 Oleksandr changed the plan: «так давай его вместе напишем не ти сам я тебе всю инфу а ти сделаешь структурировано» (let's write it together, not you alone: I give you all the info and you structure it). He dictated the decisions and reasons; Claude put them into a table and added the "What it costs" column from facts in the README and the research log. The section says so in its first line ([PR13](docs/agent-log/PR13.md)).
+- **The agents' system prompts.** PR0 planned that a coding agent writes the draft and Oleksandr edits the final version. In PR4 the tech lead said it would leave the prompt to him, and he answered «а сам поправити файл що, не можеш» (can't you fix the file yourself). After that the prompt changes were made by agents: the tech lead in PR4, the developers in PR6 and PR8.
+- **This file.** PR7 says Oleksandr would write `AGENT_LOG.md` without AI. After PR11 he decided to let Claude draft it: «так, по ідеї, ти це можеш сам зробити» (well, you could actually do this yourself). That is why the first line says so. The tech lead declined to draft the "Decisions and trade-offs" section, because the task requires it without AI.
+- **The "Decisions and trade-offs" section.** After PR12 Oleksandr changed the plan: «так, давай його разом напишемо, не ти сам: я тобі всю інфу, а ти зробиш структуровано» (let's write it together, not you alone: I give you all the info and you structure it). He dictated the decisions and reasons; Claude put them into a table and added the "What it costs" column from facts in the README and the research log. The section says so in its first line ([PR13](docs/agent-log/PR13.md)).
 
 ## What did not work well
 
