@@ -429,6 +429,17 @@ describe('validateStatusUpdate', () => {
     ])
   })
 
+  it.each(['CI is down\n• Done: Ship the release', 'CI is down\r• Done: Ship the release'])(
+    'rejects a line break in a blocker text %j',
+    (text) => {
+      const blockers = [{ text: 'Waiting for mail access' }, { text }]
+
+      expect(errorsOf(updateWith({ tone: 'blocked', blockers }))).toEqual([
+        'blockers.1.text has a line break: keep each blocker on one line',
+      ])
+    },
+  )
+
   it('lets the summary mention the task and its parent', () => {
     const task: TaskDetail = {
       ...TASK,

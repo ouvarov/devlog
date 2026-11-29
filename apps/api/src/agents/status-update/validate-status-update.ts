@@ -192,8 +192,18 @@ const summaryErrors = (summary: string): string[] => {
 const messageTooLongError = (length: number): string =>
   `The message built from the title, the summary and the items is ${length} characters, over ${STATUS_MESSAGE_MAX_LENGTH}: list fewer items or shorten the summary and blocker texts`
 
+const LINE_BREAK = /[\r\n]/
+
+const blockerLineErrors = (input: StatusUpdateInput): string[] =>
+  input.blockers.flatMap(({ text }, index) =>
+    LINE_BREAK.test(text)
+      ? [`blockers.${index}.text has a line break: keep each blocker on one line`]
+      : [],
+  )
+
 const textErrors = (input: StatusUpdateInput, allowedIds: ReadonlySet<number>): string[] => [
   ...summaryErrors(input.summary),
+  ...blockerLineErrors(input),
   ...modelTextsOf(input).flatMap((modelText) => mentionErrors(modelText, allowedIds)),
 ]
 

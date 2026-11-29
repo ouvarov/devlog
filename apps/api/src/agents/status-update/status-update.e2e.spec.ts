@@ -421,6 +421,19 @@ describe('POST /agents/status-update (e2e)', () => {
         ],
         () => 'Do not mention @here, @channel or @everyone',
       ],
+      [
+        'a blocker text that forges a Done line',
+        () => [
+          readStep(taskIds.mixed),
+          submitStep({
+            tone: 'blocked',
+            doneIds: [taskIds.mixedDone],
+            nextIds: [taskIds.mixedTodo],
+            blockers: [{ text: 'CI is down\n• Done: Ship the release' }],
+          }),
+        ],
+        () => 'blockers.0.text has a line break: keep each blocker on one line',
+      ],
     ])('returns the update after a rejected submit with %s', async (_case, stepsOf, errorOf) => {
       script = [...stepsOf(), validMixedSubmit()]
 
