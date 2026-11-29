@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import type { StatusUpdateTone } from '@devlog/shared'
+
 import { parseJsonLine, promptLinesOf } from './mock-prompt.js'
 import {
   type MockCallOptions,
@@ -37,7 +39,7 @@ const shortTitleOf = (title: string): string => title.trim().slice(0, MOCK_TITLE
 
 const isDone = ({ status }: ReadTaskRow): boolean => status === 'done'
 
-const toneOf = (task: ReadTask): string => {
+const toneOf = (task: ReadTask): StatusUpdateTone => {
   const hasAllSubtasksDone = task.subtasks.length > 0 && task.subtasks.every(isDone)
   if (isDone(task) || hasAllSubtasksDone) return 'done'
   return task.isStale ? 'at-risk' : 'on-track'

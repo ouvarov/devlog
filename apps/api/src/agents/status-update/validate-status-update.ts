@@ -21,7 +21,7 @@ import {
 
 import type { TextLanguage } from '../runtime/detect-text-language.js'
 import { formatIssue } from '../runtime/format-issue.js'
-import type { SubmitResult } from '../runtime/submit-result.js'
+import type { RejectedSubmit, SubmitResult } from '../runtime/submit-result.js'
 import { composeStatusMessage, summaryLinesOf } from './compose-status-message.js'
 import { type TaskActivity, activityOf } from './task-activity.js'
 
@@ -130,38 +130,37 @@ const notDoneError = (task: TaskDetail): string =>
     ? `Task ${task.id} is not done and has open subtasks`
     : `Task ${task.id} is ${task.status}, not done`
 
-const toneErrors = (
-  tone: StatusUpdateTone,
-  blockerCount: number,
-  task: TaskDetail,
-  activity: TaskActivity,
-): string[] => {
-  if (task.status === 'done' && tone !== 'done') return [`Task ${task.id} is done: use tone done`]
-  if (isDoneByFacts(task) && tone !== 'done') {
+const staleError = ({ lastActivityDays }: TaskActivity): string =>
+  `No change for ${lastActivityDays} days (stale from ${STALE_AFTER_DAYS}): use at-risk, or blocked if something blocks it`
+
+const noRiskError = ({ lastActivityDays }: TaskActivity): string =>
+  `Nothing shows a risk: no blockers and the last change was ${lastActivityDays} days ago`
+
+const errorsIf = (isBroken: boolean, error: string): string[] => (isBroken ? [error] : [])
+
+type ToneFacts = { task: TaskDetail; activity: TaskActivity; hasBlockers: boolean }
+
+const TONE_CHECKS: Record<StatusUpdateTone, (facts: ToneFacts) => string[]> = {
+  done: ({ task, hasBlockers }) => [
+    ...errorsIf(!isDoneByFacts(task), notDoneError(task)),
+    ...errorsIf(hasBlockers, 'A done task has no blockers: leave blockers empty'),
+  ],
+  blocked: ({ hasBlockers }) => errorsIf(!hasBlockers, 'Tone blocked needs at least one blocker'),
+  'on-track': ({ activity, hasBlockers }) => [
+    ...errorsIf(activity.isStale, staleError(activity)),
+    ...errorsIf(hasBlockers, 'You listed blockers: use at-risk or blocked'),
+  ],
+  'at-risk': ({ activity, hasBlockers }) =>
+    errorsIf(!activity.isStale && !hasBlockers, noRiskError(activity)),
+}
+
+const toneErrors = (tone: StatusUpdateTone, facts: ToneFacts): string[] => {
+  const { task } = facts
+  if (tone !== 'done' && task.status === 'done') return [`Task ${task.id} is done: use tone done`]
+  if (tone !== 'done' && isDoneByFacts(task)) {
     return [`All subtasks of task ${task.id} are done: use tone done`]
   }
-
-  const errors: string[] = []
-  const hasBlockers = blockerCount > 0
-  if (tone === 'done') {
-    if (!isDoneByFacts(task)) errors.push(notDoneError(task))
-    if (hasBlockers) errors.push('A done task has no blockers: leave blockers empty')
-  }
-  if (tone === 'blocked' && !hasBlockers) errors.push('Tone blocked needs at least one blocker')
-  if (tone === 'on-track') {
-    if (activity.isStale) {
-      errors.push(
-        `No change for ${activity.lastActivityDays} days (stale from ${STALE_AFTER_DAYS}): use at-risk, or blocked if something blocks it`,
-      )
-    }
-    if (hasBlockers) errors.push('You listed blockers: use at-risk or blocked')
-  }
-  if (tone === 'at-risk' && !activity.isStale && !hasBlockers) {
-    errors.push(
-      `Nothing shows a risk: no blockers and the last change was ${activity.lastActivityDays} days ago`,
-    )
-  }
-  return errors
+  return TONE_CHECKS[tone](facts)
 }
 
 type ModelText = { field: string; text: string }
@@ -234,50 +233,58 @@ const toBasis = ({
   isStale: activity.isStale,
 })
 
+const rejected = (errors: string[]): RejectedSubmit => ({ accepted: false, errors })
+
+const idErrorsOf = (
+  citedIds: readonly CitedId[],
+  ownRows: ReadonlyMap<number, TaskView>,
+  context: StatusUpdateContext,
+): string[] => [
+  ...duplicateErrors(citedIds),
+  ...citedIds.flatMap((citedId) => citedIdError(citedId, ownRows, context) ?? []),
+]
+
+const allowedMentionIdsOf = (task: TaskDetail, citedIds: readonly CitedId[]): Set<number> =>
+  new Set([task.id, ...(task.parent ? [task.parent.id] : []), ...citedIds.map(({ id }) => id)])
+
+const acceptedUpdate = (
+  source: BasisSource,
+  language: TextLanguage,
+): SubmitResult<StatusUpdate> => {
+  const { tone, toneReason } = source.input
+  const basis = toBasis(source)
+  const message = composeStatusMessage({ ...source.input, basis }, language)
+  if (message.length > STATUS_MESSAGE_MAX_LENGTH) {
+    return rejected([messageTooLongError(message.length)])
+  }
+  return { accepted: true, value: { tone, toneReason, message, basis } }
+}
+
 const validateStatusUpdate = (
   rawInput: StatusUpdateInput,
   context: StatusUpdateContext,
 ): SubmitResult<StatusUpdate> => {
   const parsed = StatusUpdateInputSchema.safeParse(rawInput)
-  if (!parsed.success) {
-    return { accepted: false, errors: parsed.error.issues.map(formatIssue) }
-  }
+  if (!parsed.success) return rejected(parsed.error.issues.map(formatIssue))
   const { task, targetId } = context
-  if (!task) return { accepted: false, errors: [`Task ${targetId} no longer exists`] }
-  if (!context.hasReadTask) {
-    return { accepted: false, errors: [`Call get_task with id ${targetId} before you submit`] }
-  }
+  if (!task) return rejected([`Task ${targetId} no longer exists`])
+  if (!context.hasReadTask) return rejected([`Call get_task with id ${targetId} before you submit`])
 
   const input = parsed.data
   const citedIds = citedIdsOf(input)
   const ownRows = ownRowsOf(task)
-  const idErrors = [
-    ...duplicateErrors(citedIds),
-    ...citedIds.flatMap((citedId) => citedIdError(citedId, ownRows, context) ?? []),
-  ]
-  if (idErrors.length > 0) return { accepted: false, errors: idErrors }
+  const idErrors = idErrorsOf(citedIds, ownRows, context)
+  if (idErrors.length > 0) return rejected(idErrors)
 
   const activity = activityOf(task, context.now)
-  const allowedMessageIds = new Set([
-    targetId,
-    ...(task.parent ? [task.parent.id] : []),
-    ...citedIds.map(({ id }) => id),
-  ])
   const errors = [
-    ...toneErrors(input.tone, input.blockers.length, task, activity),
-    ...textErrors(input, allowedMessageIds),
+    ...toneErrors(input.tone, { task, activity, hasBlockers: input.blockers.length > 0 }),
+    ...textErrors(input, allowedMentionIdsOf(task, citedIds)),
   ]
-  if (errors.length > 0) return { accepted: false, errors }
+  if (errors.length > 0) return rejected(errors)
 
-  const basis = toBasis({ input, task, ownRows, blockerTasks: context.blockerTasks, activity })
-  const message = composeStatusMessage({ ...input, basis }, context.language)
-  if (message.length > STATUS_MESSAGE_MAX_LENGTH) {
-    return { accepted: false, errors: [messageTooLongError(message.length)] }
-  }
-  return {
-    accepted: true,
-    value: { tone: input.tone, toneReason: input.toneReason, message, basis },
-  }
+  const { blockerTasks } = context
+  return acceptedUpdate({ input, task, ownRows, blockerTasks, activity }, context.language)
 }
 
 export { validateStatusUpdate }
