@@ -2,6 +2,8 @@
 
 Raw material for `AGENT_LOG.md`.
 
+Oleksandr's chat quotes that were in Russian or mixed Russian and Ukrainian are translated into Ukrainian.
+
 ## Who did what
 
 | Role | Agent | What |
@@ -14,11 +16,11 @@ Raw material for `AGENT_LOG.md`.
 
 The PR4 draft of the prioritize prompt said "in the language the tasks are written in". On the seed (12 of 14 titles English) `gemini-3.5-flash-lite` answered in Ukrainian in the first PR4 run. The fix `fc113b7` ("the language most task titles use") gave English in the second PR4 run and Ukrainian again in PR5. A model judging the language itself is not reliable.
 
-Oleksandr's decisions (2026-11-28, verbatim):
+Oleksandr's decisions (2026-11-28, translated into Ukrainian):
 
 - On the PR6 instruction line "Call exactly one of ask_clarification or submit_subtasks, alone in its step.": «да» — keep it.
-- On the language: «язик тілки на яком спілкуеться юзер» (only the language the user speaks). Asked what signal defines it, he chose "the language of the user's text" over the browser language and "always English".
-- Later: «так ми спілкуемось Укриїнською і яко людина пише ркскою ок це его вибір но  доках і тд повина бути англ мова» — agents reply in the user's language, Russian included; repo docs are English. The docs translation is the next PR.
+- On the language: «мова тільки та, якою спілкується юзер» (only the language the user speaks). Asked what signal defines it, he chose "the language of the user's text" over the browser language and "always English".
+- Later: «так, ми спілкуємось українською, і якщо людина пише російською — ок, це її вибір, але в доках і т. д. повинна бути англійська мова» — agents reply in the user's language, Russian included; repo docs are English. The docs translation is the next PR.
 
 So the code decides the language from the user's text, and the prompt names it.
 

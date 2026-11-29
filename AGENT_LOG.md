@@ -2,6 +2,8 @@
 
 Claude drafted this file. It was a `developer` sub-agent working on a task from the tech-lead session of the harness, and it used only the per-PR logs in [`docs/agent-log/`](docs/agent-log/), the git history and the code. Oleksandr reviewed and approved it before merge.
 
+Oleksandr's chat quotes that were in Russian or mixed Russian and Ukrainian are translated into Ukrainian.
+
 This is the short version. Each PR log has the full prompts, every first-try error, the review tables and what was not checked. The agent design is in the README: [How the agents work](README.md#how-the-agents-work) and [Wrong results on the real model](README.md#wrong-results-on-the-real-model).
 
 ## Setup
@@ -38,14 +40,14 @@ The design planned 7 PRs. PR8 to PR14 came later: PR8 from the real Gemini runs,
 
 ## Key prompts
 
-The quoted text is verbatim. `[…]` marks skipped lines or the skipped part of a line.
+The quoted text is verbatim, except Oleksandr's chat quotes in Russian or mixed Russian and Ukrainian, which are translated into Ukrainian. `[…]` marks skipped lines or the skipped part of a line.
 
 ### 1. Oleksandr to the tech lead: the task statement
 
 From [PR0](docs/agent-log/PR0-research.md), section "Prompts" (English gloss there):
 
-> Стек  некст и нест ( нест беремо бо це кращий інструмент для ноди) база постгрест и орм дріщл бо він краще читаеться
-> по АІ агентам робимо на бесплатних апі тобіш джимінай […]
+> Стек — Next і Nest (Nest беремо, бо це кращий інструмент для Node), база Postgres і ORM Drizzle, бо він краще читається
+> по AI-агентах робимо на безкоштовних API, тобто Gemini […]
 
 (Stack: Next and Nest, because Nest is the better tool for Node; Postgres and Drizzle, because it reads better. The AI agents use free APIs, that is Gemini.)
 
@@ -124,7 +126,7 @@ The PR8 tests were not the only ones. Reviewers found lines that could break wit
 
 | What happened | How it was caught | Fix | Log |
 |---|---|---|---|
-| PR0: it pulled the previous HOLYWATER test task from memory | Oleksandr: «єто новое тестовое по холивотеру» (this is the new HOLYWATER test task) | A separate memory note | [PR0](docs/agent-log/PR0-research.md) |
+| PR0: it pulled the previous HOLYWATER test task from memory | Oleksandr: «це нове тестове по HOLYWATER» (this is the new HOLYWATER test task) | A separate memory note | [PR0](docs/agent-log/PR0-research.md) |
 | PR0 and PR1 logs: the architect's fallback formula was listed under "not delegated" although Oleksandr only approved it, a prompt marked "verbatim" was cut with ellipses, "4 commits" instead of 6 | Oleksandr asked it to check the logs against the chat | `81375c7`, history not rewritten | [PR2](docs/agent-log/PR2.md) |
 | PR1: its own task asked for ESLint 9, which is no longer supported | The developer reported it | Moved to ESLint 10 | [PR1](docs/agent-log/PR1.md) |
 | PR4: it told the developer that a test of a submit with a string `taskId` would turn red without `outcome.isError \|\|`. It stayed green | The developer, by mutation | The developer added a test with an `execute` that throws, which does turn red (`16fd200`) | [PR4](docs/agent-log/PR4.md) |
@@ -152,9 +154,9 @@ The Why column uses only reasons written in the logs.
 
 Delegated in the end, although the first plan said otherwise:
 
-- **The agents' system prompts.** PR0 planned that a coding agent writes the draft and Oleksandr edits the final version. In PR4 the tech lead said it would leave the prompt to him, and he answered «а сам поправить файл що не можеш» (can't you fix the file yourself). After that the prompt changes were made by agents: the tech lead in PR4, the developers in PR6 and PR8.
-- **This file.** PR7 says Oleksandr would write `AGENT_LOG.md` without AI. After PR11 he decided to let Claude draft it: «так по идее ти це можеш сам зробити» (well, you could actually do this yourself). That is why the first line says so. The tech lead declined to draft the "Decisions and trade-offs" section, because the task requires it without AI.
-- **The "Decisions and trade-offs" section.** After PR12 Oleksandr changed the plan: «так давай его вместе напишем не ти сам я тебе всю инфу а ти сделаешь структурировано» (let's write it together, not you alone: I give you all the info and you structure it). He dictated the decisions and reasons; Claude put them into a table and added the "What it costs" column from facts in the README and the research log. The section says so in its first line ([PR13](docs/agent-log/PR13.md)).
+- **The agents' system prompts.** PR0 planned that a coding agent writes the draft and Oleksandr edits the final version. In PR4 the tech lead said it would leave the prompt to him, and he answered «а сам поправити файл що, не можеш» (can't you fix the file yourself). After that the prompt changes were made by agents: the tech lead in PR4, the developers in PR6 and PR8.
+- **This file.** PR7 says Oleksandr would write `AGENT_LOG.md` without AI. After PR11 he decided to let Claude draft it: «так, по ідеї, ти це можеш сам зробити» (well, you could actually do this yourself). That is why the first line says so. The tech lead declined to draft the "Decisions and trade-offs" section, because the task requires it without AI.
+- **The "Decisions and trade-offs" section.** After PR12 Oleksandr changed the plan: «так, давай його разом напишемо, не ти сам: я тобі всю інфу, а ти зробиш структуровано» (let's write it together, not you alone: I give you all the info and you structure it). He dictated the decisions and reasons; Claude put them into a table and added the "What it costs" column from facts in the README and the research log. The section says so in its first line ([PR13](docs/agent-log/PR13.md)).
 
 ## What did not work well
 

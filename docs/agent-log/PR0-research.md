@@ -1,6 +1,8 @@
 # PR0 — research and design (2026-11-25 – 2026-11-26)
 
-Raw material for `AGENT_LOG.md`. Oleksandr's prompts are quoted verbatim, as they are.
+Raw material for `AGENT_LOG.md`. Oleksandr's prompts in Ukrainian are quoted verbatim, as they are.
+
+Oleksandr's chat quotes that were in Russian or mixed Russian and Ukrainian are translated into Ukrainian.
 
 ## Tools
 
@@ -17,12 +19,12 @@ The agents ran one at a time: the laptop has little RAM (1.9 GB free).
 
 Task statement to the tech lead:
 
-> ну давай будемо це фільтрувати но як ти кажеш
-> Так тепер задпча зроби повний ресерчь по задачи
-> Стек  некст и нест ( нест беремо бо це кращий інструмент для ноди) база постгрест и орм дріщл бо він краще читаеться
-> по АІ агентам робимо на бесплатних апі тобіш джимінай, і зроби ресерчь по лібі що в артифакту  дуже цікава
+> ну давай будемо це фільтрувати, але як ти кажеш
+> Так, тепер задача: зроби повний ресерч по задачі
+> Стек — Next і Nest (Nest беремо, бо це кращий інструмент для Node), база Postgres і ORM Drizzle, бо він краще читається
+> по AI-агентах робимо на безкоштовних API, тобто Gemini, і зроби ресерч по лібі, що в артефакті, дуже цікава
 >
-> і так як робимо ресерч запускаемо саб агентів, архитектора точно, тім ліда, доречі в моїх харнесах вони е, харнеси в клауд агентс репе , і подумай що ще буде корисно також в клауд агентс е бмад там е багато корисного
+> і, так як робимо ресерч, запускаємо сабагентів, архітектора точно, тімліда, до речі, в моїх харнесах вони є, харнеси в репо claude_agents, і подумай, що ще буде корисно, також у claude_agents є BMAD, там багато корисного
 
 (In English: "ok, let's filter it, but the way you say. So now the task: do full research on the task. Stack: Next and Nest (we take Nest because it is the better tool for Node), database Postgres and ORM Drizzle because it reads better. For the AI agents we use free APIs, i.e. Gemini, and research the library in the artifact, very interesting. And since we are doing research, we launch sub-agents, the architect for sure, the team lead, by the way they are in my harnesses, the harnesses are in the claude agents repo, and think what else would be useful, claude agents also has BMAD, there is a lot of useful stuff there.")
 
@@ -44,8 +46,8 @@ The tech lead turned the task statement into a brief (`BRIEF.md`) and a separate
 
 | What happened | Who noticed | What changed |
 |---|---|---|
-| The tech lead pulled the previous HOLYWATER test task (video-agent) from memory | Oleksandr: «єто новое тестовое по холивотеру» (this is the new HOLYWATER test task) | A separate memory note about the new task |
-| The tech lead described a PR review at a stage when there was no code yet | Oleksandr: «так тут ревьвить нечего))» ("there is nothing to review here") | Only the design review was kept at the plan stage |
+| The tech lead pulled the previous HOLYWATER test task (video-agent) from memory | Oleksandr: «це нове тестове по HOLYWATER» (this is the new HOLYWATER test task) | A separate memory note about the new task |
+| The tech lead described a PR review at a stage when there was no code yet | Oleksandr: «так тут ревʼюїти нічого))» ("there is nothing to review here") | Only the design review was kept at the plan stage |
 | The first plan said "Gemini 2.5 is shut down on 1 December 2026" | Researcher: that is the earliest date, and only for `2.5-pro` and `2.5-flash` | Default model `gemini-3.5-flash-lite`, and for a reason, not because of the date: 2.5 cannot combine tools and structured output |
 | The research named package versions | The tech lead did not take it on trust and checked `npm view ai`, `drizzle-orm`, `@nestjs/core` | The versions matched |
 | The architect's plan did not fit the budget: AGENT_LOG and README were not in the estimate, really 11–12 hours | Adversarial reviewer | Scope A + B + docs, C cut with an explanation, D only if time is left |

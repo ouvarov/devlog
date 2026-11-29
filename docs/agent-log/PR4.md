@@ -2,6 +2,8 @@
 
 Raw material for `AGENT_LOG.md`.
 
+Oleksandr's chat quotes that were in Russian or mixed Russian and Ukrainian are translated into Ukrainian.
+
 ## Who did what
 
 PR: https://github.com/ouvarov/devlog/pull/4
@@ -90,7 +92,7 @@ The agent checked the AI SDK v7 API against the installed `.d.ts` before writing
 | What happened | How it was noticed | What was fixed |
 |---|---|---|
 | The tech lead asked for a test of a submit with a string `taskId` and said it would turn red without `outcome.isError \|\|`. In fact it stayed green: for such a call the SDK puts an error string in the result, and it is "not accepted" anyway | The developer checked it with a mutation | The developer kept this test and added another one, with an `execute` that throws. That one turns red on the mutation (`16fd200`) |
-| The tech lead promised not to touch the prompt, because Oleksandr edits it. Oleksandr answered: «а сам поправить файл що не можеш» (can't you fix the file yourself) | Oleksandr | The tech lead made the prompt fix, see below |
+| The tech lead promised not to touch the prompt, because Oleksandr edits it. Oleksandr answered: «а сам поправити файл що, не можеш» (can't you fix the file yourself) | Oleksandr | The tech lead made the prompt fix, see below |
 
 ## The agent's prompt: draft and fix
 
