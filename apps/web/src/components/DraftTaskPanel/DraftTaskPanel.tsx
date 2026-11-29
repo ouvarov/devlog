@@ -13,10 +13,9 @@ import { getMaxSteps } from '@/utils/agents'
 type DraftTaskPanelProps = {
   onApply: (proposal: DraftTaskProposal) => void
   onBack: () => void
-  onClose: () => void
 }
 
-const DraftTaskPanel: FC<DraftTaskPanelProps> = ({ onApply, onBack, onClose }) => {
+const DraftTaskPanel: FC<DraftTaskPanelProps> = ({ onApply, onBack }) => {
   const draftTask = useDraftTask()
   const { data: agentsInfo } = useAgentsInfo()
   const { state } = draftTask
@@ -34,7 +33,6 @@ const DraftTaskPanel: FC<DraftTaskPanelProps> = ({ onApply, onBack, onClose }) =
       onRetry={draftTask.retry}
       onApply={onApply}
       onBack={onBack}
-      onClose={onClose}
     />
   )
 }

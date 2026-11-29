@@ -31,7 +31,6 @@ const renderState = (state: DraftTaskState, isNotConfigured = false) =>
       onRetry={() => {}}
       onApply={() => {}}
       onBack={() => {}}
-      onClose={() => {}}
     />,
   )
 

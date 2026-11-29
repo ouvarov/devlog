@@ -106,11 +106,7 @@ const AddTaskButton: FC<AddTaskButtonProps> = ({ parentId }) => {
           />
         </div>
         {view === 'assist' && (
-          <DraftTaskPanel
-            onApply={handleApply}
-            onBack={() => setView('form')}
-            onClose={handleClose}
-          />
+          <DraftTaskPanel onApply={handleApply} onBack={() => setView('form')} />
         )}
       </Dialog>
     </>

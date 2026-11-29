@@ -26,7 +26,6 @@ type DraftTaskViewProps = {
   onRetry: () => void
   onApply: (proposal: Proposal) => void
   onBack: () => void
-  onClose: () => void
 }
 
 const DraftTaskView: FC<DraftTaskViewProps> = ({
@@ -40,7 +39,6 @@ const DraftTaskView: FC<DraftTaskViewProps> = ({
   onRetry,
   onApply,
   onBack,
-  onClose,
 }) => {
   const phaseRef = useRef<HTMLDivElement>(null)
 
@@ -108,7 +106,7 @@ const DraftTaskView: FC<DraftTaskViewProps> = ({
         )}
 
         {state.phase === 'error' && (
-          <DecomposeError error={state.error} onRetry={onRetry} onClose={onClose} />
+          <DecomposeError error={state.error} onRetry={onRetry} onClose={onBack} />
         )}
       </div>
     </div>
