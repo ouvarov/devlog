@@ -162,9 +162,9 @@ describe('validateStatusUpdate', () => {
   })
 
   it('rejects an id listed twice', () => {
-    expect(errorsOf(updateWith({ doneIds: [DONE_SUBTASK_ID], nextIds: [DONE_SUBTASK_ID] }))).toEqual(
-      expect.arrayContaining([`Task ${DONE_SUBTASK_ID} is listed twice`]),
-    )
+    expect(
+      errorsOf(updateWith({ doneIds: [DONE_SUBTASK_ID], nextIds: [DONE_SUBTASK_ID] })),
+    ).toEqual(expect.arrayContaining([`Task ${DONE_SUBTASK_ID} is listed twice`]))
   })
 
   it('rejects an id that no tool returned in this run', () => {
@@ -212,7 +212,10 @@ describe('validateStatusUpdate', () => {
       `Task ${OTHER_ID} is done and no longer blocks`,
     ],
   ])('rejects %s', (_case, blockerTask, error) => {
-    const context: StatusUpdateContext = { ...CONTEXT, blockerTasks: new Map([[OTHER_ID, blockerTask]]) }
+    const context: StatusUpdateContext = {
+      ...CONTEXT,
+      blockerTasks: new Map([[OTHER_ID, blockerTask]]),
+    }
     const blockers = [{ text: 'Waiting for mail access', taskId: OTHER_ID }]
 
     expect(errorsOf(updateWith({ tone: 'blocked', blockers }), context)).toEqual([error])
@@ -262,7 +265,11 @@ describe('validateStatusUpdate', () => {
       ...TASK,
       subtasks: TASK.subtasks.map((subtask) => ({ ...subtask, status: 'done' })),
     }
-    const input = updateWith({ tone: 'done', doneIds: [DONE_SUBTASK_ID, TODO_SUBTASK_ID], nextIds: [] })
+    const input = updateWith({
+      tone: 'done',
+      doneIds: [DONE_SUBTASK_ID, TODO_SUBTASK_ID],
+      nextIds: [],
+    })
 
     expect(validateStatusUpdate(input, { ...CONTEXT, task }).accepted).toBe(true)
   })
@@ -328,7 +335,10 @@ describe('validateStatusUpdate', () => {
 
     const result = validateStatusUpdate(input, { ...CONTEXT, task })
 
-    expect(result.accepted && result.value.basis.parent).toEqual({ id: PARENT_ID, title: 'Q4 goals' })
+    expect(result.accepted && result.value.basis.parent).toEqual({
+      id: PARENT_ID,
+      title: 'Q4 goals',
+    })
   })
 
   it.each(['Heads up @here', 'Ping @Channel', '<!everyone> look'])(

@@ -20,7 +20,11 @@ const taskViewWith = (id: number, title: string): TaskView => ({
   completedAt: null,
 })
 
-const taskWith = (title: string, description: string, subtaskTitles: string[] = []): TaskDetail => ({
+const taskWith = (
+  title: string,
+  description: string,
+  subtaskTitles: string[] = [],
+): TaskDetail => ({
   ...taskViewWith(3, title),
   description,
   subtasks: subtaskTitles.map((subtaskTitle, index) => ({

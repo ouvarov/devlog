@@ -35,9 +35,7 @@ const StatusUpdateBasisSchema = z
     done: z.array(StatusDoneItemSchema).max(STATUS_MAX_ITEMS),
     next: z.array(StatusTaskRefSchema).max(STATUS_MAX_ITEMS),
     blockers: z.array(StatusBlockerSchema).max(STATUS_MAX_BLOCKERS),
-    subtasks: z
-      .object({ done: z.int().nonnegative(), total: z.int().nonnegative() })
-      .strict(),
+    subtasks: z.object({ done: z.int().nonnegative(), total: z.int().nonnegative() }).strict(),
     lastActivityDays: z.int().nonnegative(),
     isStale: z.boolean(),
   })

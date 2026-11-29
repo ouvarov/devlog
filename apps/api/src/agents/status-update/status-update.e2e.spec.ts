@@ -212,7 +212,11 @@ describe('POST /agents/status-update (e2e)', () => {
       })
       expect(response.meta).toMatchObject({ source: 'llm', stoppedBy: 'submitted', steps: 2 })
       expect(traceToolNamesOf(response)).toEqual(['get_task', 'submit_status_update'])
-      expect(toolNamesOf(modelCalls[0])).toEqual(['get_task', 'search_tasks', 'submit_status_update'])
+      expect(toolNamesOf(modelCalls[0])).toEqual([
+        'get_task',
+        'search_tasks',
+        'submit_status_update',
+      ])
     })
 
     it('reads a task whose subtasks are all done as done', async () => {
@@ -301,7 +305,10 @@ describe('POST /agents/status-update (e2e)', () => {
         'an id no tool returned',
         () => [
           readStep(taskIds.mixed),
-          submitStep({ doneIds: [taskIds.mixedDone], nextIds: [taskIds.mixedTodo, taskIds.blocker] }),
+          submitStep({
+            doneIds: [taskIds.mixedDone],
+            nextIds: [taskIds.mixedTodo, taskIds.blocker],
+          }),
         ],
         () => `Task ${taskIds.blocker} was not returned by get_task or search_tasks`,
       ],

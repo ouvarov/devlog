@@ -16,7 +16,11 @@ import {
 import type { TasksReader } from '../../tasks/tasks.reader.js'
 import { type AgentToolkit, toolkitOf } from '../runtime/agent-toolkit.js'
 import type { SubmitResult } from '../runtime/submit-result.js'
-import { SEARCH_TASKS_TOOL, type ToolError, createSearchTasksTool } from '../tools/search-tasks.tool.js'
+import {
+  SEARCH_TASKS_TOOL,
+  type ToolError,
+  createSearchTasksTool,
+} from '../tools/search-tasks.tool.js'
 import { daysSince } from '../tools/task-age.js'
 import { type TaskDetailOutput, toTaskDetailOutput } from '../tools/task-rows.js'
 import { activityOf } from './task-activity.js'
@@ -24,7 +28,11 @@ import { type StatusUpdateInput, validateStatusUpdate } from './validate-status-
 
 const GET_TASK_TOOL = 'get_task'
 const SUBMIT_STATUS_UPDATE_TOOL = 'submit_status_update'
-const STATUS_UPDATE_TOOL_NAMES = [GET_TASK_TOOL, SEARCH_TASKS_TOOL, SUBMIT_STATUS_UPDATE_TOOL] as const
+const STATUS_UPDATE_TOOL_NAMES = [
+  GET_TASK_TOOL,
+  SEARCH_TASKS_TOOL,
+  SUBMIT_STATUS_UPDATE_TOOL,
+] as const
 
 type StatusTaskOutput = TaskDetailOutput & {
   lastActivityDays: number

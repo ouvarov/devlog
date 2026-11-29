@@ -9,8 +9,8 @@ import {
   type StatusUpdate,
   type StatusUpdateBasis,
   StatusUpdateSchema,
-  StatusUpdateToneSchema,
   type StatusUpdateTone,
+  StatusUpdateToneSchema,
   type TaskDetail,
   TaskIdSchema,
   type TaskView,
@@ -153,7 +153,9 @@ const toneErrors = (
 }
 
 const messageErrors = (message: string, allowedIds: ReadonlySet<number>): string[] => {
-  const mentionedIds = new Set([...message.matchAll(MESSAGE_TASK_MENTION)].map(([, id]) => Number(id)))
+  const mentionedIds = new Set(
+    [...message.matchAll(MESSAGE_TASK_MENTION)].map(([, id]) => Number(id)),
+  )
   const errors = [...mentionedIds]
     .filter((id) => !allowedIds.has(id))
     .map((id) => `The message mentions #${id}, which is not in doneIds, nextIds or blockers`)
