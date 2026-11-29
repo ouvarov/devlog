@@ -77,7 +77,9 @@ const SubmitStatusUpdateInputSchema = z.object({
       z.object({
         text: z
           .string()
-          .describe(`What blocks the work, one line, at most ${STATUS_BLOCKER_MAX_LENGTH} characters`),
+          .describe(
+            `What blocks the work, one line, at most ${STATUS_BLOCKER_MAX_LENGTH} characters`,
+          ),
         taskId: TaskIdSchema.optional().describe(
           'Only for another task that get_task or search_tasks returned',
         ),
