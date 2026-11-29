@@ -97,7 +97,7 @@ describe('DraftTaskView', () => {
     expect(markup).toMatch(/>To do<\/span>/)
     expect(markup).toMatch(/>High<\/span>/)
     expect(markup).toMatch(/<button[^>]*>Use this<\/button>/)
-    expect(markup).not.toContain('Create anyway')
+    expect(markup).not.toContain('Use as new task')
     expect(markup).toContain('gemini-3.5-flash-lite')
   })
 
@@ -110,12 +110,12 @@ describe('DraftTaskView', () => {
     expect(markup).toContain('Use this')
   })
 
-  it('offers Open task and Create anyway for a duplicate, with its status', () => {
+  it('offers Open task and Use as new task for a duplicate, with its status', () => {
     const markup = renderState(answered(DUPLICATE_RESPONSE))
 
     expect(markup).toMatch(/Looks like a duplicate of <a[^>]*href="\/tasks\/2"[^>]*>#2 Fix flaky/)
     expect(markup).toMatch(/<a[^>]*href="\/tasks\/2"[^>]*>Open task<\/a>/)
-    expect(markup).toMatch(/<button[^>]*>Create anyway<\/button>/)
+    expect(markup).toMatch(/<button[^>]*>Use as new task<\/button>/)
     expect(markup).not.toContain('Use this')
   })
 

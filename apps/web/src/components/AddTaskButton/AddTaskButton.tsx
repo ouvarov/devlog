@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { type FC, useEffect, useRef, useState } from 'react'
 
-import type { DraftTaskProposal, TaskParent } from '@devlog/shared'
+import type { DraftDuplicateOf, DraftTaskProposal, TaskParent } from '@devlog/shared'
 
 import { Button } from '@/components/Button/Button'
 import { Dialog } from '@/components/Dialog/Dialog'
@@ -11,7 +11,7 @@ import { DraftTaskPanel } from '@/components/DraftTaskPanel/DraftTaskPanel'
 import { TaskForm } from '@/components/TaskForm/TaskForm'
 import { useCreateTask } from '@/hooks/useCreateTask'
 import type { TaskFormValues } from '@/types/taskForm'
-import { formParentOf, toTaskFormValues } from '@/utils/draftTask'
+import { duplicateOfProposal, formParentOf, toTaskFormValues } from '@/utils/draftTask'
 import { EMPTY_TASK_FORM, getSubmitErrors, toCreateTaskInput } from '@/utils/taskForm'
 
 import styles from './AddTaskButton.module.scss'
@@ -37,6 +37,7 @@ const AddTaskButton: FC<AddTaskButtonProps> = ({ parentId }) => {
   const [view, setView] = useState<DialogView>('form')
   const [formValues, setFormValues] = useState<TaskFormValues>(EMPTY_TASK_FORM)
   const [formParent, setFormParent] = useState<TaskParent | null>(null)
+  const [duplicateOf, setDuplicateOf] = useState<DraftDuplicateOf | null>(null)
   const [formKey, setFormKey] = useState(0)
   const formViewRef = useRef<HTMLDivElement>(null)
   const assistViewRef = useRef<HTMLDivElement>(null)
@@ -51,11 +52,13 @@ const AddTaskButton: FC<AddTaskButtonProps> = ({ parentId }) => {
     setView('form')
     setFormValues(EMPTY_TASK_FORM)
     setFormParent(null)
+    setDuplicateOf(null)
   }
 
   const handleApply = (proposal: DraftTaskProposal) => {
     setFormValues(toTaskFormValues(proposal))
     setFormParent(formParentOf(proposal))
+    setDuplicateOf(duplicateOfProposal(proposal))
     setFormKey((key) => key + 1)
     setView('form')
   }
@@ -96,16 +99,26 @@ const AddTaskButton: FC<AddTaskButtonProps> = ({ parentId }) => {
             </div>
           )}
           {formParent && (
-            <div className={styles.parent}>
-              <p className={styles.parentText}>
+            <div className={styles.note}>
+              <p className={styles.noteText}>
                 Subtask of{' '}
-                <Link href={`/tasks/${formParent.id}`} className={styles.parentLink}>
+                <Link href={`/tasks/${formParent.id}`} className={styles.noteLink}>
                   #{formParent.id} {formParent.title}
                 </Link>
               </p>
               <Button variant="ghost" onClick={handleMakeTopLevel}>
                 Make it top-level
               </Button>
+            </div>
+          )}
+          {duplicateOf && (
+            <div className={styles.note}>
+              <p className={styles.noteText}>
+                Possible duplicate of{' '}
+                <Link href={`/tasks/${duplicateOf.id}`} className={styles.noteLink}>
+                  #{duplicateOf.id} {duplicateOf.title}
+                </Link>
+              </p>
             </div>
           )}
           <TaskForm

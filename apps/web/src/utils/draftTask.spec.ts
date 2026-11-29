@@ -10,6 +10,7 @@ import {
 } from '@/fixtures/draftTaskResponse'
 
 import {
+  duplicateOfProposal,
   formParentOf,
   toClarifiedRequest,
   toSkipRequest,
@@ -111,5 +112,13 @@ describe('formParentOf', () => {
     })
     expect(formParentOf(proposalOf(NEW_RESPONSE))).toBeNull()
     expect(formParentOf(proposalOf(DUPLICATE_RESPONSE))).toBeNull()
+  })
+})
+
+describe('duplicateOfProposal', () => {
+  it('gives the existing task only for a duplicate', () => {
+    expect(duplicateOfProposal(proposalOf(DUPLICATE_RESPONSE))).toMatchObject({ id: 2 })
+    expect(duplicateOfProposal(proposalOf(NEW_RESPONSE))).toBeNull()
+    expect(duplicateOfProposal(proposalOf(SUBTASK_RESPONSE))).toBeNull()
   })
 })

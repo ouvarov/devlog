@@ -1,4 +1,5 @@
 import {
+  type DraftDuplicateOf,
   type DraftTaskProposal,
   type DraftTaskRequest,
   DraftTaskRequestSchema,
@@ -51,4 +52,14 @@ const toTaskFormValues = ({
 const formParentOf = (proposal: DraftTaskProposal): TaskParent | null =>
   proposal.decision === 'subtask' ? proposal.parent : null
 
-export { formParentOf, toClarifiedRequest, toSkipRequest, toStartRequest, toTaskFormValues }
+const duplicateOfProposal = (proposal: DraftTaskProposal): DraftDuplicateOf | null =>
+  proposal.decision === 'duplicate' ? proposal.duplicateOf : null
+
+export {
+  duplicateOfProposal,
+  formParentOf,
+  toClarifiedRequest,
+  toSkipRequest,
+  toStartRequest,
+  toTaskFormValues,
+}

@@ -14,7 +14,7 @@
   display: flex;
 }
 
-.parent {
+.note {
   display: flex;
   flex-wrap: wrap;
   gap: $indent-2;
@@ -25,11 +25,11 @@
   border-radius: $radius-control;
 }
 
-.parentText {
+.noteText {
   margin: 0;
   overflow-wrap: anywhere;
 }
 
-.parentLink {
+.noteLink {
   color: color('accent');
 }

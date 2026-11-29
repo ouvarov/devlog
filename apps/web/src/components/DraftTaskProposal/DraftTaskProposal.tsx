@@ -107,7 +107,7 @@ const DraftTaskProposal: FC<DraftTaskProposalProps> = ({ proposal, onApply, onBa
         <Button onClick={onBack}>Back to the form</Button>
         {isDuplicate ? (
           <>
-            <Button onClick={onApply}>Create anyway</Button>
+            <Button onClick={onApply}>Use as new task</Button>
             <Link
               href={getTaskHref(proposal.duplicateOf.id)}
               className={getButtonClassName('primary')}
