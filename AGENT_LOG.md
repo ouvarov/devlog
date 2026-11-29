@@ -31,7 +31,7 @@ The agents ran one at a time because the laptop has little free RAM ([PR0](docs/
 | [PR10](docs/agent-log/PR10.md) | Board usable on narrow screens | `frontend-developer`; `frontend-pr-reviewer` |
 | [PR11](docs/agent-log/PR11.md) | Task detail header on narrow screens | `frontend-developer`; `frontend-pr-reviewer` |
 | [PR12](docs/agent-log/PR12.md) | This file | `developer`; `generic-pr-reviewer` ×2 |
-| [PR13](docs/agent-log/PR13.md) | "Decisions and trade-offs" from Oleksandr's notes | tech lead; `generic-pr-reviewer` |
+| [PR13](docs/agent-log/PR13.md) | "Decisions and trade-offs" from Oleksandr's notes | `generic-pr-reviewer` ×2 |
 
 The design planned 7 PRs. PR8 to PR13 came later: PR8 from the real Gemini runs, PR9 from Oleksandr's docs decision, PR10 from the final browser test, PR11 from a PR10 review note, PR12 and PR13 from Oleksandr handing over the writing.
 

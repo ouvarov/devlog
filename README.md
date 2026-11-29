@@ -205,4 +205,4 @@ These are Oleksandr's decisions and reasons from the chat. Claude put them into 
 | **Mock model** | The agents can run without a key (`LLM_PROVIDER=mock`). | Mock answers show the flow, not the quality. |
 | **Agent output is checked, not trusted** | Every answer passes zod and checks against the database. Prioritization falls back to a formula. Nothing is written without the user's confirmation. | More code around each agent, and one extra click for the user. |
 | **Subtasks like in Jira**: a task with a `parentId` | It is convenient. | One level only: a subtask cannot have subtasks. |
-| **Agents answer in the user's language**, picked in code, not by the model ([PR8](docs/agent-log/PR8.md)) | The user should read the answer in the language they wrote in. | Only English, Ukrainian and Russian; any other language gets English. |
+| **Agents answer in the user's language**, picked in code, not by the model ([PR8](docs/agent-log/PR8.md)) | The user should read the answer in the language they wrote in. | Only English, Ukrainian and Russian; other Latin-script text gets English, other Cyrillic text gets Ukrainian. |
