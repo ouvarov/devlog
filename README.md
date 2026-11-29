@@ -195,14 +195,14 @@ How the product handles a wrong result:
 
 ## Decisions and trade-offs (Рішення і компроміси)
 
-These are Oleksandr's decisions, in his words from the chat; Claude put them into this structure.
+These are Oleksandr's decisions and reasons from the chat. Claude put them into this table and added the "What it costs" column from facts in this README and the research log. Two reasons, for the mock model and for checking agent output, he left to the README text ([PR13](docs/agent-log/PR13.md)).
 
 | Decision | Why | What it costs |
 |---|---|---|
-| **Next.js + NestJS + PostgreSQL + Drizzle** | Drizzle looks like SQL, so the queries are easy to read. | Drizzle is still 0.x (0.45); the 1.0 RC was skipped. |
-| **PGlite instead of a Postgres server** | For a test task it is enough: no Docker, no database to set up, `npm install && npm run dev` just works. | One process owns the data. Moving to a real server means swapping the driver ([Data storage](#data-storage)). |
+| **Next.js + NestJS + PostgreSQL + Drizzle** | Drizzle looks like SQL, so the queries are easy to read. | Drizzle is still 0.x (0.45); the 1.0 RC was skipped ([research](docs/agent-log/PR0-research.md)). |
+| **PGlite instead of a Postgres server**, so `npm install && npm run dev` is enough | For a test task it is enough: no Docker, no database to set up. | One process owns the data. Moving to a real server means swapping the driver ([Data storage](#data-storage)). |
 | **Gemini** | It has a free API, so the test task costs nothing. | Free-tier rate limits; on 429 the agents degrade ([Running notes](#running-notes-and-known-issues)). |
 | **Mock model** | The agents can run without a key (`LLM_PROVIDER=mock`). | Mock answers show the flow, not the quality. |
 | **Agent output is checked, not trusted** | Every answer passes zod and checks against the database. Prioritization falls back to a formula. Nothing is written without the user's confirmation. | More code around each agent, and one extra click for the user. |
-| **Subtasks like in Jira** | It is convenient: a subtask is a task with a `parentId`, one level deep. | No deeper nesting. |
-| **Agents answer in the user's language** | The user should read the answer in the language they wrote in. The code picks the language, not the model ([PR8](docs/agent-log/PR8.md)). | Only English, Ukrainian and Russian are detected. |
+| **Subtasks like in Jira**: a task with a `parentId` | It is convenient. | One level only: a subtask cannot have subtasks. |
+| **Agents answer in the user's language**, picked in code, not by the model ([PR8](docs/agent-log/PR8.md)) | The user should read the answer in the language they wrote in. | Only English, Ukrainian and Russian; any other language gets English. |

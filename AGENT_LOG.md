@@ -30,8 +30,10 @@ The agents ran one at a time because the laptop has little free RAM ([PR0](docs/
 | [PR9](docs/agent-log/PR9.md) | Docs translated to English | `developer`; `generic-pr-reviewer` |
 | [PR10](docs/agent-log/PR10.md) | Board usable on narrow screens | `frontend-developer`; `frontend-pr-reviewer` |
 | [PR11](docs/agent-log/PR11.md) | Task detail header on narrow screens | `frontend-developer`; `frontend-pr-reviewer` |
+| [PR12](docs/agent-log/PR12.md) | This file | `developer`; `generic-pr-reviewer` ×2 |
+| [PR13](docs/agent-log/PR13.md) | "Decisions and trade-offs" from Oleksandr's notes | tech lead; `generic-pr-reviewer` |
 
-The design planned 7 PRs. PR8 to PR11 came later: PR8 from the real Gemini runs, PR9 from Oleksandr's docs decision, PR10 from the final browser test, PR11 from a PR10 review note.
+The design planned 7 PRs. PR8 to PR13 came later: PR8 from the real Gemini runs, PR9 from Oleksandr's docs decision, PR10 from the final browser test, PR11 from a PR10 review note, PR12 and PR13 from Oleksandr handing over the writing.
 
 ## Key prompts
 
@@ -145,12 +147,13 @@ The Why column uses only reasons written in the logs.
 | All docs in the repo in English | Oleksandr | No reason recorded | [PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md) |
 | A final test of the whole app in a browser | Oleksandr asked for it | No reason recorded | [PR10](docs/agent-log/PR10.md) |
 | Merging the PRs into main | Oleksandr | No reason recorded | [PR1](docs/agent-log/PR1.md); «змержив» (merged) at the start of the PR2 to PR6 logs |
-| The README section "Decisions and trade-offs (Рішення і компроміси)" | Oleksandr | The task requires it to be written without AI | [PR7](docs/agent-log/PR7.md), [PR9](docs/agent-log/PR9.md) |
+| The decisions and reasons in the README section "Decisions and trade-offs (Рішення і компроміси)" | Oleksandr dictated them; Claude structured them into a table and added the cost column | The task requires the section without AI; in PR13 Oleksandr chose to dictate it instead | [PR7](docs/agent-log/PR7.md), [PR9](docs/agent-log/PR9.md), [PR13](docs/agent-log/PR13.md) |
 
 Delegated in the end, although the first plan said otherwise:
 
 - **The agents' system prompts.** PR0 planned that a coding agent writes the draft and Oleksandr edits the final version. In PR4 the tech lead said it would leave the prompt to him, and he answered «а сам поправить файл що не можеш» (can't you fix the file yourself). After that the prompt changes were made by agents: the tech lead in PR4, the developers in PR6 and PR8.
 - **This file.** PR7 says Oleksandr would write `AGENT_LOG.md` without AI. After PR11 he decided to let Claude draft it: «так по идее ти це можеш сам зробити» (well, you could actually do this yourself). That is why the first line says so. The tech lead declined to draft the "Decisions and trade-offs" section, because the task requires it without AI.
+- **The "Decisions and trade-offs" section.** After PR12 Oleksandr changed the plan: «так давай его вместе напишем не ти сам я тебе всю инфу а ти сделаешь структурировано» (let's write it together, not you alone: I give you all the info and you structure it). He dictated the decisions and reasons; Claude put them into a table and added the "What it costs" column from facts in the README and the research log. The section says so in its first line ([PR13](docs/agent-log/PR13.md)).
 
 ## What did not work well
 
