@@ -7,7 +7,7 @@ import type {
   TaskView,
 } from '@devlog/shared'
 
-import { daysSince } from './task-age.js'
+import { daysSince } from '../tools/task-age.js'
 
 const PRIORITY_WEIGHT: Readonly<Record<TaskPriority, number>> = { low: 1, medium: 2, high: 3 }
 const MAX_COUNTED_AGE_DAYS = 14

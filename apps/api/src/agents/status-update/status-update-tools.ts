@@ -1,0 +1,151 @@
+import { tool } from 'ai'
+import { z } from 'zod'
+
+import {
+  STATUS_BLOCKER_MAX_LENGTH,
+  STATUS_MAX_BLOCKERS,
+  STATUS_MAX_ITEMS,
+  STATUS_MESSAGE_MAX_LENGTH,
+  STATUS_REASON_MAX_LENGTH,
+  type StatusUpdate,
+  StatusUpdateToneSchema,
+  type TaskDetail,
+  TaskIdSchema,
+} from '@devlog/shared'
+
+import type { TasksReader } from '../../tasks/tasks.reader.js'
+import { type AgentToolkit, toolkitOf } from '../runtime/agent-toolkit.js'
+import type { SubmitResult } from '../runtime/submit-result.js'
+import { SEARCH_TASKS_TOOL, type ToolError, createSearchTasksTool } from '../tools/search-tasks.tool.js'
+import { daysSince } from '../tools/task-age.js'
+import { type TaskDetailOutput, toTaskDetailOutput } from '../tools/task-rows.js'
+import { activityOf } from './task-activity.js'
+import { type StatusUpdateInput, validateStatusUpdate } from './validate-status-update.js'
+
+const GET_TASK_TOOL = 'get_task'
+const SUBMIT_STATUS_UPDATE_TOOL = 'submit_status_update'
+const STATUS_UPDATE_TOOL_NAMES = [GET_TASK_TOOL, SEARCH_TASKS_TOOL, SUBMIT_STATUS_UPDATE_TOOL] as const
+
+type StatusTaskOutput = TaskDetailOutput & {
+  lastActivityDays: number
+  isStale: boolean
+  completedDaysAgo: number | null
+  doneSubtasks: number
+}
+
+const GetTaskInputSchema = z.object({
+  id: TaskIdSchema.describe('Task id from the prompt, a parentId or search_tasks'),
+})
+
+const SubmitStatusUpdateInputSchema = z.object({
+  tone: StatusUpdateToneSchema.describe(
+    'done: the work is finished; blocked: something named stops it now; at-risk: stale or slowed by a blocker; on-track: otherwise',
+  ),
+  toneReason: z
+    .string()
+    .describe(`The fact behind the tone, at most ${STATUS_REASON_MAX_LENGTH} characters`),
+  message: z
+    .string()
+    .describe(
+      `The Slack message, Slack mrkdwn, about 500 and at most ${STATUS_MESSAGE_MAX_LENGTH} characters`,
+    ),
+  doneIds: z
+    .array(z.int())
+    .describe(`Ids of done subtasks, or of the task itself; at most ${STATUS_MAX_ITEMS}`),
+  nextIds: z
+    .array(z.int())
+    .describe(`Ids of open subtasks in order, or of the task itself; at most ${STATUS_MAX_ITEMS}`),
+  blockers: z
+    .array(
+      z.object({
+        text: z
+          .string()
+          .describe(`What blocks the work, at most ${STATUS_BLOCKER_MAX_LENGTH} characters`),
+        taskId: z
+          .int()
+          .optional()
+          .describe('Only for another task that get_task or search_tasks returned'),
+      }),
+    )
+    .describe(`At most ${STATUS_MAX_BLOCKERS} blockers`),
+})
+
+const toStatusTaskOutput = (task: TaskDetail, now: Date): StatusTaskOutput => ({
+  ...toTaskDetailOutput(task, now),
+  ...activityOf(task, now),
+  completedDaysAgo: task.completedAt === null ? null : daysSince(task.completedAt, now),
+  doneSubtasks: task.subtasks.filter(({ status }) => status === 'done').length,
+})
+
+const distinctBlockerIdsOf = (input: StatusUpdateInput): number[] => [
+  ...new Set(input.blockers.flatMap(({ taskId }) => (taskId === undefined ? [] : [taskId]))),
+]
+
+const createStatusUpdateToolkit = (
+  tasksReader: TasksReader,
+  targetId: number,
+  now: Date,
+): AgentToolkit => {
+  const seenIds = new Set<number>()
+  const readTaskIds = new Set<number>()
+
+  const rememberTask = (task: TaskDetail): void => {
+    seenIds.add(task.id)
+    task.subtasks.forEach(({ id }) => seenIds.add(id))
+    if (task.parent) seenIds.add(task.parent.id)
+    readTaskIds.add(task.id)
+  }
+
+  const searchTasks = createSearchTasksTool(tasksReader, (rows) => {
+    rows.forEach(({ id }) => seenIds.add(id))
+  })
+
+  const getTask = tool({
+    description:
+      'Read one task with its description, parent, subtasks and how many days ago it last changed.',
+    inputSchema: GetTaskInputSchema,
+    execute: async ({ id }): Promise<StatusTaskOutput | ToolError> => {
+      const task = await tasksReader.findDetail(id)
+      if (!task) return { error: `Task ${id} not found` }
+
+      rememberTask(task)
+      return toStatusTaskOutput(task, now)
+    },
+  })
+
+  const submitStatusUpdate = tool({
+    description:
+      'Submit the status update. Answers accepted: true, or accepted: false with errors to fix before you submit again.',
+    inputSchema: SubmitStatusUpdateInputSchema,
+    execute: async (input): Promise<SubmitResult<StatusUpdate>> => {
+      // Read before the first await: a get_task call in the same step must not count,
+      // whichever database call finishes first.
+      const hasReadTask = readTaskIds.has(targetId)
+      const seenIdsBefore = new Set(seenIds)
+      const blockerIds = distinctBlockerIdsOf(input).slice(0, STATUS_MAX_BLOCKERS)
+      const [task, ...blockerTasks] = await Promise.all([
+        tasksReader.findDetail(targetId),
+        ...blockerIds.map((id) => tasksReader.findDetail(id)),
+      ])
+      return validateStatusUpdate(input, {
+        targetId,
+        task: task ?? null,
+        blockerTasks: new Map(blockerIds.map((id, index) => [id, blockerTasks[index] ?? null])),
+        hasReadTask,
+        seenIds: seenIdsBefore,
+        now,
+      })
+    },
+  })
+
+  return toolkitOf(
+    {
+      [GET_TASK_TOOL]: getTask,
+      [SEARCH_TASKS_TOOL]: searchTasks,
+      [SUBMIT_STATUS_UPDATE_TOOL]: submitStatusUpdate,
+    },
+    [SUBMIT_STATUS_UPDATE_TOOL],
+  )
+}
+
+export { createStatusUpdateToolkit, STATUS_UPDATE_TOOL_NAMES, SUBMIT_STATUS_UPDATE_TOOL }

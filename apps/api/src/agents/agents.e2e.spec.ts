@@ -167,6 +167,11 @@ describe('AgentsController (e2e)', () => {
             maxSteps: MAX_STEPS,
             tools: ['search_tasks', 'get_task', 'ask_clarification', 'submit_draft'],
           },
+          {
+            name: 'status-update',
+            maxSteps: MAX_STEPS,
+            tools: ['get_task', 'search_tasks', 'submit_status_update'],
+          },
         ],
       })
     })
@@ -389,6 +394,15 @@ describe('AgentsController without an LLM key (e2e)', () => {
     const response = await request(app.getHttpServer())
       .post('/agents/draft-task')
       .send({ text: 'Add a dark theme to the board' })
+      .expect(503)
+
+    expect(ApiErrorSchema.parse(response.body).code).toBe('LLM_NOT_CONFIGURED')
+  })
+
+  it('answers 503 for status-update before it looks the task up', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/agents/status-update')
+      .send({ taskId: MISSING_TASK_ID })
       .expect(503)
 
     expect(ApiErrorSchema.parse(response.body).code).toBe('LLM_NOT_CONFIGURED')

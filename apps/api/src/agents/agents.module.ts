@@ -7,10 +7,11 @@ import { AgentsService } from './agents.service.js'
 import { DecomposeAgent } from './decompose/decompose.agent.js'
 import { DraftTaskAgent } from './draft-task/draft-task.agent.js'
 import { PrioritizeAgent } from './prioritize/prioritize.agent.js'
+import { StatusUpdateAgent } from './status-update/status-update.agent.js'
 
 @Module({
   imports: [LlmModule, TasksModule],
   controllers: [AgentsController],
-  providers: [AgentsService, PrioritizeAgent, DecomposeAgent, DraftTaskAgent],
+  providers: [AgentsService, PrioritizeAgent, DecomposeAgent, DraftTaskAgent, StatusUpdateAgent],
 })
 export class AgentsModule {}

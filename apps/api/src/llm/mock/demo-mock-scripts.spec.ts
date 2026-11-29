@@ -8,6 +8,7 @@ import { pickDemoMockScript } from './demo-mock-scripts.js'
 import { DRAFT_TASK_MOCK_SCRIPT } from './draft-task-mock-script.js'
 import { PRIORITIZE_MOCK_SCRIPT } from './prioritize-mock-script.js'
 import type { MockCallOptions } from './scripted-model.js'
+import { STATUS_UPDATE_MOCK_SCRIPT } from './status-update-mock-script.js'
 
 const offering = (toolNames: string[]): MockCallOptions => ({
   prompt: [],
@@ -16,6 +17,16 @@ const offering = (toolNames: string[]): MockCallOptions => ({
 
 describe('pickDemoMockScript', () => {
   it.each([
+    [
+      'status-update when submit_status_update is offered with get_task and search_tasks',
+      ['get_task', 'search_tasks', 'submit_status_update'],
+      STATUS_UPDATE_MOCK_SCRIPT,
+    ],
+    [
+      'status-update when only submit_status_update is left',
+      ['submit_status_update'],
+      STATUS_UPDATE_MOCK_SCRIPT,
+    ],
     [
       'draft-task when submit_draft is offered with ask_clarification',
       ['search_tasks', 'get_task', 'ask_clarification', 'submit_draft'],

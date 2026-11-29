@@ -1,17 +1,16 @@
 import { tool } from 'ai'
 import { z } from 'zod'
 
-import {
-  type PrioritizePlan,
-  type TaskDetail,
-  TaskIdSchema,
-  TaskPrioritySchema,
-  type TaskView,
-} from '@devlog/shared'
+import { type PrioritizePlan, TaskIdSchema, TaskPrioritySchema } from '@devlog/shared'
 
 import type { TasksReader } from '../../tasks/tasks.reader.js'
 import type { SubmitResult } from '../runtime/submit-result.js'
-import { daysSince } from './task-age.js'
+import {
+  type CompactTaskRow,
+  type TaskDetailOutput,
+  toCompactRow,
+  toTaskDetailOutput,
+} from '../tools/task-rows.js'
 import { validatePrioritizePlan } from './validate-prioritize-plan.js'
 
 const LIST_TASKS_LIMIT = 50
@@ -19,24 +18,7 @@ const OPEN_TASKS_SNAPSHOT_LIMIT = 500
 const SUBMIT_PLAN_TOOL = 'submit_plan'
 const PRIORITIZE_TOOL_NAMES = ['list_tasks', 'get_task', SUBMIT_PLAN_TOOL] as const
 
-type CompactTaskRow = {
-  id: number
-  title: string
-  status: TaskView['status']
-  priority: TaskView['priority']
-  parentId: number | null
-  ageDays: number
-  staleDays: number
-  openSubtasks: number
-}
-
 type ListTasksOutput = { tasks: CompactTaskRow[]; hasMore: boolean }
-
-type TaskDetailOutput = CompactTaskRow & {
-  description: string
-  parent: TaskDetail['parent']
-  subtasks: CompactTaskRow[]
-}
 
 type ToolError = { error: string }
 
@@ -58,24 +40,6 @@ const SubmitPlanInputSchema = z.object({
     .describe('3 to 5 tasks to work on now, most important first'),
   later: z.array(z.int()).describe('Ids of open tasks that can wait'),
   summary: z.string().describe('One or two sentences about the plan, at most 400 characters'),
-})
-
-const toCompactRow = (task: TaskView, now: Date): CompactTaskRow => ({
-  id: task.id,
-  title: task.title,
-  status: task.status,
-  priority: task.priority,
-  parentId: task.parentId,
-  ageDays: daysSince(task.createdAt, now),
-  staleDays: daysSince(task.updatedAt, now),
-  openSubtasks: task.subtaskCount - task.subtaskDoneCount,
-})
-
-const toTaskDetailOutput = (task: TaskDetail, now: Date): TaskDetailOutput => ({
-  ...toCompactRow(task, now),
-  description: task.description,
-  parent: task.parent,
-  subtasks: task.subtasks.map((subtask) => toCompactRow(subtask, now)),
 })
 
 const createPrioritizeTools = (tasksReader: TasksReader, now: Date) => ({
