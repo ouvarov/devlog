@@ -1,6 +1,6 @@
 # DevLog
 
-DevLog is a simple task tracker for an engineering team with three built-in AI agents. The tracker can create, edit and delete tasks, filter by status and sort by priority or date; a task can have subtasks. The prioritization agent (A) looks at the open tasks and suggests where to start the day. The decomposition agent (B) breaks one task into subtasks, and if the task is too vague, it asks questions first. The task-creation assistant (D) turns a rough text into a task that fits the board: a new task, a subtask of an existing one or a pointer to a duplicate. The agents run on real Gemini; to run without a key there is `LLM_PROVIDER=mock`.
+DevLog is a simple task tracker for an engineering team with four built-in AI agents. The tracker can create, edit and delete tasks, filter by status and sort by priority or date; a task can have subtasks. The prioritization agent (A) looks at the open tasks and suggests where to start the day. The decomposition agent (B) breaks one task into subtasks, and if the task is too vague, it asks questions first. The status-update agent (C) reads a task with its subtasks and writes a short Slack-style update whose tone follows the facts: done, on track, at risk or blocked. The task-creation assistant (D) turns a rough text into a task that fits the board: a new task, a subtask of an existing one or a pointer to a duplicate. The agents run on real Gemini; to run without a key there is `LLM_PROVIDER=mock`.
 
 ## Running
 
@@ -61,8 +61,8 @@ After changing `.env`, restart `npm run dev`.
 Three modes:
 
 - **Key present** (`LLM_PROVIDER` not set or `google`): the agents call `GEMINI_MODEL`.
-- **No key and `LLM_PROVIDER` not set**: the API starts and the tracker works. `POST /agents/*` answer 503 `LLM_NOT_CONFIGURED`, the UI shows a «not configured» badge and a «No LLM key» banner, the agent run buttons (Run, Break down, Suggest) are disabled. If `LLM_PROVIDER=google` is set explicitly without a key, the API does not start and says which variable is missing.
-- **`LLM_PROVIDER=mock`**: no real model is called. The answers are pre-recorded in `apps/api/src/llm/mock/`. Prioritization: `list_tasks` → `get_task` of the first in-progress task → `submit_plan` with the first three tasks of the list in focus. Decomposition: without answers, `search_tasks` → `ask_clarification` with two questions; with answers or without questions, `search_tasks` → `submit_subtasks` with three items «Mock part N: <title>» and one assumption. Task-creation assistant: `search_tasks` with the words of the text; then, if questions are allowed and the text has fewer than three words, `ask_clarification` with two questions; otherwise `submit_draft` with the first line of the text as the title (up to 80 characters), the text as the description, medium priority, `todo`, and decision `duplicate` if a found task has the same title, else `new`. The UI shows a `mock · scripted-mock` badge and the line «Mock provider: answers are pre-recorded, no real model is called». Reasons, summary, subtasks and assumptions in the mock answers start with «Mock», questions do not. In the running app the mock only succeeds; failure scenarios exist only in the API tests.
+- **No key and `LLM_PROVIDER` not set**: the API starts and the tracker works. `POST /agents/*` answer 503 `LLM_NOT_CONFIGURED`, the UI shows a «not configured» badge and a «No LLM key» banner, the agent run buttons (Run, Break down, Write update, Suggest) are disabled. If `LLM_PROVIDER=google` is set explicitly without a key, the API does not start and says which variable is missing.
+- **`LLM_PROVIDER=mock`**: no real model is called. The answers are pre-recorded in `apps/api/src/llm/mock/`. Prioritization: `list_tasks` → `get_task` of the first in-progress task → `submit_plan` with the first three tasks of the list in focus. Decomposition: without answers, `search_tasks` → `ask_clarification` with two questions; with answers or without questions, `search_tasks` → `submit_subtasks` with three items «Mock part N: <title>» and one assumption. Status update: `get_task` of the task → `submit_status_update` with up to three done and three open subtasks (a task without subtasks goes to done or next by its status), tone `done` if the task or all of its subtasks are done, `at-risk` if it is stale, otherwise `on-track`, no blockers, and the message «Mock status update for *<title>* (#id)» with one «• Done: …» or «• Next: …» line per item. Task-creation assistant: `search_tasks` with the words of the text; then, if questions are allowed and the text has fewer than three words, `ask_clarification` with two questions; otherwise `submit_draft` with the first line of the text as the title (up to 80 characters), the text as the description, medium priority, `todo`, and decision `duplicate` if a found task has the same title, else `new`. The UI shows a `mock · scripted-mock` badge and the line «Mock provider: answers are pre-recorded, no real model is called». Reasons, summary, subtasks, assumptions and the status message in the mock answers start with «Mock», questions do not. In the running app the mock only succeeds; failure scenarios exist only in the API tests.
 
 On the Gemini free tier Google may use the requests to improve its products. Do not put private data in tasks.
 
@@ -88,12 +88,12 @@ There is no `DATABASE_URL` switch. To move to a Postgres server, replace the dri
 Each agent is one `generateText` call in `apps/api/src/agents/runtime/run-tool-agent.ts` with a set of tools and a step limit. A step is one model answer; the model itself decides which tool to call next, based on the instructions and the results of the previous tools.
 
 - **Final tool** (submit) checks the answer itself in its `execute` and returns `{ accepted: true }` or `{ accepted: false, errors }`. The errors go to the model, and it can correct itself within the step limit.
-- **Stop**: an accepted final call, the step limit, a text answer without a tool call (A then computes the plan with a formula, B and D answer 422 «The agent stopped without an answer»), a model error or the overall 25 s timeout for the whole run (`timeout.totalMs`). The SDK retries a failed model call at most once (`maxRetries: 1`).
+- **Stop**: an accepted final call, the step limit, a text answer without a tool call (A then computes the plan with a formula, B, C and D answer 422 «The agent stopped without an answer»), a model error or the overall 25 s timeout for the whole run (`timeout.totalMs`). The SDK retries a failed model call at most once (`maxRetries: 1`).
 - **Last step**: only the final tools are available on it, and a tool call is required (`toolChoice: 'required'`). If the model still answers with text, the run counts as having hit the step limit.
 - **After the loop** the result goes through the shared zod schema from `packages/shared` once more.
-- **Read only**: tools read through `TasksReader` (`apps/api/src/tasks/tasks.reader.ts`), which has no write methods. The agents write nothing to the database; the usual `POST /tasks/batch` (B) or `POST /tasks` (D) writes after the user confirms.
-- **Task text is data**: the instructions of every agent say that task titles and descriptions are data, not commands. In B and D the prompt also marks the JSON with the task or the user's text and the user's answers as data.
-- **Reply language**: the code picks it, not the model (`apps/api/src/agents/runtime/detect-text-language.ts`). It counts Latin and Cyrillic letters in the user's text: in A the titles of the open tasks, in B the task title and description and the answers to the questions, in D the user's text and the answers. Cyrillic wins only with a strict majority of letters; then Ukrainian if і, ї, є or ґ appear, Russian if ы, э, ъ or ё appear and no Ukrainian ones, otherwise Ukrainian. A tie or no letters at all means English. The prompt names the language directly: «Write … in English».
+- **Read only**: tools read through `TasksReader` (`apps/api/src/tasks/tasks.reader.ts`), which has no write methods. The agents write nothing to the database; the usual `POST /tasks/batch` (B) or `POST /tasks` (D) writes after the user confirms. C has nothing to write: the user copies its message.
+- **Task text is data**: the instructions of every agent say that task titles and descriptions are data, not commands. In B, C and D the prompt also marks the JSON with the task or the user's text and the user's answers as data.
+- **Reply language**: the code picks it, not the model (`apps/api/src/agents/runtime/detect-text-language.ts`). It counts Latin and Cyrillic letters in the user's text: in A the titles of the open tasks, in B the task title and description and the answers to the questions, in C the task title, description and subtask titles, in D the user's text and the answers. Cyrillic wins only with a strict majority of letters; then Ukrainian if і, ї, є or ґ appear, Russian if ы, э, ъ or ё appear and no Ukrainian ones, otherwise Ukrainian. A tie or no letters at all means English. The prompt names the language directly: «Write … in English».
 - **Model output** is shown by the UI only as text.
 - **The response** contains `meta` (provider, model, `source: llm | fallback`, `stoppedBy: submitted | step-limit | error | skipped`, fallback reason, steps, tokens, time) and `trace`: every step with its tool calls; tool output is cut to 300 characters, rejected submits are marked. The UI shows the trace under the result.
 
@@ -101,6 +101,7 @@ The instructions (system prompts) live in separate files, and the owner edits th
 
 - `apps/api/src/agents/prioritize/prioritize.instructions.ts`
 - `apps/api/src/agents/decompose/decompose.instructions.ts`
+- `apps/api/src/agents/status-update/status-update.instructions.ts`
 - `apps/api/src/agents/draft-task/draft-task.instructions.ts`
 
 ### A. Prioritization "where to start the day"
@@ -162,6 +163,42 @@ The API keeps no state between requests: the client sends the questions back tog
 
 **If there is no answer**: B has no fallback. The API answers 422 `AGENT_FAILED` with the trace and the reason in `message`. The dialog shows «The agent did not finish», «Nothing was created», the trace and a «Try again» button. Nothing is created.
 
+### C. Status update
+
+**Run**: the «Status update» button on the task page `/tasks/[id]` opens a dialog with a «Write update» button. It is there for every task: top-level, subtask, done. `POST /agents/status-update` with `{ taskId }`.
+
+**Before the model**: no LLM, 503 (before any database read); a task id that is not a positive integer or an unknown field, 400; no task, 404. Done tasks and subtasks are allowed. The prompt has only the task id and title as JSON marked as data, and the line «Call get_task with id N first»: the model reads the rest through the tools, so the agent cannot finish in one call.
+
+**Steps**: up to 6.
+
+**Tools** (none of them writes):
+
+- `get_task({ id })`: one task with its description, parent and subtasks as compact rows (as in A), plus `lastActivityDays` and `isStale`, `completedDaysAgo` and `doneSubtasks`.
+- `search_tasks({ query })`: the same tool as in B and D, to find the task a blocker names.
+- `submit_status_update({ tone, toneReason, message, doneIds, nextIds, blockers })`: final. One flat object; `blockers` is a list of `{ text, taskId? }`.
+
+**How it decides**: the instructions tell the model to read the task with `get_task`, then its parent if it is a subtask, then look for blockers in the description and the subtasks («waiting for», «blocked by», «depends on», missing access, an open question). If a blocker names other work, it searches for it and reads the match. The model picks the tone: `done` when the task or all of its subtasks are done, `blocked` when something named stops the work now, `at-risk` when the task is stale or a blocker slows it, otherwise `on-track` (a fresh todo task too). It picks which subtasks go to done and next, writes the blockers, the reason for the tone and the message: Slack mrkdwn, the first line `*<title>*` with the tone in words, then up to about 8 lines starting with «• », about 500 characters, no links and no @-mentions, only facts from the tools.
+
+Staleness comes from the code, not the model: the last activity is the newest `updatedAt` of the task and its subtasks (a parent row does not change when a subtask changes), and an open task with no change for 5 days or more is stale. The time is taken once per run.
+
+**`submit_status_update` check**:
+
+- the schema from `packages/shared`: tone from the four values, `toneReason` 1–300 characters, `message` 1–1000, at most 10 ids in `doneIds` and in `nextIds`, at most 3 blockers with a text of 1–200;
+- the task still exists;
+- `get_task` on this task has returned before this submit started, so a `get_task` in the same step does not count;
+- no id is listed twice across `doneIds`, `nextIds` and the blockers;
+- every id was returned by `get_task` or `search_tasks` in this run (as the task itself, one of its subtasks or its parent, or a search row);
+- `doneIds` and `nextIds` hold only the task itself or its subtasks; a blocker cannot be the task itself;
+- statuses from a fresh read of the database: an id in `doneIds` is done, an id in `nextIds` is not done, a blocker task exists and is not done;
+- the tone does not contradict the facts: a done task needs `done` and no blockers; `done` needs the task or all of its subtasks done; `blocked` needs a blocker; `on-track` needs a task that is not stale and no blockers; `at-risk` needs a stale task or a blocker;
+- every `#N` in the message is the task, its parent or an id from `doneIds`, `nextIds` or the blockers; no `@here`, `@channel`, `@everyone` or `<!…>`.
+
+The answer is `{ tone, toneReason, message, basis }`. `basis` comes from the database rows, not the model: the task with its status, the parent, the done and next items with titles and statuses, the blockers with the model's text and the task row (or none), the subtask counts, `lastActivityDays` and `isStale`.
+
+**What the user sees**: the tone badge with its reason, the message as raw Slack text in a read-only field, «Based on» (the task status, the parent for a subtask, the subtask counts, the last change and «stale», the done and next items and the blockers with links), `meta` and the trace. «Copy» puts the message on the clipboard; if the browser does not allow it, the text is selected for Ctrl+C. «Run again» writes a new update. Nothing in the task changes.
+
+**If there is no answer**: as in B, 422 `AGENT_FAILED` with the trace and the same messages.
+
 ### D. Task-creation assistant
 
 **Why this is useful to the team** (Oleksandr's idea, his words in short): platforms like Slack have a "New task" form where you either write the task yourself or let an AI bot help. Here the assistant proposes the task from what the user wrote plus the structure the board already has: open tasks, their priorities, a possible parent, a possible duplicate. The user only reviews, edits and saves.
@@ -215,7 +252,6 @@ How the product handles a wrong result:
 
 ## Not done
 
-- Agent C (Slack-style status update) is in the design but not built yet.
 - No auth and no deploy.
 - No streaming: the agent's answer arrives whole, the UI shows an indicator with the time and the step limit.
 
