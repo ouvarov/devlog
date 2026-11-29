@@ -242,6 +242,18 @@ describe('validateStatusUpdate', () => {
     ])
   })
 
+  it('rejects a blocker task that no tool returned in this run', () => {
+    const context: StatusUpdateContext = {
+      ...CONTEXT,
+      seenIds: new Set([TARGET_ID, DONE_SUBTASK_ID, TODO_SUBTASK_ID]),
+    }
+    const blockers = [{ text: 'Waiting for mail access', taskId: OTHER_ID }]
+
+    expect(errorsOf(updateWith({ tone: 'blocked', blockers }), context)).toEqual([
+      `Task ${OTHER_ID} was not returned by get_task or search_tasks in this run: look it up with get_task or search_tasks first`,
+    ])
+  })
+
   it('rejects another task in the done or next list', () => {
     expect(errorsOf(updateWith({ nextIds: [OTHER_ID] }))).toEqual([
       `Task ${OTHER_ID} is not this task or one of its subtasks: list it as a blocker or leave it out`,

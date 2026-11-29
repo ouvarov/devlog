@@ -338,6 +338,19 @@ describe('POST /agents/status-update (e2e)', () => {
         () => `Task ${taskIds.blocker} was not returned by get_task or search_tasks`,
       ],
       [
+        'a blocker task no tool returned',
+        () => [
+          readStep(taskIds.mixed),
+          submitStep({
+            tone: 'blocked',
+            doneIds: [taskIds.mixedDone],
+            nextIds: [taskIds.mixedTodo],
+            blockers: [{ text: 'Waiting for mail access', taskId: taskIds.blocker }],
+          }),
+        ],
+        () => `Task ${taskIds.blocker} was not returned by get_task or search_tasks`,
+      ],
+      [
         'another task in doneIds',
         () => [
           readStep(taskIds.mixed),
