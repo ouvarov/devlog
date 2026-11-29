@@ -224,7 +224,9 @@ const UKRAINIAN_UPDATE: StatusUpdate = {
     task: { id: 12, title: 'Розібратися з повільними запитами в дашборді', status: 'in-progress' },
     parent: null,
     done: [],
-    next: [{ id: 12, title: 'Розібратися з повільними запитами в дашборді', status: 'in-progress' }],
+    next: [
+      { id: 12, title: 'Розібратися з повільними запитами в дашборді', status: 'in-progress' },
+    ],
     blockers: [],
     subtasks: { done: 0, total: 0 },
     lastActivityDays: 7,
