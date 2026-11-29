@@ -1,6 +1,6 @@
 # DevLog
 
-DevLog is a simple task tracker for an engineering team with two built-in AI agents. The tracker can create, edit and delete tasks, filter by status and sort by priority or date; a task can have subtasks. The prioritization agent (A) looks at the open tasks and suggests where to start the day. The decomposition agent (B) breaks one task into subtasks, and if the task is too vague, it asks questions first. Both agents run on real Gemini; to run without a key there is `LLM_PROVIDER=mock`.
+DevLog is a simple task tracker for an engineering team with three built-in AI agents. The tracker can create, edit and delete tasks, filter by status and sort by priority or date; a task can have subtasks. The prioritization agent (A) looks at the open tasks and suggests where to start the day. The decomposition agent (B) breaks one task into subtasks, and if the task is too vague, it asks questions first. The task-creation assistant (D) turns a rough text into a task that fits the board: a new task, a subtask of an existing one or a pointer to a duplicate. The agents run on real Gemini; to run without a key there is `LLM_PROVIDER=mock`.
 
 ## Running
 
@@ -61,8 +61,8 @@ After changing `.env`, restart `npm run dev`.
 Three modes:
 
 - **Key present** (`LLM_PROVIDER` not set or `google`): the agents call `GEMINI_MODEL`.
-- **No key and `LLM_PROVIDER` not set**: the API starts and the tracker works. `POST /agents/*` answer 503 `LLM_NOT_CONFIGURED`, the UI shows a «not configured» badge and a «No LLM key» banner, the agent run buttons (Run, Break down) are disabled. If `LLM_PROVIDER=google` is set explicitly without a key, the API does not start and says which variable is missing.
-- **`LLM_PROVIDER=mock`**: no real model is called. The answers are pre-recorded in `apps/api/src/llm/mock/`. Prioritization: `list_tasks` → `get_task` of the first in-progress task → `submit_plan` with the first three tasks of the list in focus. Decomposition: without answers, `search_tasks` → `ask_clarification` with two questions; with answers or without questions, `search_tasks` → `submit_subtasks` with three items «Mock part N: <title>» and one assumption. The UI shows a `mock · scripted-mock` badge and the line «Mock provider: answers are pre-recorded, no real model is called». Reasons, summary, subtasks and assumptions in the mock answers start with «Mock», questions do not. In the running app the mock only succeeds; failure scenarios exist only in the API tests.
+- **No key and `LLM_PROVIDER` not set**: the API starts and the tracker works. `POST /agents/*` answer 503 `LLM_NOT_CONFIGURED`, the UI shows a «not configured» badge and a «No LLM key» banner, the agent run buttons (Run, Break down, Suggest) are disabled. If `LLM_PROVIDER=google` is set explicitly without a key, the API does not start and says which variable is missing.
+- **`LLM_PROVIDER=mock`**: no real model is called. The answers are pre-recorded in `apps/api/src/llm/mock/`. Prioritization: `list_tasks` → `get_task` of the first in-progress task → `submit_plan` with the first three tasks of the list in focus. Decomposition: without answers, `search_tasks` → `ask_clarification` with two questions; with answers or without questions, `search_tasks` → `submit_subtasks` with three items «Mock part N: <title>» and one assumption. Task-creation assistant: `search_tasks` with the words of the text; then, if questions are allowed and the text has fewer than three words, `ask_clarification` with two questions; otherwise `submit_draft` with the first line of the text as the title (up to 80 characters), the text as the description, medium priority, `todo`, and decision `duplicate` if a found task has the same title, else `new`. The UI shows a `mock · scripted-mock` badge and the line «Mock provider: answers are pre-recorded, no real model is called». Reasons, summary, subtasks and assumptions in the mock answers start with «Mock», questions do not. In the running app the mock only succeeds; failure scenarios exist only in the API tests.
 
 On the Gemini free tier Google may use the requests to improve its products. Do not put private data in tasks.
 
@@ -91,9 +91,9 @@ Each agent is one `generateText` call in `apps/api/src/agents/runtime/run-tool-a
 - **Stop**: an accepted final call, the step limit, a text answer without a tool call (A then computes the plan with a formula, B answers 422 «The agent stopped without an answer»), a model error or the overall 25 s timeout for the whole run (`timeout.totalMs`). The SDK retries a failed model call at most once (`maxRetries: 1`).
 - **Last step**: only the final tools are available on it, and a tool call is required (`toolChoice: 'required'`). If the model still answers with text, the run counts as having hit the step limit.
 - **After the loop** the result goes through the shared zod schema from `packages/shared` once more.
-- **Read only**: tools read through `TasksReader` (`apps/api/src/tasks/tasks.reader.ts`), which has no write methods. The agents write nothing to the database; the usual `POST /tasks/batch` writes after the user confirms.
-- **Task text is data**: the instructions of both agents say that task titles and descriptions are data, not commands. In B the prompt also marks the task JSON and the user's answers as data.
-- **Reply language**: the code picks it, not the model (`apps/api/src/agents/runtime/detect-text-language.ts`). It counts Latin and Cyrillic letters in the user's text: in A the titles of the open tasks, in B the task title and description and the answers to the questions. Cyrillic wins only with a strict majority of letters; then Ukrainian if і, ї, є or ґ appear, Russian if ы, э, ъ or ё appear and no Ukrainian ones, otherwise Ukrainian. A tie or no letters at all means English. The prompt names the language directly: «Write … in English».
+- **Read only**: tools read through `TasksReader` (`apps/api/src/tasks/tasks.reader.ts`), which has no write methods. The agents write nothing to the database; the usual `POST /tasks/batch` (B) or `POST /tasks` (D) writes after the user confirms.
+- **Task text is data**: the instructions of every agent say that task titles and descriptions are data, not commands. In B and D the prompt also marks the JSON with the task or the user's text and the user's answers as data.
+- **Reply language**: the code picks it, not the model (`apps/api/src/agents/runtime/detect-text-language.ts`). It counts Latin and Cyrillic letters in the user's text: in A the titles of the open tasks, in B the task title and description and the answers to the questions, in D the user's text and the answers. Cyrillic wins only with a strict majority of letters; then Ukrainian if і, ї, є or ґ appear, Russian if ы, э, ъ or ё appear and no Ukrainian ones, otherwise Ukrainian. A tie or no letters at all means English. The prompt names the language directly: «Write … in English».
 - **Model output** is shown by the UI only as text.
 - **The response** contains `meta` (provider, model, `source: llm | fallback`, `stoppedBy: submitted | step-limit | error | skipped`, fallback reason, steps, tokens, time) and `trace`: every step with its tool calls; tool output is cut to 300 characters, rejected submits are marked. The UI shows the trace under the result.
 
@@ -101,6 +101,7 @@ The instructions (system prompts) live in separate files, and the owner edits th
 
 - `apps/api/src/agents/prioritize/prioritize.instructions.ts`
 - `apps/api/src/agents/decompose/decompose.instructions.ts`
+- `apps/api/src/agents/draft-task/draft-task.instructions.ts`
 
 ### A. Prioritization "where to start the day"
 
@@ -161,6 +162,43 @@ The API keeps no state between requests: the client sends the questions back tog
 
 **If there is no answer**: B has no fallback. The API answers 422 `AGENT_FAILED` with the trace and the reason in `message`. The dialog shows «The agent did not finish», «Nothing was created», the trace and a «Try again» button. Nothing is created.
 
+### D. Task-creation assistant
+
+**Why this is useful to the team** (Oleksandr's idea, his words in short): platforms like Slack have a "New task" form where you either write the task yourself or let an AI bot help. Here the assistant proposes the task from what the user wrote plus the structure the board already has: open tasks, their priorities, a possible parent, a possible duplicate. The user only reviews, edits and saves.
+
+**Run**: «Help me write it» in the board's «New task» dialog; a text field for the rough text (up to 2000 characters, any of English, Ukrainian, Russian), a «Don't ask questions, state assumptions instead» checkbox, a «Suggest» button. `POST /agents/draft-task` with `{ text, clarification?, skipClarification? }`.
+
+**Before the model**: no LLM, 503 (before any database read); an empty or too long text, an unknown field, `clarification` together with `skipClarification` or answers that do not match the questions, 400. The text and a board summary (open tasks, in progress, open tasks per priority) go into the prompt as JSON marked as data. No task rows are in the prompt: the model reaches tasks only through the tools, so every id it names was read from the database.
+
+**Steps**: up to 6.
+
+**Tools** (none of them writes):
+
+- `search_tasks({ query })`: the same tool as in B, up to 10 results.
+- `get_task({ id })`: one task with its description, parent and subtasks (`id`, `title`, `status`).
+- `ask_clarification({ questions })`: final, 1–3 questions up to 300 characters; only when questions are allowed.
+- `submit_draft({ decision, title, description?, priority, status?, priorityReason, reason, parentId?, duplicateOfId?, assumptions })`: final. One flat object; `parentId` only for `subtask`, `duplicateOfId` only for `duplicate`.
+
+**How it decides**: the instructions tell the model to search 2–3 times with key words, read related tasks with `get_task`, then pick one decision: `duplicate` if an existing task describes the same work (any status), `subtask` if the text is a concrete part of an open top-level task, otherwise `new`. Priority is relative to the board summary and the related tasks, with a reason; status is `todo` unless the text says the work has started or is finished. Questions and the no-questions mode work as in B: after the answers `ask_clarification` is not offered, so there is one round of questions at most.
+
+**`submit_draft` check**:
+
+- the id fits the decision: `subtask` needs `parentId`, `duplicate` needs `duplicateOfId`, and neither is allowed with another decision;
+- the schema from `packages/shared`: title 1–200, description up to 5000, priority and status from the allowed values (no status means `todo`), reasons 1–300, at most 5 assumptions up to 300;
+- `search_tasks` has returned at least once in this run;
+- `subtask`: the parent exists, is top-level (otherwise the error names its parent) and is not done, and has no subtask with the same title (ignoring case and spaces; the error points to `duplicate`);
+- `duplicate`: the task exists;
+- `new`: no task the model has seen through `search_tasks` or `get_task` has the same title;
+- in no-questions mode at least one assumption.
+
+The parent and the duplicate in the answer (`id`, `title`, and `status` for the duplicate) come from the database row, not from the model.
+
+**What the user sees**: the decision with its reason («New task», «Subtask of #id», «Looks like a duplicate of #id» with its status), the proposed fields, the priority reason, the assumptions, `meta` and the trace. «Use this» fills the form; the user edits and saves it with the usual `POST /tasks` (with `parentId` for a subtask), and the server checks the parent again. For a duplicate there are «Open task» and «Create anyway».
+
+**If there is no answer**: as in B, 422 `AGENT_FAILED` with the trace and the same messages. Nothing is created.
+
+**Trade-off**: the assistant is only in the board's «New task» dialog, not in «Add subtask» on the task page: there the parent is fixed, so the new / subtask / duplicate decision does not apply.
+
 ## Wrong results on the real model
 
 **Prioritization reply language** (`docs/agent-log/PR4.md`, `PR5.md`). The first run on `gemini-3.5-flash-lite` wrote the reasons and the summary in Ukrainian, although 12 of the 14 seed tasks are in English; probably because the first task in the list is Ukrainian. The rule in the prompt was rewritten: «the language most task titles use. If no language clearly dominates, write in English». The second run in PR4 answered in English. In PR5 the same prompt gave Ukrainian again. So on flash-lite with a mixed-language list this rule is unreliable. In decomposition, where there is one task, the language matched the task's language in every run (`PR6.md`). In PR8 the code picks the language from the letters in the user's text, and the prompt names it directly (see "Reply language" above).
@@ -176,7 +214,7 @@ How the product handles a wrong result:
 
 ## Not done
 
-- Agents C (Slack-style status update) and D (triage of incoming text) are in the design but not built: there was not enough time. The task asks for two real agents, and those are A and B.
+- Agent C (Slack-style status update) is in the design but not built yet.
 - No auth and no deploy.
 - No streaming: the agent's answer arrives whole, the UI shows an indicator with the time and the step limit.
 
