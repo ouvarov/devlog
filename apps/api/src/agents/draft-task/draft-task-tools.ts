@@ -124,9 +124,18 @@ const createDraftTaskToolkit = (tasksReader: TasksReader, mode: ClarifyMode): Ag
       'Submit the proposed task. Answers accepted: true, or accepted: false with errors to fix before you submit again.',
     inputSchema: SubmitDraftInputSchema,
     execute: async (draft): Promise<SubmitResult<DraftTaskProposal>> => {
+      // Read before the first await: a search_tasks call in the same step must not count,
+      // whichever database call finishes first.
+      const hasSearchedBefore = hasSearched
+      const seenTasksBefore = new Map(seenTasks)
       const relatedId = relatedIdOf(draft)
       const related = relatedId === undefined ? null : await tasksReader.findDetail(relatedId)
-      return validateDraftTask(draft, { mode, hasSearched, related, seenTasks })
+      return validateDraftTask(draft, {
+        mode,
+        hasSearched: hasSearchedBefore,
+        related,
+        seenTasks: seenTasksBefore,
+      })
     },
   })
 

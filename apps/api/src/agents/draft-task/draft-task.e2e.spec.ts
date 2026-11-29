@@ -343,6 +343,24 @@ describe('POST /agents/draft-task (e2e)', () => {
       expect(response.meta.steps).toBe(3)
     })
 
+    it('rejects a submit that comes in the same step as the search', async () => {
+      const subtaskSubmit = submitStep({ decision: 'subtask', parentId: taskIds.parent })
+      script = [
+        { ...searchStep, content: [...searchStep.content, ...subtaskSubmit.content] },
+        validSubmit,
+      ]
+
+      const response = await draftTask({ text: 'Add an export button' })
+
+      expect(response.trace[0]?.toolCalls.map(({ toolName }) => toolName)).toEqual([
+        'search_tasks',
+        'submit_draft',
+      ])
+      expect(response.trace[0]?.toolCalls[1]).toMatchObject({ isRejectedSubmit: true })
+      expect(response.trace[0]?.toolCalls[1]?.output).toContain('Call search_tasks')
+      expect(proposalOf(response)?.decision).toBe('new')
+    })
+
     it('answers 422 AGENT_FAILED with the trace when every submit is invalid', async () => {
       script = [submitStep({ decision: 'subtask', parentId: MISSING_TASK_ID })]
       const taskCountBefore = await countTasks()
