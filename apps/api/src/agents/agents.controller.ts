@@ -5,6 +5,9 @@ import {
   type DecomposeRequest,
   DecomposeRequestSchema,
   type DecomposeResponse,
+  type DraftTaskRequest,
+  DraftTaskRequestSchema,
+  type DraftTaskResponse,
   type PrioritizeRequest,
   PrioritizeRequestSchema,
   type PrioritizeResponse,
@@ -12,6 +15,7 @@ import {
 
 import { AgentsService } from './agents.service.js'
 import { DecomposeAgent } from './decompose/decompose.agent.js'
+import { DraftTaskAgent } from './draft-task/draft-task.agent.js'
 import { PrioritizeAgent } from './prioritize/prioritize.agent.js'
 
 @Controller('agents')
@@ -20,6 +24,7 @@ export class AgentsController {
     private readonly agentsService: AgentsService,
     private readonly prioritizeAgent: PrioritizeAgent,
     private readonly decomposeAgent: DecomposeAgent,
+    private readonly draftTaskAgent: DraftTaskAgent,
   ) {}
 
   @Get()
@@ -41,5 +46,13 @@ export class AgentsController {
     @Body({ schema: DecomposeRequestSchema }) request: DecomposeRequest,
   ): Promise<DecomposeResponse> {
     return this.decomposeAgent.run(request)
+  }
+
+  @Post('draft-task')
+  @HttpCode(HttpStatus.OK)
+  draftTask(
+    @Body({ schema: DraftTaskRequestSchema }) request: DraftTaskRequest,
+  ): Promise<DraftTaskResponse> {
+    return this.draftTaskAgent.run(request)
   }
 }

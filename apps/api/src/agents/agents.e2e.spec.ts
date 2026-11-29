@@ -144,7 +144,7 @@ describe('AgentsController (e2e)', () => {
   })
 
   describe('GET /agents', () => {
-    it('names the provider, the model and both agents', async () => {
+    it('names the provider, the model and every agent', async () => {
       const response = await api().get('/agents').expect(200)
 
       expect(AgentsInfoSchema.parse(response.body)).toEqual({
@@ -161,6 +161,11 @@ describe('AgentsController (e2e)', () => {
             name: 'decompose',
             maxSteps: MAX_STEPS,
             tools: ['search_tasks', 'ask_clarification', 'submit_subtasks'],
+          },
+          {
+            name: 'draft-task',
+            maxSteps: MAX_STEPS,
+            tools: ['search_tasks', 'get_task', 'ask_clarification', 'submit_draft'],
           },
         ],
       })
@@ -375,6 +380,15 @@ describe('AgentsController without an LLM key (e2e)', () => {
     const response = await request(app.getHttpServer())
       .post('/agents/decompose')
       .send({ taskId: MISSING_TASK_ID })
+      .expect(503)
+
+    expect(ApiErrorSchema.parse(response.body).code).toBe('LLM_NOT_CONFIGURED')
+  })
+
+  it('answers 503 LLM_NOT_CONFIGURED for draft-task', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/agents/draft-task')
+      .send({ text: 'Add a dark theme to the board' })
       .expect(503)
 
     expect(ApiErrorSchema.parse(response.body).code).toBe('LLM_NOT_CONFIGURED')

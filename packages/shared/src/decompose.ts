@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { AgentMetaSchema, AgentTraceStepSchema } from './agent.js'
+import { type Clarification, ClarificationSchema, type Clarify, ClarifySchema } from './clarify.js'
 import { hasNoIssues } from './schema-helpers.js'
 import {
   TaskDescriptionSchema,
@@ -10,33 +11,12 @@ import {
   TaskTitleSchema,
 } from './task.js'
 
-const CLARIFY_MIN_QUESTIONS = 1
-const CLARIFY_MAX_QUESTIONS = 3
-const CLARIFY_QUESTION_MAX_LENGTH = 300
-const CLARIFY_ANSWER_MAX_LENGTH = 500
 const PROPOSAL_MIN_ITEMS = 3
 const PROPOSAL_MAX_ITEMS = 8
 const PROPOSAL_MAX_ASSUMPTIONS = 5
 const ASSUMPTION_MAX_LENGTH = 300
 
-const ClarifyQuestionSchema = z.string().trim().min(1).max(CLARIFY_QUESTION_MAX_LENGTH)
-const ClarifyAnswerSchema = z.string().trim().min(1).max(CLARIFY_ANSWER_MAX_LENGTH)
-const ClarifyQuestionsSchema = z
-  .array(ClarifyQuestionSchema)
-  .min(CLARIFY_MIN_QUESTIONS)
-  .max(CLARIFY_MAX_QUESTIONS)
-
-const DecomposeClarificationSchema = z
-  .object({
-    questions: ClarifyQuestionsSchema,
-    answers: z.array(ClarifyAnswerSchema).min(CLARIFY_MIN_QUESTIONS).max(CLARIFY_MAX_QUESTIONS),
-  })
-  .strict()
-  .refine(({ questions, answers }) => questions.length === answers.length, {
-    message: 'Each question needs exactly one answer',
-    path: ['answers'],
-    when: hasNoIssues,
-  })
+const DecomposeClarificationSchema = ClarificationSchema
 
 const DecomposeRequestSchema = z
   .object({
@@ -64,16 +44,18 @@ const DecomposeItemSchema = z
   })
   .strict()
 
+const AssumptionsSchema = z
+  .array(z.string().trim().min(1).max(ASSUMPTION_MAX_LENGTH))
+  .max(PROPOSAL_MAX_ASSUMPTIONS)
+
 const DecomposeProposalSchema = z
   .object({
     items: z.array(DecomposeItemSchema).min(PROPOSAL_MIN_ITEMS).max(PROPOSAL_MAX_ITEMS),
-    assumptions: z
-      .array(z.string().trim().min(1).max(ASSUMPTION_MAX_LENGTH))
-      .max(PROPOSAL_MAX_ASSUMPTIONS),
+    assumptions: AssumptionsSchema,
   })
   .strict()
 
-const DecomposeClarifySchema = z.object({ questions: ClarifyQuestionsSchema }).strict()
+const DecomposeClarifySchema = ClarifySchema
 
 const DecomposeRunSchema = z.object({
   meta: AgentMetaSchema,
@@ -91,19 +73,16 @@ const DecomposeResponseSchema = z.discriminatedUnion('kind', [
   }).strict(),
 ])
 
-type DecomposeClarification = z.infer<typeof DecomposeClarificationSchema>
+type DecomposeClarification = Clarification
 type DecomposeRequest = z.infer<typeof DecomposeRequestSchema>
 type DecomposeItem = z.infer<typeof DecomposeItemSchema>
 type DecomposeProposal = z.infer<typeof DecomposeProposalSchema>
-type DecomposeClarify = z.infer<typeof DecomposeClarifySchema>
+type DecomposeClarify = Clarify
 type DecomposeResponse = z.infer<typeof DecomposeResponseSchema>
 
 export {
   ASSUMPTION_MAX_LENGTH,
-  CLARIFY_ANSWER_MAX_LENGTH,
-  CLARIFY_MAX_QUESTIONS,
-  CLARIFY_MIN_QUESTIONS,
-  CLARIFY_QUESTION_MAX_LENGTH,
+  AssumptionsSchema,
   DecomposeClarificationSchema,
   DecomposeClarifySchema,
   DecomposeItemSchema,

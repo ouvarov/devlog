@@ -1,4 +1,4 @@
-import { type ToolSet, tool } from 'ai'
+import { tool } from 'ai'
 import { z } from 'zod'
 
 import {
@@ -7,17 +7,16 @@ import {
   type TaskDetail,
   TaskPrioritySchema,
   TaskStatusSchema,
-  type TaskView,
 } from '@devlog/shared'
 
 import type { TasksReader } from '../../tasks/tasks.reader.js'
+import { type AgentToolkit, toolkitOf } from '../runtime/agent-toolkit.js'
+import type { ClarifyMode } from '../runtime/clarify-mode.js'
 import type { SubmitResult } from '../runtime/submit-result.js'
-import type { DecomposeMode } from './decompose-mode.js'
-import { SEARCH_WORD_MIN_LENGTH, searchWordsOf } from './search-words.js'
-import { validateClarifyQuestions } from './validate-clarify-questions.js'
+import { validateClarifyQuestions } from '../runtime/validate-clarify-questions.js'
+import { SEARCH_TASKS_TOOL, createSearchTasksTool } from '../tools/search-tasks.tool.js'
 import { validateSubtasksProposal } from './validate-subtasks-proposal.js'
 
-const SEARCH_TASKS_TOOL = 'search_tasks'
 const ASK_CLARIFICATION_TOOL = 'ask_clarification'
 const SUBMIT_SUBTASKS_TOOL = 'submit_subtasks'
 const DECOMPOSE_TOOL_NAMES = [
@@ -25,19 +24,8 @@ const DECOMPOSE_TOOL_NAMES = [
   ASK_CLARIFICATION_TOOL,
   SUBMIT_SUBTASKS_TOOL,
 ] as const
-const SEARCH_RESULT_LIMIT = 10
 
-type SearchRow = Pick<TaskView, 'id' | 'title' | 'status' | 'priority' | 'parentId'>
-
-type SearchTasksOutput = { tasks: SearchRow[] }
-
-type ToolError = { error: string }
-
-type DecomposeToolkit = { tools: ToolSet; terminalToolNames: readonly string[] }
-
-const SearchTasksInputSchema = z.object({
-  query: z.string().describe('Words to look for in task titles and descriptions'),
-})
+type DecomposeToolkit = AgentToolkit
 
 const AskClarificationInputSchema = z.object({
   questions: z
@@ -63,38 +51,12 @@ const SubmitSubtasksInputSchema = z.object({
     .describe('0 to 5 assumptions you made, at most 300 characters each'),
 })
 
-const toSearchRow = (task: TaskView): SearchRow => ({
-  id: task.id,
-  title: task.title,
-  status: task.status,
-  priority: task.priority,
-  parentId: task.parentId,
-})
-
-// The names are checked against the concrete tool set here, before it is widened to ToolSet.
-const toolkitOf = <TOOLS extends ToolSet>(
-  tools: TOOLS,
-  terminalToolNames: readonly (keyof TOOLS & string)[],
-): DecomposeToolkit => ({ tools, terminalToolNames })
-
 const createDecomposeToolkit = (
   tasksReader: TasksReader,
   task: TaskDetail,
-  mode: DecomposeMode,
+  mode: ClarifyMode,
 ): DecomposeToolkit => {
-  const searchTasks = tool({
-    description:
-      'Find existing tasks whose title or description contains any of the words, to avoid duplicating them.',
-    inputSchema: SearchTasksInputSchema,
-    execute: async ({ query }): Promise<SearchTasksOutput | ToolError> => {
-      const words = searchWordsOf(query)
-      if (words.length === 0) {
-        return { error: `Use words of at least ${SEARCH_WORD_MIN_LENGTH} characters` }
-      }
-      const found = await tasksReader.searchByWords(words, SEARCH_RESULT_LIMIT)
-      return { tasks: found.map(toSearchRow) }
-    },
-  })
+  const searchTasks = createSearchTasksTool(tasksReader)
 
   const askClarification = tool({
     description:
@@ -136,7 +98,6 @@ export {
   ASK_CLARIFICATION_TOOL,
   createDecomposeToolkit,
   DECOMPOSE_TOOL_NAMES,
-  SEARCH_TASKS_TOOL,
   SUBMIT_SUBTASKS_TOOL,
 }
 export type { DecomposeToolkit }
