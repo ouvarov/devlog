@@ -36,10 +36,9 @@ const STATUS_UPDATE_TOOL_NAMES = [
   SUBMIT_STATUS_UPDATE_TOOL,
 ] as const
 
-type StatusTaskRow = Pick<
-  TaskView,
-  'id' | 'title' | 'status' | 'priority' | 'parentId'
-> & { openSubtasks: number }
+type StatusTaskRow = Pick<TaskView, 'id' | 'title' | 'status' | 'priority' | 'parentId'> & {
+  openSubtasks: number
+}
 
 type StatusTaskOutput = StatusTaskRow & {
   description: string
