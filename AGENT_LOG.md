@@ -39,6 +39,7 @@ The agents ran one at a time because the laptop has little free RAM ([PR0](docs/
 | [PR14](docs/agent-log/PR14.md) | Agent D: task-creation assistant | `architect`, `backend-developer`, `frontend-developer`; `nest-pr-reviewer`, `frontend-pr-reviewer` |
 | [PR15](docs/agent-log/PR15.md) | No Russian in the docs; how Oleksandr worked with Claude | `developer`, researcher (`general-purpose`); `generic-pr-reviewer` |
 | [PR16](docs/agent-log/PR16.md) | Agent C: Slack-style status update | `architect`, `backend-developer`, `frontend-developer`; `nest-pr-reviewer`, `frontend-pr-reviewer` |
+| [PR17](docs/agent-log/PR17.md) | Docs after the final audit: architecture, time and scope, decisions | `generic-pr-reviewer` (audit), researcher (`general-purpose`), `developer`; `generic-pr-reviewer` |
 
 The design planned 7 PRs above the cut line and 2 below it. PR8 to PR16 came later: PR8 from the real Gemini runs, PR9 from Oleksandr's docs decision, PR10 from the final browser test, PR11 from a PR10 review note, PR12 and PR13 from Oleksandr handing over the writing, PR14 from Oleksandr's own test of the app (agents C and D were missing), PR15 from his rule that the docs hold no Russian text, PR16 (agent C) from the same test as PR14.
 
@@ -46,7 +47,7 @@ The design planned 7 PRs above the cut line and 2 below it. PR8 to PR16 came lat
 
 The task gives 3 calendar days and 8–10 hours. Research and design took 2026-11-25 and 2026-11-26; the commits run from 2026-11-26 22:43 to 2026-11-29 17:56, with Friday mostly idle. Oleksandr: decisions, design calls, reviewing results and testing, about 2–3 hours; the agents wrote the code and worked about 8–10 hours.
 
-Scope: the plan had 7 PRs above the cut line and agent D (triage) and agent C below it. The adversarial plan review found the real estimate was 11–12 hours, so the tech lead cut C. After testing the app, Oleksandr brought C back and replaced D with his own idea, because there was time left ([PR14](docs/agent-log/PR14.md), [PR16](docs/agent-log/PR16.md)).
+Scope: the plan had 7 PRs above the cut line and agent D (triage) and agent C below it. The adversarial plan review found the real estimate was 11–12 hours, so C was cut with an explanation in the README ([PR0](docs/agent-log/PR0-research.md)). After testing the app, Oleksandr brought C back and replaced D with his own idea, because there was time left ([PR14](docs/agent-log/PR14.md), [PR16](docs/agent-log/PR16.md)).
 
 ## How Oleksandr worked with Claude
 
