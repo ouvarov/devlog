@@ -18,15 +18,23 @@ type StatusUpdateResultProps = {
   onClose: () => void
 }
 
+type CopyAttempt = {
+  state: CopyState
+  count: number
+}
+
 const MESSAGE_ROWS = 8
 
 const StatusUpdateResult: FC<StatusUpdateResultProps> = ({ update, onRunAgain, onClose }) => {
-  const [copyState, setCopyState] = useState<CopyState>('idle')
+  const [copy, setCopy] = useState<CopyAttempt>({ state: 'idle', count: 0 })
   const messageRef = useRef<HTMLTextAreaElement>(null)
   const messageId = useId()
+  const copyStatusId = useId()
 
-  const handleCopy = async () =>
-    setCopyState(await copyOrSelect(update.message, messageRef.current))
+  const handleCopy = async () => {
+    const state = await copyOrSelect(update.message, messageRef.current)
+    setCopy((previous) => ({ state, count: previous.count + 1 }))
+  }
 
   return (
     <section className={styles.result}>
@@ -46,9 +54,11 @@ const StatusUpdateResult: FC<StatusUpdateResultProps> = ({ update, onRunAgain, o
           rows={MESSAGE_ROWS}
           readOnly
           value={update.message}
+          aria-describedby={copy.state === 'failed' ? copyStatusId : undefined}
         />
-        <p className={styles.copyStatus} aria-live="polite">
-          {COPY_STATUS_TEXT[copyState]}
+        <p id={copyStatusId} className={styles.copyStatus} aria-live="polite">
+          {/* a new node on every attempt, so a screen reader announces a repeated line again */}
+          <span key={copy.count}>{COPY_STATUS_TEXT[copy.state]}</span>
         </p>
       </div>
 

@@ -83,7 +83,8 @@ describe('StatusUpdateView', () => {
     expect(markup).toMatch(
       new RegExp(`<textarea[^>]*id="${messageId}"[^>]*rows="8"[^>]*readOnly=""[^>]*>\\*Migrate`),
     )
-    expect(markup).toMatch(/<p[^>]*aria-live="polite"[^>]*><\/p>/)
+    expect(markup).toMatch(/<p[^>]*aria-live="polite"[^>]*><span><\/span><\/p>/)
+    expect(markup).not.toMatch(/<textarea[^>]*aria-describedby/)
   })
 
   it('shows what the update is based on with links that open in a new tab', () => {
