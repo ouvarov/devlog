@@ -191,8 +191,18 @@ How the product handles a wrong result:
 ## AI process
 
 - [`AGENT_LOG.md`](AGENT_LOG.md): summary of the work with coding agents, drafted by Claude from the PR logs and reviewed by the owner.
-- [`docs/agent-log/`](docs/agent-log/): raw logs per PR: [PR0-research](docs/agent-log/PR0-research.md), [PR1](docs/agent-log/PR1.md), [PR2](docs/agent-log/PR2.md), [PR3](docs/agent-log/PR3.md), [PR4](docs/agent-log/PR4.md), [PR5](docs/agent-log/PR5.md), [PR6](docs/agent-log/PR6.md), [PR7](docs/agent-log/PR7.md), [PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md), [PR10](docs/agent-log/PR10.md), [PR11](docs/agent-log/PR11.md), [PR12](docs/agent-log/PR12.md). Each has the prompts verbatim, what came back, what was wrong and how it was fixed.
+- [`docs/agent-log/`](docs/agent-log/): raw logs per PR: [PR0-research](docs/agent-log/PR0-research.md), [PR1](docs/agent-log/PR1.md), [PR2](docs/agent-log/PR2.md), [PR3](docs/agent-log/PR3.md), [PR4](docs/agent-log/PR4.md), [PR5](docs/agent-log/PR5.md), [PR6](docs/agent-log/PR6.md), [PR7](docs/agent-log/PR7.md), [PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md), [PR10](docs/agent-log/PR10.md), [PR11](docs/agent-log/PR11.md), [PR12](docs/agent-log/PR12.md), [PR13](docs/agent-log/PR13.md). Each has the prompts verbatim, what came back, what was wrong and how it was fixed.
 
 ## Decisions and trade-offs (Рішення і компроміси)
 
-<!-- written by the owner without AI -->
+These are Oleksandr's decisions, in his words from the chat; Claude put them into this structure.
+
+| Decision | Why | What it costs |
+|---|---|---|
+| **Next.js + NestJS + PostgreSQL + Drizzle** | Drizzle looks like SQL, so the queries are easy to read. | Drizzle is still 0.x (0.45); the 1.0 RC was skipped. |
+| **PGlite instead of a Postgres server** | For a test task it is enough: no Docker, no database to set up, `npm install && npm run dev` just works. | One process owns the data. Moving to a real server means swapping the driver ([Data storage](#data-storage)). |
+| **Gemini** | It has a free API, so the test task costs nothing. | Free-tier rate limits; on 429 the agents degrade ([Running notes](#running-notes-and-known-issues)). |
+| **Mock model** | The agents can run without a key (`LLM_PROVIDER=mock`). | Mock answers show the flow, not the quality. |
+| **Agent output is checked, not trusted** | Every answer passes zod and checks against the database. Prioritization falls back to a formula. Nothing is written without the user's confirmation. | More code around each agent, and one extra click for the user. |
+| **Subtasks like in Jira** | It is convenient: a subtask is a task with a `parentId`, one level deep. | No deeper nesting. |
+| **Agents answer in the user's language** | The user should read the answer in the language they wrote in. The code picks the language, not the model ([PR8](docs/agent-log/PR8.md)). | Only English, Ukrainian and Russian are detected. |
