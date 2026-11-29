@@ -7,6 +7,7 @@ import {
   type DraftTaskProposal,
   type TaskDetail,
   TaskIdSchema,
+  type TaskParent,
   TaskPrioritySchema,
   TaskStatusSchema,
   type TaskView,
@@ -94,6 +95,10 @@ const createDraftTaskToolkit = (tasksReader: TasksReader, mode: ClarifyMode): Ag
     seenTasks.set(id, { title, status, parentId })
   }
 
+  const rememberParent = ({ id, title }: TaskParent): void => {
+    if (!seenTasks.has(id)) seenTasks.set(id, { title })
+  }
+
   const searchTasks = createSearchTasksTool(tasksReader, (rows) => {
     hasSearched = true
     rows.forEach(rememberTask)
@@ -108,6 +113,7 @@ const createDraftTaskToolkit = (tasksReader: TasksReader, mode: ClarifyMode): Ag
 
       rememberTask(task)
       task.subtasks.forEach(rememberTask)
+      if (task.parent) rememberParent(task.parent)
       return toGetTaskOutput(task)
     },
   })

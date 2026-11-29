@@ -317,6 +317,23 @@ describe('POST /agents/draft-task (e2e)', () => {
       expect(proposalOf(response)?.decision).toBe('new')
     })
 
+    it('accepts the parent that get_task returned for a subtask without another lookup', async () => {
+      script = [
+        toolCallStep('search_tasks', { query: 'welcome' }),
+        toolCallStep('get_task', { id: taskIds.subtask }),
+        submitStep({ decision: 'subtask', parentId: taskIds.parent, title: 'Add a product tour' }),
+      ]
+
+      const response = await draftTask({ text: 'Add a product tour for new users' })
+
+      expect(response.trace[0]?.toolCalls[0]?.output).not.toContain(PARENT_TITLE)
+      expect(proposalOf(response)).toMatchObject({
+        decision: 'subtask',
+        parent: { id: taskIds.parent, title: PARENT_TITLE },
+      })
+      expect(response.meta.steps).toBe(3)
+    })
+
     it('counts a task read with get_task as seen', async () => {
       script = [
         toolCallStep('search_tasks', { query: 'onboarding' }),

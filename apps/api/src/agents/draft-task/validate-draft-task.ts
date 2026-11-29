@@ -28,7 +28,7 @@ type DraftTaskInput = {
   assumptions: string[]
 }
 
-type SeenTask = Pick<TaskDetail, 'title' | 'status' | 'parentId'>
+type SeenTask = Pick<TaskDetail, 'title'> & Partial<Pick<TaskDetail, 'status' | 'parentId'>>
 
 type DraftTaskContext = {
   mode: ClarifyMode
