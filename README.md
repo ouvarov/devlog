@@ -115,7 +115,7 @@ Each agent is one `generateText` call in `apps/api/src/agents/runtime/run-tool-a
 - **Model output** is shown by the UI only as text.
 - **The response** contains `meta` (provider, model, `source: llm | fallback`, `stoppedBy: submitted | step-limit | error | skipped`, fallback reason, steps, tokens, time) and `trace`: every step with its tool calls; tool output is cut to 300 characters, rejected submits are marked. The UI shows the trace under the result.
 
-The instructions (system prompts) live in separate files, and the owner edits them:
+The instructions (system prompts) live in separate files. After PR4 the changes to them were made by coding agents and approved by the owner ([AGENT_LOG](AGENT_LOG.md#what-was-not-delegated)):
 
 - `apps/api/src/agents/prioritize/prioritize.instructions.ts`
 - `apps/api/src/agents/decompose/decompose.instructions.ts`
@@ -267,14 +267,14 @@ The parent and the duplicate in the answer (`id`, `title`, and `status` for the 
 
 **A reason that describes the wrong task** (run 2 in PR4, after the prompt fix, `POST /agents/prioritize` on the seed data; the tech lead saved the response; `docs/agent-log/PR4.md` does not have this case, how it was found is in [PR7](docs/agent-log/PR7.md), section "What was not made up"). The model put task 14 «Switch the upload endpoint to signed URLs» in focus: a todo subtask of task 7 «Migrate user avatars to object storage», which is in progress and has one open subtask. The choice is right, it is exactly what the rule in the prompt asks for. But the reason was, verbatim: «In-progress task with an open subtask (task 14). Prefer concrete subtasks over parents.» It describes the parent 7, not 14: task 14 is not in progress and has no subtasks. It passed the check because the reason is free text, and only its length is checked.
 
-**A status update that invented facts** ([PR16](docs/agent-log/PR16.md)). For done task #10, which has no subtasks and an empty description, the model wrote «All subtasks and checks completed without issues». It passed: back then the model wrote the whole message, and only its length, `#N` and @-mentions were checked. Fix: the model now writes only a short summary, and the code builds the Done / Next / Blocked lines from rows checked against the database.
+**A status update that invented facts** ([PR16](docs/agent-log/PR16.md)). For done task #10, which has no subtasks and an empty description, the model wrote «All subtasks and checks completed without issues». It passed: back then the model wrote the whole message, and only its length, `#N` and @-mentions were checked. Fix: the model now writes a short summary, the tone reason and the blocker texts, and the code builds the Done and Next lines and the blocking task in a Blocked line from rows checked against the database.
 
 How the product handles a wrong result:
 
 - the prioritization plan is only advice, nothing is written. Next to the reason there is a link to the real task with badges of its real status and priority, so the user sees a mismatch like the task 14 case themselves;
 - the user confirms the decomposition subtasks one by one: can uncheck one, change the title, status and priority;
 - the check rejects made-up ids, done tasks, repeats and duplicate titles, and the model gets these errors to correct itself;
-- the status update's Done / Next / Blocked lines come from checked rows; only the summary, the tone reason and the blocker texts are model text;
+- the status update's Done and Next lines and the blocking task in a Blocked line come from checked rows; only the summary, the tone reason and the blocker texts are model text;
 - the task-creation assistant only fills the form; the user edits and saves, and a parent or duplicate must be a task the agent actually looked up;
 - if the model never gave a valid answer, A shows the formula plan with a banner, B, C and D answer 422 and show an error with the trace.
 
@@ -295,6 +295,7 @@ How the product handles a wrong result:
 - `npm run dev` rebuilds `packages/shared` itself (`tsc --watch`). Whether `nest start --watch` restarts the API after such a rebuild is not checked; after a change in `packages/shared` it is safer to restart `npm run dev`.
 - The Gemini free tier has request limits. On 429 prioritization returns the formula plan (`fallbackReason: rate-limited`), decomposition, status update and the assistant return 422 with the text «The model is rate limited; try again in a minute». A real 429 from Gemini was not checked, only on the mock.
 - After changing `.env`, restart `npm run dev`.
+- `apps/web/AGENTS.md` is not ours: `next dev` writes it for coding agents (it tells them to read the Next.js docs in `node_modules/next/dist/docs/`) and adds it back if it is removed.
 
 ## AI process
 
@@ -303,19 +304,19 @@ How the product handles a wrong result:
 
 ## Decisions and trade-offs (Рішення і компроміси)
 
-These are Oleksandr's decisions and reasons from the chat; Claude put them into this table and wrote the "What it costs" column from facts in this README and the logs. For two rows, the mock model and checking agent output, Oleksandr pointed to what the README already said, so the "Why" there is taken from the README text.
+These are Oleksandr's decisions and reasons from the chat; Claude put them into this table and wrote the "What it costs" column from facts in this README and the logs. For two rows, the mock model and checking agent output, Oleksandr pointed to what the README already said, so the "Why" there is taken from the README text. In the NestJS and D rows his own reason is only part of the "Why": for NestJS «the better tool for Node», for D that triage needs an integration such as Slack while the assistant is handy; the rest was added by the tech lead from the README and the logs ([PR17](docs/agent-log/PR17.md)).
 
 | Decision | Why | What it costs |
 |---|---|---|
 | **Next.js + NestJS + PostgreSQL + Drizzle** | Drizzle looks like SQL, so the queries are easy to read. | Drizzle is still 0.x (0.45); the 1.0 RC was skipped ([research](docs/agent-log/PR0-research.md)). |
 | **PGlite instead of a Postgres server**, so `npm install && npm run dev` is enough | For a test task it is enough: no Docker, no database to set up. | One process owns the data. Moving to a real server means swapping the driver ([Data storage](#data-storage)). |
-| **Gemini** | It has a free API, so the test task costs nothing. | Free-tier rate limits; on 429 the agents degrade ([Running notes](#running-notes-and-known-issues)). |
+| **Only Gemini, no second provider** | It has a free API, so the test task costs nothing. A test task: several LLMs make no sense and cost money. | Free-tier rate limits; on 429 the agents degrade ([Running notes](#running-notes-and-known-issues)). No fallback if Gemini is down or rate limited. |
 | **Mock model** | The agents can run without a key (`LLM_PROVIDER=mock`). | Mock answers show the flow, not the quality. |
 | **Agent output is checked, not trusted** | Every answer passes zod and checks against the database. Prioritization falls back to a formula. Nothing is written without the user's confirmation. | More code around each agent, and one extra click for the user. |
 | **Subtasks like in Jira**: a task with a `parentId` | It is convenient. | One level only: a subtask cannot have subtasks. |
-| **Agents answer in the user's language**, picked in code, not by the model ([PR8](docs/agent-log/PR8.md)) | The user should read the answer in the language they wrote in. | Only English, Ukrainian and Russian; other Latin-script text gets English, other Cyrillic text gets Ukrainian. |
+| **UI in English, agent answers in the user's language**, picked in code, not by the model ([PR8](docs/agent-log/PR8.md)) | English UI is normal; answers in the user's language are a must-have: the user should read the answer in the language they wrote in. | The UI is not translated. Only English, Ukrainian and Russian answers; other Latin-script text gets English, other Cyrillic text gets Ukrainian. |
 | **NestJS instead of bare Express** | The better tool for Node: modules, DI, one validation and error setup; it still runs on Express. | More structure than a small app strictly needs. |
-| **Only Gemini, no second provider** | A test task: several LLMs make no sense and cost money. | No fallback if Gemini is down or rate limited. |
 | **Own agent D: task-creation assistant instead of triage** | The first plan, drafted with Claude, had triage of incoming text. Triage really pays off when the text arrives by itself (a Slack integration), which is out of scope. The assistant is useful every day when creating a task. | One task per run; pasting a long thread does not split it into several tasks. |
-| **UI in English, agent answers in the user's language** | English UI is normal; answers in the user's language are a must-have. | The UI is not translated. |
-| **Agents C and D added** | The task needs two agents; there was time left. | More code and tests to maintain. |
+| **Agents C and D added** | There was time left after A and B (the task needs two). | More code and tests to maintain. |
+
+What was deliberately not done, and why, is in [Not done](#not-done).
