@@ -132,6 +132,7 @@ const submitStep = (update: Record<string, unknown>) =>
   toolCallStep('submit_status_update', {
     tone: 'on-track',
     toneReason: 'One subtask is done and the next one is open',
+    message: 'On track',
     blockers: [],
     ...update,
   })
