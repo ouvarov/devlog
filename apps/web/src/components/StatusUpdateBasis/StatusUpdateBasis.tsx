@@ -26,7 +26,11 @@ const StatusUpdateBasis: FC<StatusUpdateBasisProps> = ({ basis }) => (
         <>
           <dt className={styles.label}>Parent</dt>
           <dd className={styles.value}>
-            <NewTabTaskLink id={basis.parent.id} title={basis.parent.title} className={styles.link} />
+            <NewTabTaskLink
+              id={basis.parent.id}
+              title={basis.parent.title}
+              className={styles.link}
+            />
           </dd>
         </>
       )}
