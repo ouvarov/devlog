@@ -383,7 +383,7 @@ describe('POST /agents/draft-task (e2e)', () => {
     })
 
     it('answers 422 AGENT_FAILED with the trace when every submit is invalid', async () => {
-      script = [submitStep({ decision: 'subtask', parentId: MISSING_TASK_ID })]
+      script = [searchStep, submitStep({ decision: 'subtask', parentId: taskIds.done })]
       const taskCountBefore = await countTasks()
 
       const response = await api()
@@ -395,7 +395,12 @@ describe('POST /agents/draft-task (e2e)', () => {
       expect(apiError).toMatchObject({ statusCode: 422, code: 'AGENT_FAILED' })
       expect(apiError.message).toContain(`${MAX_STEPS} steps`)
       expect(apiError.trace).toHaveLength(MAX_STEPS)
-      expect(apiError.trace?.every(({ toolCalls }) => toolCalls[0]?.isRejectedSubmit)).toBe(true)
+      const submitCalls = apiError.trace?.slice(1).map(({ toolCalls }) => toolCalls[0])
+      expect(submitCalls).toHaveLength(MAX_STEPS - 1)
+      submitCalls?.forEach((submitCall) => {
+        expect(submitCall).toMatchObject({ toolName: 'submit_draft', isRejectedSubmit: true })
+        expect(submitCall?.output).toContain(`Task ${taskIds.done} is done`)
+      })
       expect(await countTasks()).toBe(taskCountBefore)
     })
 
