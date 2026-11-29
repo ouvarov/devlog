@@ -5,6 +5,7 @@ import type { DraftTaskProposal as Proposal } from '@devlog/shared'
 
 import { Badge } from '@/components/Badge/Badge'
 import { Button, getButtonClassName } from '@/components/Button/Button'
+import { NewTabTaskLink } from '@/components/NewTabTaskLink/NewTabTaskLink'
 import { PRIORITY_LABELS, PRIORITY_TONES, STATUS_LABELS, STATUS_TONES } from '@/config/taskDisplay'
 
 import styles from './DraftTaskProposal.module.scss'
@@ -15,28 +16,22 @@ type DraftTaskProposalProps = {
   onBack: () => void
 }
 
-type TaskLinkProps = {
-  id: number
-  title: string
-}
-
 type DecisionProps = {
   proposal: Proposal
 }
 
 const getTaskHref = (id: number): string => `/tasks/${id}`
 
-const TaskLink: FC<TaskLinkProps> = ({ id, title }) => (
-  <Link href={getTaskHref(id)} className={styles.link}>
-    #{id} {title}
-  </Link>
-)
-
 const Decision: FC<DecisionProps> = ({ proposal }) => {
   if (proposal.decision === 'subtask') {
     return (
       <>
-        Subtask of <TaskLink id={proposal.parent.id} title={proposal.parent.title} />
+        Subtask of{' '}
+        <NewTabTaskLink
+          id={proposal.parent.id}
+          title={proposal.parent.title}
+          className={styles.link}
+        />
       </>
     )
   }
@@ -45,7 +40,7 @@ const Decision: FC<DecisionProps> = ({ proposal }) => {
     const { id, title, status } = proposal.duplicateOf
     return (
       <>
-        Looks like a duplicate of <TaskLink id={id} title={title} />{' '}
+        Looks like a duplicate of <NewTabTaskLink id={id} title={title} className={styles.link} />{' '}
         <Badge tone={STATUS_TONES[status]}>{STATUS_LABELS[status]}</Badge>
       </>
     )

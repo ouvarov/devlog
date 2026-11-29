@@ -40,6 +40,8 @@ const running = draftTaskReducer(IDLE_STATE, {
   startedAt: 1,
 })
 
+const NEW_TAB_LINK = /<a(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")[^>]*>/
+
 const answered = (response: DraftTaskResponse) =>
   draftTaskReducer(running, { type: 'answered', response })
 
@@ -101,20 +103,23 @@ describe('DraftTaskView', () => {
     expect(markup).toContain('gemini-3.5-flash-lite')
   })
 
-  it('links a subtask to its parent', () => {
+  it('links a subtask to its parent in a new tab, so the form is not lost', () => {
     const markup = renderState(answered(SUBTASK_RESPONSE))
 
     expect(markup).toMatch(
       /Subtask of <a[^>]*href="\/tasks\/7"[^>]*>#7 Migrate user avatars to object storage<\/a>/,
     )
+    expect(markup).toMatch(NEW_TAB_LINK)
     expect(markup).toContain('Use this')
   })
 
-  it('offers Open task and Use as new task for a duplicate, with its status', () => {
+  it('offers Open task in place and Use as new task for a duplicate, with its status', () => {
     const markup = renderState(answered(DUPLICATE_RESPONSE))
 
     expect(markup).toMatch(/Looks like a duplicate of <a[^>]*href="\/tasks\/2"[^>]*>#2 Fix flaky/)
     expect(markup).toMatch(/<a[^>]*href="\/tasks\/2"[^>]*>Open task<\/a>/)
+    expect(markup.match(new RegExp(NEW_TAB_LINK, 'g'))).toHaveLength(1)
+    expect(markup).not.toMatch(/target="_blank"[^>]*>Open task/)
     expect(markup).toMatch(/<button[^>]*>Use as new task<\/button>/)
     expect(markup).not.toContain('Use this')
   })

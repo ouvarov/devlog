@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { type FC, useEffect, useRef, useState } from 'react'
 
 import type { DraftDuplicateOf, DraftTaskProposal, TaskParent } from '@devlog/shared'
@@ -8,6 +7,7 @@ import type { DraftDuplicateOf, DraftTaskProposal, TaskParent } from '@devlog/sh
 import { Button } from '@/components/Button/Button'
 import { Dialog } from '@/components/Dialog/Dialog'
 import { DraftTaskPanel } from '@/components/DraftTaskPanel/DraftTaskPanel'
+import { NewTabTaskLink } from '@/components/NewTabTaskLink/NewTabTaskLink'
 import { TaskForm } from '@/components/TaskForm/TaskForm'
 import { useCreateTask } from '@/hooks/useCreateTask'
 import type { TaskFormValues } from '@/types/taskForm'
@@ -102,9 +102,11 @@ const AddTaskButton: FC<AddTaskButtonProps> = ({ parentId }) => {
             <div className={styles.note}>
               <p className={styles.noteText}>
                 Subtask of{' '}
-                <Link href={`/tasks/${formParent.id}`} className={styles.noteLink}>
-                  #{formParent.id} {formParent.title}
-                </Link>
+                <NewTabTaskLink
+                  id={formParent.id}
+                  title={formParent.title}
+                  className={styles.noteLink}
+                />
               </p>
               <Button variant="ghost" onClick={handleMakeTopLevel}>
                 Make it top-level
@@ -115,9 +117,11 @@ const AddTaskButton: FC<AddTaskButtonProps> = ({ parentId }) => {
             <div className={styles.note}>
               <p className={styles.noteText}>
                 Possible duplicate of{' '}
-                <Link href={`/tasks/${duplicateOf.id}`} className={styles.noteLink}>
-                  #{duplicateOf.id} {duplicateOf.title}
-                </Link>
+                <NewTabTaskLink
+                  id={duplicateOf.id}
+                  title={duplicateOf.title}
+                  className={styles.noteLink}
+                />
               </p>
             </div>
           )}
