@@ -489,6 +489,33 @@ describe('POST /agents/status-update (e2e)', () => {
       expect(response.update.tone).toBe('on-track')
     })
 
+    it('rejects a blocker read by get_task in the same step as the submit', async () => {
+      const readBlocker = readStep(taskIds.blocker)
+      const blockedSubmit = submitStep({
+        tone: 'blocked',
+        doneIds: [taskIds.mixedDone],
+        nextIds: [taskIds.mixedTodo],
+        blockers: [{ text: 'Waiting for mail access', taskId: taskIds.blocker }],
+      })
+      script = [
+        readStep(taskIds.mixed),
+        { ...readBlocker, content: [...readBlocker.content, ...blockedSubmit.content] },
+        validMixedSubmit(),
+      ]
+
+      const response = await statusUpdate(taskIds.mixed)
+
+      expect(response.trace[1]?.toolCalls.map(({ toolName }) => toolName)).toEqual([
+        'get_task',
+        'submit_status_update',
+      ])
+      expect(response.trace[1]?.toolCalls[1]).toMatchObject({ isRejectedSubmit: true })
+      expect(response.trace[1]?.toolCalls[1]?.output).toContain(
+        `Task ${taskIds.blocker} was not returned by get_task or search_tasks`,
+      )
+      expect(response.update.tone).toBe('on-track')
+    })
+
     it('rejects a submit that comes in the same step as get_task', async () => {
       const read = readStep(taskIds.mixed)
       const submit = validMixedSubmit()
