@@ -123,8 +123,8 @@ const decisionErrors = (
   base: DraftTaskBase,
   context: DraftTaskContext,
 ): string[] => {
-  const relatedId = relatedIdOf(input)
   if (input.decision === 'new') return sameTitleErrors(base.title, context.seenTasks)
+  const relatedId = relatedIdOf(input)
   if (relatedId === undefined) return []
   if (input.decision === 'subtask') return parentErrors(relatedId, context.related, base.title)
   return context.related ? [] : [`Task ${relatedId} does not exist`]
