@@ -12,7 +12,7 @@ Raw material for `AGENT_LOG.md`.
 
 ## Why this PR exists
 
-In PR4 the prioritize prompt said "write in the language most task titles use". On the seed (12 of 14 titles English) `gemini-3.5-flash-lite` answered in Ukrainian in the first PR4 run and again in PR5. A model judging the language itself is not reliable.
+The PR4 draft of the prioritize prompt said "in the language the tasks are written in". On the seed (12 of 14 titles English) `gemini-3.5-flash-lite` answered in Ukrainian in the first PR4 run. The fix `fc113b7` ("the language most task titles use") gave English in the second PR4 run and Ukrainian again in PR5. A model judging the language itself is not reliable.
 
 Oleksandr's decisions (2026-11-28, verbatim):
 
