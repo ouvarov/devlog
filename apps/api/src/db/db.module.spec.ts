@@ -15,6 +15,8 @@ import { seedIfEmpty } from './seed.js'
 
 const SEED_TASK_COUNT = 14
 const SEED_SUBTASK_COUNT = 2
+// Every test here creates PGlite and migrates it, which takes over 5 s when all spec files run in parallel.
+const DB_START_TIMEOUT_MS = 30_000
 
 const createDbModule = (dataDir = 'memory://'): Promise<TestingModule> =>
   Test.createTestingModule({ imports: [DbModule] })
@@ -32,7 +34,7 @@ const countSubtasks = async (db: Database): Promise<number> => {
   return row?.total ?? 0
 }
 
-describe('DbModule', () => {
+describe('DbModule', { timeout: DB_START_TIMEOUT_MS }, () => {
   let moduleRef: TestingModule | undefined
 
   afterEach(async () => {
