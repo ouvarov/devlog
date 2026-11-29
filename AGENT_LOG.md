@@ -35,6 +35,7 @@ The agents ran one at a time because the laptop has little free RAM ([PR0](docs/
 | [PR12](docs/agent-log/PR12.md) | This file | `developer`; `generic-pr-reviewer` ×2 |
 | [PR13](docs/agent-log/PR13.md) | "Decisions and trade-offs" from Oleksandr's notes | `generic-pr-reviewer` ×2 |
 | [PR14](docs/agent-log/PR14.md) | Agent D: task-creation assistant | `architect`, `backend-developer`, `frontend-developer`; `nest-pr-reviewer`, `frontend-pr-reviewer` |
+| [PR15](docs/agent-log/PR15.md) | No Russian in the docs; how Oleksandr worked with Claude | `developer`, researcher (`general-purpose`); `generic-pr-reviewer` |
 
 The design planned 7 PRs. PR8 to PR14 came later: PR8 from the real Gemini runs, PR9 from Oleksandr's docs decision, PR10 from the final browser test, PR11 from a PR10 review note, PR12 and PR13 from Oleksandr handing over the writing, PR14 from Oleksandr's own test of the app (agents C and D were missing).
 
