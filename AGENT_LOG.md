@@ -37,7 +37,7 @@ The agents ran one at a time because the laptop has little free RAM ([PR0](docs/
 | [PR14](docs/agent-log/PR14.md) | Agent D: task-creation assistant | `architect`, `backend-developer`, `frontend-developer`; `nest-pr-reviewer`, `frontend-pr-reviewer` |
 | [PR15](docs/agent-log/PR15.md) | No Russian in the docs; how Oleksandr worked with Claude | `developer`, researcher (`general-purpose`); `generic-pr-reviewer` |
 
-The design planned 7 PRs. PR8 to PR14 came later: PR8 from the real Gemini runs, PR9 from Oleksandr's docs decision, PR10 from the final browser test, PR11 from a PR10 review note, PR12 and PR13 from Oleksandr handing over the writing, PR14 from Oleksandr's own test of the app (agents C and D were missing).
+The design planned 7 PRs. PR8 to PR15 came later: PR8 from the real Gemini runs, PR9 from Oleksandr's docs decision, PR10 from the final browser test, PR11 from a PR10 review note, PR12 and PR13 from Oleksandr handing over the writing, PR14 from Oleksandr's own test of the app (agents C and D were missing), PR15 from his rule that the docs hold no Russian text.
 
 ## How Oleksandr worked with Claude
 
@@ -66,7 +66,7 @@ Claude proposed and built; these turns came from him. Quotes from the chat are t
 | Situation | What he said or did | What changed |
 |---|---|---|
 | Start of the project | Told Claude to use his harness: «…запускаємо сабагентів, архітектора точно, тімліда, до речі, в моїх харнесах вони є…» and to add BMAD. He chose the stack with reasons | The research, design and plan review ran as separate sub-agents ([PR0](docs/agent-log/PR0-research.md)) |
-| The tech lead recalled his previous, different test task from memory | «це нове тестове по HOLYWATER» | A separate memory note; the old task stopped leaking in ([PR0](docs/agent-log/PR0-research.md)) |
+| The tech lead recalled his previous, different test task from memory | «це нове тестове по HOLYWATER» | A separate memory note about the new task ([PR0](docs/agent-log/PR0-research.md)) |
 | The tech lead planned a PR review before any code existed | «так тут ревʼюїти нічого))» | Only the design review stayed at the plan stage ([PR0](docs/agent-log/PR0-research.md)) |
 | Product decisions the agents only offered | PGlite only, Gemini only, close a parent as in Jira, the user sets the status of new tasks and the agent always asks at the confirmation step | These became the design's fixed decisions ([PR0](docs/agent-log/PR0-research.md)) |
 | He said "start", but only 0.85 GB of RAM was free | Freed memory: «закрив, перевір пам'ять і запускай» | The developer launched at 3.7 GB ([PR1](docs/agent-log/PR1.md)) |
@@ -74,7 +74,7 @@ Claude proposed and built; these turns came from him. Quotes from the chat are t
 | The tech lead held back a prompt fix for him | «а сам поправити файл що, не можеш» | He delegated prompt edits from then on ([PR4](docs/agent-log/PR4.md)) |
 | The model answered in the wrong language | Agents reply in the user's language; the docs are in English | Language picked in code (PR8), docs translated (PR9) ([PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md)) |
 | Before calling it done | Asked for a final test of everything in a browser | It found the missing narrow-screen layout ([PR10](docs/agent-log/PR10.md)) |
-| His own test of the app | Ran it himself and saw that agents C and D were never built: «так, але не зроблено C і D…» | Agent D (PR14) and agent C were built; he checked D himself: «все ок, протестував» ([PR14](docs/agent-log/PR14.md)) |
+| His own test of the app | Ran it himself and saw that agents C and D were never built: «так, але не зроблено C і D…» | Agent D was built in PR14 and he checked it himself; agent C is the next PR (see README "Not done"): «все ок, протестував» ([PR14](docs/agent-log/PR14.md)) |
 
 He also kept every merge, the Gemini key and the "Decisions and trade-offs" content. See [What was not delegated](#what-was-not-delegated) below.
 

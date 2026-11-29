@@ -14,7 +14,7 @@ Oleksandr asked the tech lead to check `PR0-research.md` and `PR1.md` itself aga
 | It said "used the `harness-build` skill", while the tech lead actually followed its process without calling the skill | Reworded |
 | Stale facts: "4 commits" instead of 6; not recorded that the tech lead stopped at 0.85 GB RAM; no review rounds | Fixed, a review table added |
 
-The fixes went in a separate commit `81375c7` in PR1, history was not rewritten. Oleksandr's prompts did not change, they were verbatim from the start.
+The fixes went in a separate commit `81375c7` in PR1, history was not rewritten. Oleksandr's prompts did not change, they were verbatim from the start (since PR15 the Russian or mixed ones are translated into Ukrainian).
 
 ## Who did what
 
