@@ -8,7 +8,7 @@ Oleksandr's chat quotes that were in Russian or mixed Russian and Ukrainian are 
 
 | Role | What it is | Model |
 |---|---|---|
-| Tech lead | main Claude Code session as tech lead, following the `harness-build` process from Oleksandr's own harness (`claude_agents/harness`) | Opus |
+| Tech lead | main Claude Code session as tech lead, following the `harness-build` process from Oleksandr's own harness (his private harness repo) | Opus |
 | Researcher | `general-purpose` sub-agent with web search | Opus |
 | Architect | `architect` sub-agent from the harness, read only; skills attached: `code-style-backend`, `code-style-frontend`, `nest-architecture-review`, `nest-domain-model-review` | Opus |
 | Plan reviewer | sub-agent following the BMAD workflow `bmad-review-adversarial-general` | Opus |

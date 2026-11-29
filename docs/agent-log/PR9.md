@@ -72,7 +72,7 @@ The reviewer compared every file with `main` line by line, and by script: code b
 | | | | PR9 said the «дон, роби» gloss was corrected to "done, do it", but PR3 still had "done, go ahead" | PR3 gloss changed (tech lead) |
 | | | | PR4 and PR6 had English paraphrases of prompt lines in quote marks, which read as verbatim | Replaced with the real lines from `prioritize.instructions.ts` and `decompose.instructions.ts` (tech lead) |
 | | | | No review section in this log | This section |
-| | | | NOTE: PR0 "Oleksandr's own harness" names an owner the original does not | Kept: it is true (`claude_agents/harness` is his) |
+| | | | NOTE: PR0 "Oleksandr's own harness" names an owner the original does not | Kept: it is true (the harness repo is his) |
 | | | | NOTE: PR7 gloss and "in fact" correction in one pair of parentheses | Kept: the meaning holds |
 
 All three deviations listed above were confirmed against the code and git history. The reviewer also noted the `AGENT_LOG.md` link is dead until Oleksandr writes it (known since PR7).
