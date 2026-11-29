@@ -23,6 +23,5 @@ type DraftTaskAction =
   | { type: 'answered'; response: DraftTaskResponse }
   | { type: 'answers-invalid'; errors: ClarifyErrors }
   | { type: 'failed'; error: DecomposeErrorView }
-  | { type: 'reset' }
 
 export type { DraftTaskAction, DraftTaskPhase, DraftTaskState }

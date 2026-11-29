@@ -107,14 +107,11 @@ describe('draftTaskReducer', () => {
     }
   })
 
-  it('ignores an answer that arrives after a reset', () => {
+  it('ignores an answer or a failure that arrives when no run is in progress', () => {
     expect(draftTaskReducer(IDLE_STATE, { type: 'answered', response: SUBTASK_RESPONSE })).toBe(
       IDLE_STATE,
     )
-  })
-
-  it('resets from any phase to idle', () => {
-    expect(draftTaskReducer(clarifyState(), { type: 'reset' })).toBe(IDLE_STATE)
+    expect(draftTaskReducer(clarifyState(), { type: 'failed', error: ERROR }).phase).toBe('clarify')
   })
 })
 

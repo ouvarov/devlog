@@ -29,8 +29,6 @@ const isStartable = ({ phase }: DraftTaskState): boolean =>
 
 const draftTaskReducer = (state: DraftTaskState, action: DraftTaskAction): DraftTaskState => {
   switch (action.type) {
-    case 'reset':
-      return IDLE_STATE
     case 'text-invalid':
       if (state.phase !== 'idle') return state
       return { phase: 'idle', textError: action.error }
