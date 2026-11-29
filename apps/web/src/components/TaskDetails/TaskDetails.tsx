@@ -9,6 +9,7 @@ import { DecomposeButton } from '@/components/DecomposeButton/DecomposeButton'
 import { DeleteTaskButton } from '@/components/DeleteTaskButton/DeleteTaskButton'
 import { EditTaskButton } from '@/components/EditTaskButton/EditTaskButton'
 import { LoadError } from '@/components/LoadError/LoadError'
+import { StatusUpdateButton } from '@/components/StatusUpdateButton/StatusUpdateButton'
 import { SubtaskList } from '@/components/SubtaskList/SubtaskList'
 import { TaskStatusControl } from '@/components/TaskStatusControl/TaskStatusControl'
 import { PRIORITY_LABELS, PRIORITY_TONES } from '@/config/taskDisplay'
@@ -50,6 +51,7 @@ const TaskDetails: FC<TaskDetailsProps> = ({ taskId }) => {
           {task.title} <span className={styles.key}>#{task.id}</span>
         </h1>
         <div className={styles.actions}>
+          <StatusUpdateButton taskId={task.id} />
           <EditTaskButton
             taskId={task.id}
             openSubtaskCount={openSubtaskCount}

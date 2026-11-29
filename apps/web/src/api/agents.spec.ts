@@ -2,8 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { DUPLICATE_RESPONSE, SUBTASK_RESPONSE } from '@/fixtures/draftTaskResponse'
 import { PRIORITIZE_RESPONSE } from '@/fixtures/prioritizeResponse'
+import { BLOCKED_RESPONSE } from '@/fixtures/statusUpdateResponse'
 
-import { runDraftTask, runPrioritize } from './agents'
+import { runDraftTask, runPrioritize, runStatusUpdate } from './agents'
 import { ApiRequestError } from './client'
 
 const respondWith = (body: unknown, status: number) =>
@@ -84,5 +85,46 @@ describe('runDraftTask', () => {
     const error = await catchError(runDraftTask({ text: 'Flaky login' }))
 
     expect(error.message).toBe('The API sent a response the app does not understand.')
+  })
+})
+
+describe('runStatusUpdate', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('posts the task id and returns an update that matches the shared schema', async () => {
+    respondWith(BLOCKED_RESPONSE, 200)
+
+    await expect(runStatusUpdate({ taskId: 5 })).resolves.toEqual(BLOCKED_RESPONSE)
+
+    const [url, init] = vi.mocked(fetch).mock.calls[0] ?? []
+    expect(url).toMatch(/\/agents\/status-update$/)
+    expect(init).toMatchObject({ method: 'POST', body: '{"taskId":5}' })
+  })
+
+  it('rejects an update with a tone the schema does not know', async () => {
+    respondWith({ ...BLOCKED_RESPONSE, update: { ...BLOCKED_RESPONSE.update, tone: 'great' } }, 200)
+
+    const error = await catchError(runStatusUpdate({ taskId: 5 }))
+
+    expect(error.message).toBe('The API sent a response the app does not understand.')
+  })
+
+  it('keeps the trace of a run that ended without a valid update', async () => {
+    const trace = BLOCKED_RESPONSE.trace.slice(0, 2)
+    respondWith(
+      {
+        statusCode: 422,
+        code: 'AGENT_FAILED',
+        message: 'The agent did not submit a valid update in 6 steps',
+        trace,
+      },
+      422,
+    )
+
+    const error = await catchError(runStatusUpdate({ taskId: 5 }))
+
+    expect(error).toMatchObject({ status: 422, code: 'AGENT_FAILED', trace })
   })
 })
