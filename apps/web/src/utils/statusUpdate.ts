@@ -7,12 +7,10 @@ const COPY_STATUS_TEXT = {
   failed: 'Could not copy. The text is selected: press Ctrl+C (Cmd+C on Mac).',
 } satisfies Record<CopyState, string>
 
-const toCopyState = (isCopied: boolean): CopyState => (isCopied ? 'copied' : 'failed')
-
 const formatLastChange = (days: number): string =>
   days === 0 ? 'Today' : `${pluralize(days, 'day')} ago`
 
 const formatSubtaskCount = ({ done, total }: { done: number; total: number }): string =>
   total === 0 ? 'None' : `${done}/${total} done`
 
-export { COPY_STATUS_TEXT, formatLastChange, formatSubtaskCount, toCopyState }
+export { COPY_STATUS_TEXT, formatLastChange, formatSubtaskCount }

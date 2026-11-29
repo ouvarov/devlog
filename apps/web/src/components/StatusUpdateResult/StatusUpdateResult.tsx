@@ -7,8 +7,8 @@ import { Button } from '@/components/Button/Button'
 import { StatusUpdateBasis } from '@/components/StatusUpdateBasis/StatusUpdateBasis'
 import { UPDATE_TONE_BADGES, UPDATE_TONE_LABELS } from '@/config/taskDisplay'
 import type { CopyState } from '@/types/statusUpdate'
-import { copyText } from '@/utils/clipboard'
-import { COPY_STATUS_TEXT, toCopyState } from '@/utils/statusUpdate'
+import { copyOrSelect } from '@/utils/clipboard'
+import { COPY_STATUS_TEXT } from '@/utils/statusUpdate'
 
 import styles from './StatusUpdateResult.module.scss'
 
@@ -25,13 +25,8 @@ const StatusUpdateResult: FC<StatusUpdateResultProps> = ({ update, onRunAgain, o
   const messageRef = useRef<HTMLTextAreaElement>(null)
   const messageId = useId()
 
-  const handleCopy = async () => {
-    const isCopied = await copyText(update.message)
-    setCopyState(toCopyState(isCopied))
-    if (isCopied) return
-    messageRef.current?.focus()
-    messageRef.current?.select()
-  }
+  const handleCopy = async () =>
+    setCopyState(await copyOrSelect(update.message, messageRef.current))
 
   return (
     <section className={styles.result}>

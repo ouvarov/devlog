@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { COPY_STATUS_TEXT, formatLastChange, formatSubtaskCount, toCopyState } from './statusUpdate'
+import { COPY_STATUS_TEXT, formatLastChange, formatSubtaskCount } from './statusUpdate'
 
-describe('toCopyState', () => {
-  it('turns the copy result into the line the live region reads', () => {
-    expect(COPY_STATUS_TEXT[toCopyState(true)]).toBe('Copied to the clipboard.')
-    expect(COPY_STATUS_TEXT[toCopyState(false)]).toBe(
+describe('COPY_STATUS_TEXT', () => {
+  it('gives the live region a line for each copy result', () => {
+    expect(COPY_STATUS_TEXT.copied).toBe('Copied to the clipboard.')
+    expect(COPY_STATUS_TEXT.failed).toBe(
       'Could not copy. The text is selected: press Ctrl+C (Cmd+C on Mac).',
     )
   })
