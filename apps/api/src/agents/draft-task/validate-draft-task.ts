@@ -40,6 +40,9 @@ type DraftTaskContext = {
 const SEARCH_FIRST_ERROR = 'Call search_tasks with key words from the text before you submit'
 const NO_ASSUMPTION_ERROR = 'The user asked for no questions: list at least one assumption you made'
 
+const notSeenError = (id: number): string =>
+  `Task ${id} was not returned by search_tasks or get_task in this run: look it up with search_tasks or get_task first`
+
 const relatedIdOf = (input: DraftTaskInput): number | undefined => {
   if (input.decision === 'subtask') return input.parentId
   if (input.decision === 'duplicate') return input.duplicateOfId
@@ -126,6 +129,7 @@ const decisionErrors = (
   if (input.decision === 'new') return sameTitleErrors(base.title, context.seenTasks)
   const relatedId = relatedIdOf(input)
   if (relatedId === undefined) return []
+  if (!context.seenTasks.has(relatedId)) return [notSeenError(relatedId)]
   if (input.decision === 'subtask') return parentErrors(relatedId, context.related, base.title)
   return context.related ? [] : [`Task ${relatedId} does not exist`]
 }

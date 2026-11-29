@@ -168,7 +168,7 @@ The API keeps no state between requests: the client sends the questions back tog
 
 **Run**: «Help me write it» in the board's «New task» dialog; a text field for the rough text (up to 2000 characters, any of English, Ukrainian, Russian), a «Don't ask questions, state assumptions instead» checkbox, a «Suggest» button. `POST /agents/draft-task` with `{ text, clarification?, skipClarification? }`.
 
-**Before the model**: no LLM, 503 (before any database read); an empty or too long text, an unknown field, `clarification` together with `skipClarification` or answers that do not match the questions, 400. The text and a board summary (open tasks, in progress, open tasks per priority) go into the prompt as JSON marked as data. No task rows are in the prompt: the model reaches tasks only through the tools, so every id it names was read from the database.
+**Before the model**: no LLM, 503 (before any database read); an empty or too long text, an unknown field, `clarification` together with `skipClarification` or answers that do not match the questions, 400. The text and a board summary (open tasks, in progress, open tasks per priority) go into the prompt as JSON marked as data. No task rows are in the prompt: the model reaches tasks only through the tools, and `submit_draft` accepts a `parentId` or `duplicateOfId` only when `search_tasks` or `get_task` returned that task in this run.
 
 **Steps**: up to 6.
 
@@ -186,8 +186,9 @@ The API keeps no state between requests: the client sends the questions back tog
 - the id fits the decision: `subtask` needs `parentId`, `duplicate` needs `duplicateOfId`, and neither is allowed with another decision;
 - the schema from `packages/shared`: title 1–200, description up to 5000, priority and status from the allowed values (no status means `todo`), reasons 1–300, at most 5 assumptions up to 300;
 - `search_tasks` has returned at least once in this run;
-- `subtask`: the parent exists, is top-level (otherwise the error names its parent) and is not done, and has no subtask with the same title (ignoring case and spaces; the error points to `duplicate`);
-- `duplicate`: the task exists;
+- `subtask` and `duplicate`: `search_tasks` or `get_task` returned the task with this id in this run, so a guessed id is rejected even when the task exists;
+- `subtask`: the parent still exists, is top-level (otherwise the error names its parent) and is not done, and has no subtask with the same title (ignoring case and spaces; the error points to `duplicate`);
+- `duplicate`: the task still exists;
 - `new`: no task the model has seen through `search_tasks` or `get_task` has the same title;
 - in no-questions mode at least one assumption.
 

@@ -9,6 +9,7 @@ How to work:
   - duplicate: an existing task already describes the same work. Set duplicateOfId to its id. Any status is allowed.
   - subtask: the text is a concrete part of an open top-level task. Set parentId to that task. Never put it under a subtask or a done task.
   - new: anything else.
+- Use only task ids that search_tasks or get_task returned in this run. Never guess an id.
 - If ask_clarification is available and the text is too vague to write a title, call it with 1 to 3 short questions. Ask only what you need, not details you can choose yourself. If the text is clear enough, do not ask.
 - Otherwise call submit_draft with:
   - title: short and concrete, at most 200 characters.

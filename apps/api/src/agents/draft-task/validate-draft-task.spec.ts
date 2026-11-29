@@ -39,11 +39,23 @@ const SUBTASK: TaskDetail = {
   parent: { id: PARENT_ID, title: 'Improve onboarding' },
 }
 
+const MISSING_TASK_ID = 99
+
+const seenTaskOf = ({ title, status, parentId }: TaskDetail): SeenTask => ({
+  title,
+  status,
+  parentId,
+})
+
 const CONTEXT: DraftTaskContext = {
   mode: 'may-ask',
   hasSearched: true,
   related: null,
-  seenTasks: new Map<number, SeenTask>(),
+  seenTasks: new Map<number, SeenTask>([
+    [PARENT_ID, seenTaskOf(PARENT)],
+    [SUBTASK_ID, seenTaskOf(SUBTASK)],
+    [MISSING_TASK_ID, { title: 'Deleted after the search', status: 'todo', parentId: null }],
+  ]),
 }
 
 const draftWith = (changes: Partial<DraftTaskInput> = {}): DraftTaskInput => ({
@@ -175,9 +187,20 @@ describe('validateDraftTask', () => {
   })
 
   it('rejects a duplicate of a missing task', () => {
-    const input = draftWith({ decision: 'duplicate', duplicateOfId: 99 })
+    const input = draftWith({ decision: 'duplicate', duplicateOfId: MISSING_TASK_ID })
 
-    expect(errorsOf(input, CONTEXT)).toEqual(['Task 99 does not exist'])
+    expect(errorsOf(input, CONTEXT)).toEqual([`Task ${MISSING_TASK_ID} does not exist`])
+  })
+
+  it.each([
+    ['a subtask', { decision: 'subtask', parentId: PARENT_ID }],
+    ['a duplicate', { decision: 'duplicate', duplicateOfId: PARENT_ID }],
+  ] as const)('rejects %s of an existing task it has not looked up', (_case, changes) => {
+    const context: DraftTaskContext = { ...CONTEXT, related: PARENT, seenTasks: new Map() }
+
+    expect(errorsOf(draftWith(changes), context)).toEqual([
+      `Task ${PARENT_ID} was not returned by search_tasks or get_task in this run: look it up with search_tasks or get_task first`,
+    ])
   })
 
   it('rejects a new task with the title of a task it has seen', () => {

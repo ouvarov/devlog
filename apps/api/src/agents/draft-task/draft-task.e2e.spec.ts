@@ -2,7 +2,7 @@ import { PGlite } from '@electric-sql/pglite'
 import type { NestExpressApplication } from '@nestjs/platform-express'
 import { Test } from '@nestjs/testing'
 import { MockLanguageModelV4 } from 'ai/test'
-import { count, sql } from 'drizzle-orm'
+import { count, eq, sql } from 'drizzle-orm'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -88,7 +88,7 @@ const traceToolNamesOf = (response: DraftTaskResponse): string[] =>
 const proposalOf = (response: DraftTaskResponse): DraftTaskProposal | undefined =>
   response.kind === 'proposal' ? response.proposal : undefined
 
-const searchStep = toolCallStep('search_tasks', { query: 'onboarding dark theme' })
+const searchStep = toolCallStep('search_tasks', { query: 'onboarding theme release welcome' })
 
 const submitStep = (draft: Record<string, unknown>) =>
   toolCallStep('submit_draft', {
@@ -258,9 +258,9 @@ describe('POST /agents/draft-task (e2e)', () => {
 
     it.each([
       [
-        'a missing parent',
+        'a parent it has not looked up',
         () => ({ decision: 'subtask', parentId: MISSING_TASK_ID }),
-        'does not exist',
+        'was not returned by search_tasks or get_task',
       ],
       [
         'a parent that is a subtask',
@@ -281,6 +281,40 @@ describe('POST /agents/draft-task (e2e)', () => {
       })
       expect(response.trace[1]?.toolCalls[0]?.output).toContain(error)
       expect(response.trace[2]?.toolCalls[0]?.isRejectedSubmit).toBe(false)
+    })
+
+    it('rejects an existing task id that no tool returned in this run', async () => {
+      script = [
+        toolCallStep('search_tasks', { query: 'onboarding' }),
+        submitStep({ decision: 'duplicate', duplicateOfId: taskIds.known }),
+        validSubmit,
+      ]
+
+      const response = await draftTask({ text: 'Add an export button' })
+
+      expect(response.trace[1]?.toolCalls[0]).toMatchObject({ isRejectedSubmit: true })
+      expect(response.trace[1]?.toolCalls[0]?.output).toContain(
+        `Task ${taskIds.known} was not returned by search_tasks or get_task`,
+      )
+      expect(proposalOf(response)?.decision).toBe('new')
+    })
+
+    it('rejects a parent deleted after the search found it', async () => {
+      script = [
+        searchStep,
+        async () => {
+          await db.delete(tasks).where(eq(tasks.id, taskIds.known))
+          return submitStep({ decision: 'subtask', parentId: taskIds.known })
+        },
+        validSubmit,
+      ]
+
+      const response = await draftTask({ text: 'Add an export button' })
+
+      expect(response.trace[1]?.toolCalls[0]?.output).toContain(
+        `Task ${taskIds.known} does not exist`,
+      )
+      expect(proposalOf(response)?.decision).toBe('new')
     })
 
     it('counts a task read with get_task as seen', async () => {
