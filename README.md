@@ -185,7 +185,7 @@ The API keeps no state between requests: the client sends the questions back tog
 
 - the id fits the decision: `subtask` needs `parentId`, `duplicate` needs `duplicateOfId`, and neither is allowed with another decision;
 - the schema from `packages/shared`: title 1–200, description up to 5000, priority and status from the allowed values (no status means `todo`), reasons 1–300, at most 5 assumptions up to 300;
-- `search_tasks` has returned before this `submit_draft` started, so a search in the same step does not count (the same goes for the tasks the checks below call "returned" or "seen");
+- `search_tasks` has returned a result before this `submit_draft` started: a search that found no tasks counts (the board may have nothing related), the error «Use words of at least 3 characters» does not, so a search in the same step does not count (the same goes for the tasks the checks below call "returned" or "seen");
 - `subtask` and `duplicate`: `search_tasks` or `get_task` returned the task with this id in this run, so a guessed id is rejected even when the task exists;
 - `subtask`: the parent still exists, is top-level (otherwise the error names its parent) and is not done, and has no subtask with the same title (ignoring case and spaces; the error points to `duplicate`);
 - `duplicate`: the task still exists;

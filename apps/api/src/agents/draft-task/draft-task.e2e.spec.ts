@@ -343,6 +343,27 @@ describe('POST /agents/draft-task (e2e)', () => {
       expect(response.meta.steps).toBe(3)
     })
 
+    it('does not count a search that answered with the short-words error', async () => {
+      script = [toolCallStep('search_tasks', { query: 'ab' }), validSubmit, searchStep, validSubmit]
+
+      const response = await draftTask({ text: 'Add an export button' })
+
+      expect(response.trace[0]?.toolCalls[0]?.output).toContain('Use words of at least')
+      expect(response.trace[1]?.toolCalls[0]).toMatchObject({ isRejectedSubmit: true })
+      expect(response.trace[1]?.toolCalls[0]?.output).toContain('Call search_tasks')
+      expect(response.meta.steps).toBe(4)
+    })
+
+    it('counts a search that found no tasks', async () => {
+      script = [toolCallStep('search_tasks', { query: 'spreadsheet' }), validSubmit]
+
+      const response = await draftTask({ text: 'Add an export button' })
+
+      expect(response.trace[0]?.toolCalls[0]?.output).toBe(JSON.stringify({ tasks: [] }))
+      expect(proposalOf(response)?.decision).toBe('new')
+      expect(response.meta.steps).toBe(2)
+    })
+
     it('rejects a submit that comes in the same step as the search', async () => {
       const subtaskSubmit = submitStep({ decision: 'subtask', parentId: taskIds.parent })
       script = [
