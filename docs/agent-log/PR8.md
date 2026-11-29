@@ -18,7 +18,7 @@ The PR4 draft of the prioritize prompt said "in the language the tasks are writt
 
 Oleksandr's decisions (2026-11-28, translated into Ukrainian):
 
-- On the PR6 instruction line "Call exactly one of ask_clarification or submit_subtasks, alone in its step.": «да» — keep it.
+- On the PR6 instruction line "Call exactly one of ask_clarification or submit_subtasks, alone in its step.": «так» — keep it.
 - On the language: «мова тільки та, якою спілкується юзер» (only the language the user speaks). Asked what signal defines it, he chose "the language of the user's text" over the browser language and "always English".
 - Later: «так, ми спілкуємось українською, і якщо людина пише російською — ок, це її вибір, але в доках і т. д. повинна бути англійська мова» — agents reply in the user's language, Russian included; repo docs are English. The docs translation is the next PR.
 

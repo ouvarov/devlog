@@ -69,7 +69,7 @@ The reviewer compared every file with `main` line by line, and by script: code b
 | Review | Head | Verdict | Finding | What was done |
 |---|---|---|---|---|
 | `generic-pr-reviewer` | 61c3e63 | APPROVE, 4 MINOR, 2 NOTE | Oleksandr's quote differs by one word between PR8.md and PR9.md | Checked against the chat. PR8.md was wrong (the tech lead had "fixed" the quote while writing it); now the same in both, and since the docs-no-Russian PR both are translated into Ukrainian |
-| | | | PR9 said the «дон делай» gloss was corrected to "done, do it", but PR3 still had "done, go ahead" | PR3 gloss changed (tech lead) |
+| | | | PR9 said the «дон, роби» gloss was corrected to "done, do it", but PR3 still had "done, go ahead" | PR3 gloss changed (tech lead) |
 | | | | PR4 and PR6 had English paraphrases of prompt lines in quote marks, which read as verbatim | Replaced with the real lines from `prioritize.instructions.ts` and `decompose.instructions.ts` (tech lead) |
 | | | | No review section in this log | This section |
 | | | | NOTE: PR0 "Oleksandr's own harness" names an owner the original does not | Kept: it is true (`claude_agents/harness` is his) |

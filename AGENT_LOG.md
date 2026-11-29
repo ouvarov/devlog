@@ -130,7 +130,7 @@ The PR8 tests were not the only ones. Reviewers found lines that could break wit
 | PR0 and PR1 logs: the architect's fallback formula was listed under "not delegated" although Oleksandr only approved it, a prompt marked "verbatim" was cut with ellipses, "4 commits" instead of 6 | Oleksandr asked it to check the logs against the chat | `81375c7`, history not rewritten | [PR2](docs/agent-log/PR2.md) |
 | PR1: its own task asked for ESLint 9, which is no longer supported | The developer reported it | Moved to ESLint 10 | [PR1](docs/agent-log/PR1.md) |
 | PR4: it told the developer that a test of a submit with a string `taskId` would turn red without `outcome.isError \|\|`. It stayed green | The developer, by mutation | The developer added a test with an `execute` that throws, which does turn red (`16fd200`) | [PR4](docs/agent-log/PR4.md) |
-| PR8: it "fixed" Oleksandr's quote while writing the log (added «в») | The PR9 reviewer: the quote differed between PR8.md and PR9.md | Verbatim in both (`cb8fbb4`) | [PR9](docs/agent-log/PR9.md) |
+| PR8: it "fixed" Oleksandr's quote while writing the log (added a word) | The PR9 reviewer: the quote differed between PR8.md and PR9.md | The same in both (`cb8fbb4`), later both translated into Ukrainian | [PR9](docs/agent-log/PR9.md) |
 | PR10: its final browser test script reported 4 failures, and 3 of them were the script's own mistakes (it expected the dialog to close, counted Cyrillic from task titles, flagged the 404 test as an error) | The tech lead, by reading the screenshots | Script errors ignored. The real one (no media query anywhere, the panel covered the board at 390 px) became PR10 | [PR10](docs/agent-log/PR10.md) |
 
 ## What was not delegated
@@ -146,7 +146,7 @@ The Why column uses only reasons written in the logs.
 | The Gemini key: he created it in AI Studio and put it in `.env`. The tech lead checked it with one request without printing it; developers were told never to print or change `.env` | Oleksandr | No reason recorded. The prompts only say that `.env` holds a real key | [PR4](docs/agent-log/PR4.md), [PR5](docs/agent-log/PR5.md) |
 | The PR6 plan: one PR, two developers one after the other | Oleksandr approved («все ок», all ok) | The developers one after the other: low memory. The approval itself: no reason recorded | [PR6](docs/agent-log/PR6.md) |
 | Agents reply only in the user's language, decided from the user's text, Russian included | Oleksandr | Context: the model's own language choice was unreliable in PR4 and PR5. Why the user's text over the browser language or "always English": no reason recorded | [PR8](docs/agent-log/PR8.md) |
-| Keep the decompose line "Call exactly one of ask_clarification or submit_subtasks, alone in its step." | Oleksandr («да», yes) | No reason recorded | [PR8](docs/agent-log/PR8.md) |
+| Keep the decompose line "Call exactly one of ask_clarification or submit_subtasks, alone in its step." | Oleksandr («так», yes) | No reason recorded | [PR8](docs/agent-log/PR8.md) |
 | All docs in the repo in English | Oleksandr | No reason recorded | [PR8](docs/agent-log/PR8.md), [PR9](docs/agent-log/PR9.md) |
 | A final test of the whole app in a browser | Oleksandr asked for it | No reason recorded | [PR10](docs/agent-log/PR10.md) |
 | Merging the PRs into main | Oleksandr | No reason recorded | [PR1](docs/agent-log/PR1.md); «змержив» (merged) at the start of the PR2 to PR6 logs |
