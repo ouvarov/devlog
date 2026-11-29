@@ -1,5 +1,5 @@
 const copyText = async (text: string): Promise<boolean> => {
-  // undefined outside a secure context (plain http on a LAN address), although the DOM types say otherwise
+  // missing outside a secure context (http on a LAN address), although the DOM types always have it
   if (!navigator.clipboard?.writeText) return false
 
   try {
