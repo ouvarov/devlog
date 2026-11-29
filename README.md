@@ -192,7 +192,7 @@ Staleness comes from the code, not the model: the last activity is the newest `u
 - every id was returned by `get_task` or `search_tasks` in this run (as the task itself, one of its subtasks or its parent, or a search row);
 - `doneIds` and `nextIds` hold only the task itself or its subtasks; a blocker cannot be the task itself;
 - statuses from a fresh read of the database: an id in `doneIds` is done, an id in `nextIds` is not done, a blocker task exists and is not done;
-- the tone does not contradict the facts: a done task needs `done` and no blockers; `done` needs the task or all of its subtasks done; `blocked` needs a blocker; `on-track` needs a task that is not stale and no blockers; `at-risk` needs a stale task or a blocker;
+- the tone does not contradict the facts: a done task needs `done` and no blockers; an open task with at least one subtask and all of its subtasks done needs `done` too; `done` needs the task or all of its subtasks done; `blocked` needs a blocker; `on-track` needs a task that is not stale and no blockers; `at-risk` needs a stale task or a blocker;
 - the summary has at most 3 lines and no bullet lines;
 - every `#N` in the summary and the blocker texts is the task, its parent or an id from `doneIds`, `nextIds` or the blockers; no `@here`, `@channel`, `@everyone` or `<!…>`;
 - the built message is at most 1000 characters; if it is longer, the model is asked to list fewer items or shorten its texts.

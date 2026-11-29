@@ -338,6 +338,26 @@ describe('validateStatusUpdate', () => {
     expect(validateStatusUpdate(input, { ...CONTEXT, task }).accepted).toBe(true)
   })
 
+  it.each(['on-track', 'at-risk'] as const)(
+    'rejects tone %s for an open task whose subtasks are all done',
+    (tone) => {
+      const task: TaskDetail = {
+        ...TASK,
+        updatedAt: daysAgo(10),
+        subtasks: TASK.subtasks.map((subtask) => ({
+          ...subtask,
+          status: 'done',
+          updatedAt: daysAgo(10),
+        })),
+      }
+      const input = updateWith({ tone, doneIds: [DONE_SUBTASK_ID, TODO_SUBTASK_ID], nextIds: [] })
+
+      expect(errorsOf(input, { ...CONTEXT, task })).toEqual([
+        `All subtasks of task ${TARGET_ID} are done: use tone done`,
+      ])
+    },
+  )
+
   it('rejects tone blocked without a blocker', () => {
     expect(errorsOf(updateWith({ tone: 'blocked' }))).toEqual([
       'Tone blocked needs at least one blocker',

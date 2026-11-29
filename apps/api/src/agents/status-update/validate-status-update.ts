@@ -137,6 +137,9 @@ const toneErrors = (
   activity: TaskActivity,
 ): string[] => {
   if (task.status === 'done' && tone !== 'done') return [`Task ${task.id} is done: use tone done`]
+  if (isDoneByFacts(task) && tone !== 'done') {
+    return [`All subtasks of task ${task.id} are done: use tone done`]
+  }
 
   const errors: string[] = []
   const hasBlockers = blockerCount > 0
