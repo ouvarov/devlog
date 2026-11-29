@@ -12,6 +12,7 @@ import {
   StatusUpdateToneSchema,
   type TaskDetail,
   TaskIdSchema,
+  type TaskView,
 } from '@devlog/shared'
 
 import type { TasksReader } from '../../tasks/tasks.reader.js'
@@ -24,7 +25,6 @@ import {
   createSearchTasksTool,
 } from '../tools/search-tasks.tool.js'
 import { daysSince } from '../tools/task-age.js'
-import { type TaskDetailOutput, toTaskDetailOutput } from '../tools/task-rows.js'
 import { activityOf } from './task-activity.js'
 import { type StatusUpdateInput, validateStatusUpdate } from './validate-status-update.js'
 
@@ -36,7 +36,15 @@ const STATUS_UPDATE_TOOL_NAMES = [
   SUBMIT_STATUS_UPDATE_TOOL,
 ] as const
 
-type StatusTaskOutput = TaskDetailOutput & {
+type StatusTaskRow = Pick<
+  TaskView,
+  'id' | 'title' | 'status' | 'priority' | 'parentId'
+> & { openSubtasks: number }
+
+type StatusTaskOutput = StatusTaskRow & {
+  description: string
+  parent: TaskDetail['parent']
+  subtasks: StatusTaskRow[]
   lastActivityDays: number
   isStale: boolean
   completedDaysAgo: number | null
@@ -79,8 +87,21 @@ const SubmitStatusUpdateInputSchema = z.object({
     .describe(`At most ${STATUS_MAX_BLOCKERS} blockers`),
 })
 
+// No per-row age or staleness: lastActivityDays and isStale are the one staleness the checks use.
+const toStatusTaskRow = (task: TaskView): StatusTaskRow => ({
+  id: task.id,
+  title: task.title,
+  status: task.status,
+  priority: task.priority,
+  parentId: task.parentId,
+  openSubtasks: task.subtaskCount - task.subtaskDoneCount,
+})
+
 const toStatusTaskOutput = (task: TaskDetail, now: Date): StatusTaskOutput => ({
-  ...toTaskDetailOutput(task, now),
+  ...toStatusTaskRow(task),
+  description: task.description,
+  parent: task.parent,
+  subtasks: task.subtasks.map(toStatusTaskRow),
   ...activityOf(task, now),
   completedDaysAgo: task.completedAt === null ? null : daysSince(task.completedAt, now),
   doneSubtasks: task.subtasks.filter(({ status }) => status === 'done').length,

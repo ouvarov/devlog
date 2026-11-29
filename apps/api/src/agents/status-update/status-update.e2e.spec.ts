@@ -28,6 +28,7 @@ import {
   createScriptedModel,
   failingStep,
   toolCallStep,
+  toolOutputsIn,
 } from '../../llm/mock/scripted-model.js'
 
 const E2E_MODEL_ID = 'e2e-mock'
@@ -248,6 +249,18 @@ describe('POST /agents/status-update (e2e)', () => {
 
       expect(response.update.tone).toBe('on-track')
       expect(response.update.basis).toMatchObject({ isStale: false, lastActivityDays: 0 })
+    })
+
+    it('gives the model one staleness for a stale parent, without per-row age', async () => {
+      await statusUpdate(taskIds.staleParent)
+
+      const [readOutput] = toolOutputsIn(modelCalls[1]?.prompt ?? [], 'get_task')
+      expect(readOutput).toMatchObject({ lastActivityDays: 0, isStale: false })
+      expect(readOutput).not.toHaveProperty('staleDays')
+      expect(readOutput).not.toHaveProperty('ageDays')
+      expect(readOutput).toMatchObject({
+        subtasks: [expect.not.objectContaining({ staleDays: expect.anything() })],
+      })
     })
 
     it('reads a done task as done', async () => {

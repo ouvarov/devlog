@@ -173,7 +173,7 @@ The API keeps no state between requests: the client sends the questions back tog
 
 **Tools** (none of them writes):
 
-- `get_task({ id })`: one task with its description, parent and subtasks as compact rows (as in A), plus `lastActivityDays` and `isStale`, `completedDaysAgo` and `doneSubtasks`.
+- `get_task({ id })`: one task with its description, parent and subtasks (`id`, `title`, `status`, `priority`, `parentId`, `openSubtasks`), plus `lastActivityDays` and `isStale`, `completedDaysAgo` and `doneSubtasks`. Unlike A there is no `ageDays` or `staleDays` per row: a parent's own `staleDays` can say 10 days while a subtask changed today, so the model gets only the staleness the checks use.
 - `search_tasks({ query })`: the same tool as in B and D, to find the task a blocker names.
 - `submit_status_update({ tone, toneReason, summary, doneIds, nextIds, blockers })`: final. One flat object; `blockers` is a list of `{ text, taskId? }`.
 
