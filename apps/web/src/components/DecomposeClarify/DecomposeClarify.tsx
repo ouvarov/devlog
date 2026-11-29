@@ -10,6 +10,7 @@ import type { ClarifyErrors } from '@/types/decompose'
 import styles from './DecomposeClarify.module.scss'
 
 type DecomposeClarifyProps = {
+  note: string
   questions: readonly string[]
   errors: ClarifyErrors | null
   onSubmit: (answers: string[]) => void
@@ -28,6 +29,7 @@ const readAnswers = (form: HTMLFormElement, count: number): string[] => {
 }
 
 const DecomposeClarify: FC<DecomposeClarifyProps> = ({
+  note,
   questions,
   errors,
   onSubmit,
@@ -46,7 +48,7 @@ const DecomposeClarify: FC<DecomposeClarifyProps> = ({
 
   return (
     <form className={styles.form} noValidate onSubmit={handleSubmit}>
-      <p className={styles.note}>The agent needs a few answers before it can split the task.</p>
+      <p className={styles.note}>{note}</p>
 
       {questions.map((question, index) => {
         const error = errors?.answers[index]

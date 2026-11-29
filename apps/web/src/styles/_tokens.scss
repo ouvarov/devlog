@@ -90,6 +90,22 @@ $breakpoints: (
   -webkit-line-clamp: $count;
 }
 
+@mixin action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $indent-2;
+  justify-content: flex-end;
+
+  @include below('compact') {
+    flex-direction: column;
+    align-items: stretch;
+
+    > * {
+      justify-content: center;
+    }
+  }
+}
+
 @mixin tone-classes {
   @each $tone, $color-name in $tones {
     .#{$tone} {

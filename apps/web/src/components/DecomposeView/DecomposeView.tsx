@@ -1,17 +1,16 @@
 import { type FC, useEffect, useId, useRef } from 'react'
 
-import { AgentRunMeta } from '@/components/AgentRunMeta/AgentRunMeta'
+import { AgentRunDetails } from '@/components/AgentRunDetails/AgentRunDetails'
 import { AgentRunning } from '@/components/AgentRunning/AgentRunning'
-import { AgentTrace } from '@/components/AgentTrace/AgentTrace'
 import { Button } from '@/components/Button/Button'
 import { DecomposeClarify } from '@/components/DecomposeClarify/DecomposeClarify'
 import { DecomposeError } from '@/components/DecomposeError/DecomposeError'
 import { DecomposeProposal } from '@/components/DecomposeProposal/DecomposeProposal'
 import { DecomposeStart } from '@/components/DecomposeStart/DecomposeStart'
-import type { AgentRun, DecomposeState, ProposalItemChanges } from '@/types/decompose'
+import type { DecomposeState, ProposalItemChanges } from '@/types/decompose'
 import {
   PHASE_LABELS,
-  type PhaseFocus,
+  findFocusTarget,
   getFormErrors,
   getPhaseFocus,
   getPhaseGroup,
@@ -32,25 +31,6 @@ type DecomposeViewProps = {
   onCreate: () => void
   onRetry: () => void
   onClose: () => void
-}
-
-type RunDetailsProps = {
-  run: AgentRun
-  maxSteps: number | null
-}
-
-const RunDetails: FC<RunDetailsProps> = ({ run, maxSteps }) => (
-  <div className={styles.run}>
-    <AgentRunMeta meta={run.meta} maxSteps={maxSteps} />
-    <AgentTrace steps={run.trace} />
-  </div>
-)
-
-const findFocusTarget = (container: HTMLElement, focus: PhaseFocus): HTMLElement => {
-  const selector =
-    focus === 'invalid' ? '[aria-invalid="true"], [role="alert"]' : '[data-phase-focus]'
-  const target = container.querySelector(selector)
-  return target instanceof HTMLElement ? target : container
 }
 
 const DecomposeView: FC<DecomposeViewProps> = ({
@@ -107,13 +87,14 @@ const DecomposeView: FC<DecomposeViewProps> = ({
         {state.phase === 'clarify' && (
           <>
             <DecomposeClarify
+              note="The agent needs a few answers before it can split the task."
               questions={state.questions}
               errors={state.errors}
               onSubmit={onAnswer}
               onSkip={onSkipQuestions}
               onCancel={onClose}
             />
-            <RunDetails run={state.run} maxSteps={maxSteps} />
+            <AgentRunDetails run={state.run} maxSteps={maxSteps} />
           </>
         )}
 
@@ -128,7 +109,7 @@ const DecomposeView: FC<DecomposeViewProps> = ({
               onCreate={onCreate}
               onCancel={onClose}
             />
-            <RunDetails run={state.run} maxSteps={maxSteps} />
+            <AgentRunDetails run={state.run} maxSteps={maxSteps} />
           </>
         )}
 

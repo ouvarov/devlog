@@ -1,0 +1,36 @@
+@use 'tokens' as *;
+
+.formView {
+  display: flex;
+  flex-direction: column;
+  gap: $indent-4;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.assist {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.parent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $indent-2;
+  align-items: center;
+  justify-content: space-between;
+  padding: $indent-2 $indent-3;
+  background: color('surface-muted');
+  border-radius: $radius-control;
+}
+
+.parentText {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.parentLink {
+  color: color('accent');
+}

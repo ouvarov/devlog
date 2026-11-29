@@ -48,9 +48,12 @@ const toClarifiedRequest = (
     clarification: { questions, answers },
   })
   if (parsed.success) return { success: true, data: parsed.data }
+  return { success: false, errors: toClarifyErrors(parsed.error.issues) }
+}
 
+const toClarifyErrors = (issues: readonly ValidationIssue[]): ClarifyErrors => {
   const errors: ClarifyErrors = { answers: {}, message: null }
-  for (const issue of parsed.error.issues) {
+  for (const issue of issues) {
     const [, field, index] = issue.path
     if (field === 'answers' && typeof index === 'number') {
       errors.answers[index] ??= getIssueMessage(issue)
@@ -59,7 +62,7 @@ const toClarifiedRequest = (
     }
   }
   errors.message ??= MARKED_ANSWERS_MESSAGE
-  return { success: false, errors }
+  return errors
 }
 
 const getIncludedItems = (items: readonly ProposalItemDraft[]): ProposalItemDraft[] =>
@@ -141,6 +144,7 @@ export {
   getIncludedItems,
   toBatchInput,
   toClarifiedRequest,
+  toClarifyErrors,
   toSkipRequest,
   toStartRequest,
 }

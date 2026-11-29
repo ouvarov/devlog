@@ -1,0 +1,84 @@
+@use 'tokens' as *;
+
+.proposal,
+.decision,
+.fields,
+.field,
+.assumptions {
+  display: flex;
+  flex-direction: column;
+}
+
+.proposal {
+  gap: $indent-4;
+}
+
+.decision,
+.field,
+.assumptions {
+  gap: $indent-1;
+}
+
+.fields {
+  gap: $indent-3;
+  margin: 0;
+}
+
+.heading {
+  @include font-size('body');
+
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  color: color('accent');
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+.reason,
+.text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.reason {
+  color: color('text-muted');
+}
+
+.label {
+  @include font-size('small');
+
+  margin: 0;
+  color: color('text-muted');
+}
+
+.title {
+  margin: 0;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $indent-2;
+  margin: 0;
+}
+
+.assumptionList {
+  @include font-size('small');
+
+  margin: 0;
+  padding-left: $indent-4;
+  color: color('text-muted');
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  @include action-row;
+}

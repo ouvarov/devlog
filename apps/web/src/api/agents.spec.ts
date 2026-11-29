@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { DUPLICATE_RESPONSE, SUBTASK_RESPONSE } from '@/fixtures/draftTaskResponse'
 import { PRIORITIZE_RESPONSE } from '@/fixtures/prioritizeResponse'
 
-import { runPrioritize } from './agents'
+import { runDraftTask, runPrioritize } from './agents'
 import { ApiRequestError } from './client'
 
 const respondWith = (body: unknown, status: number) =>
@@ -55,5 +56,33 @@ describe('runPrioritize', () => {
 
     expect(error).toMatchObject({ status: 503, code: 'LLM_NOT_CONFIGURED' })
     expect(error.message).toContain('GOOGLE_GENERATIVE_AI_API_KEY')
+  })
+})
+
+describe('runDraftTask', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('posts the request and returns a proposal that matches the shared schema', async () => {
+    respondWith(SUBTASK_RESPONSE, 200)
+
+    await expect(runDraftTask({ text: 'Delete old avatar files' })).resolves.toEqual(
+      SUBTASK_RESPONSE,
+    )
+
+    const [url, init] = vi.mocked(fetch).mock.calls[0] ?? []
+    expect(url).toMatch(/\/agents\/draft-task$/)
+    expect(init).toMatchObject({ method: 'POST', body: '{"text":"Delete old avatar files"}' })
+  })
+
+  it('rejects a duplicate without the task it duplicates', async () => {
+    if (DUPLICATE_RESPONSE.kind !== 'proposal') throw new Error('Expected a proposal')
+    const proposal = { ...DUPLICATE_RESPONSE.proposal, duplicateOf: undefined }
+    respondWith({ ...DUPLICATE_RESPONSE, proposal }, 200)
+
+    const error = await catchError(runDraftTask({ text: 'Flaky login' }))
+
+    expect(error.message).toBe('The API sent a response the app does not understand.')
   })
 })

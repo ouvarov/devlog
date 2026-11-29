@@ -1,0 +1,52 @@
+@use 'tokens' as *;
+
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: $indent-4;
+}
+
+.note,
+.hint,
+.error {
+  @include font-size('small');
+
+  margin: 0;
+  color: color('text-muted');
+}
+
+.hint,
+.error {
+  color: color('danger');
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $indent-1;
+}
+
+.control {
+  width: 100%;
+  padding: $indent-2;
+  font: inherit;
+  color: color('text');
+  background: color('surface');
+  border: 1px solid color('border');
+  border-radius: $radius-control;
+  resize: vertical;
+
+  &[aria-invalid='true'] {
+    border-color: color('danger');
+  }
+}
+
+.option {
+  display: flex;
+  gap: $indent-2;
+  align-items: center;
+}
+
+.actions {
+  @include action-row;
+}

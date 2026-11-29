@@ -2,7 +2,10 @@
 
 .dialog {
   width: min($dialog-width, calc(100vw - #{$indent-8}));
+  max-height: calc(100dvh - #{$indent-8});
   padding: $indent-6;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   color: color('text');
   background: color('surface');
   border: 1px solid color('border');

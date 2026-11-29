@@ -4,6 +4,9 @@ import {
   type DecomposeRequest,
   type DecomposeResponse,
   DecomposeResponseSchema,
+  type DraftTaskRequest,
+  type DraftTaskResponse,
+  DraftTaskResponseSchema,
   type PrioritizeResponse,
   PrioritizeResponseSchema,
 } from '@devlog/shared'
@@ -26,4 +29,14 @@ const runDecompose = (
     ...jsonBody(request),
   })
 
-export { getAgentsInfo, runDecompose, runPrioritize }
+const runDraftTask = (
+  request: DraftTaskRequest,
+  signal?: AbortSignal,
+): Promise<DraftTaskResponse> =>
+  requestJson('/agents/draft-task', DraftTaskResponseSchema, {
+    method: 'POST',
+    signal,
+    ...jsonBody(request),
+  })
+
+export { getAgentsInfo, runDecompose, runDraftTask, runPrioritize }
