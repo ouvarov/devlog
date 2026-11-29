@@ -45,7 +45,7 @@ PR8 to PR17 came later, outside the planned PRs (see [Time and scope](#time-and-
 
 ## Time and scope
 
-The task gives 3 calendar days and 8–10 hours. Research and design took 2026-11-25 and 2026-11-26; the commits run from 2026-11-26 22:43 to 2026-11-29 17:56, with Friday mostly idle. That is 4 calendar days with one mostly idle; the working time fits the 8–10 hours. Oleksandr: decisions, design calls, reviewing results and testing, about 2–3 hours; the agents wrote the code and worked about 8–10 hours.
+The task gives 3 calendar days and 8–10 hours. Research and design took 2026-11-25 and 2026-11-26; the commits run from 2026-11-26 22:43 to 2026-11-29 17:56, with Friday mostly idle. Counted from the first commit (Thursday) that is 4 calendar days with one mostly idle, 5 with the research day; the working time fits the 8–10 hours. Oleksandr: decisions, design calls, reviewing results and testing, about 2–3 hours; the agents wrote the code and worked about 8–10 hours.
 
 Scope: the plan had 7 PRs above the cut line and agent D (triage) and agent C below it. The adversarial plan review found the real estimate was 11–12 hours, so C was cut with an explanation in the README ([PR0](docs/agent-log/PR0-research.md)). After testing the app, Oleksandr brought C back and replaced D with his own idea, because there was time left ([PR14](docs/agent-log/PR14.md), [PR16](docs/agent-log/PR16.md)).
 

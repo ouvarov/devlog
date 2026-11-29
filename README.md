@@ -115,7 +115,7 @@ Each agent is one `generateText` call in `apps/api/src/agents/runtime/run-tool-a
 - **Model output** is shown by the UI only as text.
 - **The response** contains `meta` (provider, model, `source: llm | fallback`, `stoppedBy: submitted | step-limit | error | skipped`, fallback reason, steps, tokens, time) and `trace`: every step with its tool calls; tool output is cut to 300 characters, rejected submits are marked. The UI shows the trace under the result.
 
-The instructions (system prompts) live in separate files. After PR4 the changes to them were made by coding agents and merged by the owner ([AGENT_LOG](AGENT_LOG.md#what-was-not-delegated)):
+The instructions (system prompts) live in separate files. From PR4 on, the changes to them were made by coding agents and merged by the owner ([AGENT_LOG](AGENT_LOG.md#what-was-not-delegated)):
 
 - `apps/api/src/agents/prioritize/prioritize.instructions.ts`
 - `apps/api/src/agents/decompose/decompose.instructions.ts`
@@ -295,7 +295,7 @@ How the product handles a wrong result:
 - `npm run dev` rebuilds `packages/shared` itself (`tsc --watch`). Whether `nest start --watch` restarts the API after such a rebuild is not checked; after a change in `packages/shared` it is safer to restart `npm run dev`.
 - The Gemini free tier has request limits. On 429 prioritization returns the formula plan (`fallbackReason: rate-limited`), decomposition, status update and the assistant return 422 with the text «The model is rate limited; try again in a minute». A real 429 from Gemini was not checked, only on the mock.
 - After changing `.env`, restart `npm run dev`.
-- `apps/web/AGENTS.md` is not ours: `next dev` writes it for coding agents (it tells them to read the Next.js docs in `node_modules/next/dist/docs/`) and adds it back if it is removed.
+- `apps/web/AGENTS.md` is not ours: `next dev` writes it for coding agents (it tells them to read the Next.js docs in `node_modules/next/dist/docs/`) and adds it back if it is removed, but only when it detects an AI coding agent; `agentRules: false` in the Next config turns this off.
 
 ## AI process
 
